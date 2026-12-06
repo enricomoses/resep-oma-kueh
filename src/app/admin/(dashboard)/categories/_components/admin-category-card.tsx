@@ -1,6 +1,6 @@
-import { Archive, CheckCircle2, CornerDownRight, Pencil } from 'lucide-react';
+import { CornerDownRight } from 'lucide-react';
 
-import { Button } from '@/components/ui/button';
+import { AdminRowActions } from '@/app/admin/(dashboard)/_components/admin-row-actions';
 import { ADMIN_CATALOG_COPY } from '@/constants/admin-catalog.constant';
 import type { AdminCategoryItem } from '@/types/admin-catalog';
 import { cn } from '@/utils';
@@ -77,40 +77,18 @@ export function AdminCategoryCard({
         </p>
       </div>
 
-      <div className="admin-cat-actions">
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          onClick={() => onEdit(category)}
-        >
-          <Pencil size={14} aria-hidden="true" />
-          <span>{ADMIN_CATALOG_COPY.CATEGORIES.EDIT_BTN}</span>
-        </Button>
-        {category.status === 'draft' ? (
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            loading={isPublishing}
-            onClick={() => onQuickPublish(category)}
-          >
-            <CheckCircle2 size={14} aria-hidden="true" />
-            <span>{ADMIN_CATALOG_COPY.CATEGORIES.PUBLISH_BTN}</span>
-          </Button>
-        ) : null}
-        {category.status !== 'archived' ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => onRequestArchive(category)}
-          >
-            <Archive size={14} aria-hidden="true" />
-            <span>{ADMIN_CATALOG_COPY.CATEGORIES.ARCHIVE_BTN}</span>
-          </Button>
-        ) : null}
-      </div>
+      <AdminRowActions
+        className="admin-cat-actions"
+        editLabel={ADMIN_CATALOG_COPY.CATEGORIES.EDIT_BTN}
+        onEdit={() => onEdit(category)}
+        showPublish={category.status === 'draft'}
+        publishLabel={ADMIN_CATALOG_COPY.CATEGORIES.PUBLISH_BTN}
+        isPublishing={isPublishing}
+        onPublish={() => onQuickPublish(category)}
+        showArchive={category.status !== 'archived'}
+        archiveLabel={ADMIN_CATALOG_COPY.CATEGORIES.ARCHIVE_BTN}
+        onArchive={() => onRequestArchive(category)}
+      />
     </li>
   );
 }

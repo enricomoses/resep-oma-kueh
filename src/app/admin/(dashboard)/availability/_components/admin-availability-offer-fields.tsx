@@ -29,6 +29,7 @@ interface AdminAvailabilityOfferFieldsProps {
   onBasePriceChange: (nextVal: string) => void;
   onOverrideChange: (nextVal: string) => void;
   onSave: () => void;
+  className?: string;
 }
 
 /** Inline control grid for editing branch listing, availability, stock, and prices for one SKU row. */
@@ -48,12 +49,14 @@ export function AdminAvailabilityOfferFields({
   onBasePriceChange,
   onOverrideChange,
   onSave,
+  className,
 }: AdminAvailabilityOfferFieldsProps) {
   return (
     <div
       className={cn(
         'admin-avail-controls',
         isOwner ? 'admin-avail-controls--owner' : 'admin-avail-controls--staff',
+        className,
       )}
     >
       <div className="admin-avail-toggle-col">

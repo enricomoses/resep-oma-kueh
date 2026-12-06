@@ -1,6 +1,4 @@
-import { Search } from 'lucide-react';
-
-import { Input } from '@/components/ui/input';
+import { AdminSearchInput } from '@/app/admin/(dashboard)/_components/admin-search-input';
 import { ADMIN_CATALOG_COPY } from '@/constants/admin-catalog.constant';
 import type { AdminCatalogStatus } from '@/types/admin-catalog';
 import { cn } from '@/utils';
@@ -78,22 +76,15 @@ export function AdminCategoryToolbar({
         })}
       </div>
 
-      <div className="admin-cat-search-wrap">
-        <Search
-          size={15}
-          className="admin-cat-search-icon"
-          aria-hidden="true"
-        />
-        <Input
-          type="search"
-          sizeVariant="compact"
-          value={searchQuery}
-          onChange={(event) => onSearchQueryChange(event.target.value)}
-          placeholder="Cari nama atau slug..."
-          aria-label="Cari kategori"
-          className="admin-cat-search-input"
-        />
-      </div>
+      <AdminSearchInput
+        value={searchQuery}
+        onChange={(event) => onSearchQueryChange(event.target.value)}
+        placeholder="Cari nama atau slug..."
+        ariaLabel="Cari kategori"
+        wrapperClassName="admin-cat-search-wrap"
+        iconClassName="admin-cat-search-icon"
+        inputClassName="admin-cat-search-input"
+      />
     </div>
   );
 }

@@ -1,10 +1,8 @@
 'use client';
 
-import { Search } from 'lucide-react';
-
+import { AdminSearchInput } from '@/app/admin/(dashboard)/_components/admin-search-input';
 import { Card } from '@/components/ui/card';
 import { FormField } from '@/components/ui/form-field';
-import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import type {
   AdminAvailabilityListResponse,
@@ -47,22 +45,15 @@ export function AdminAvailabilityFilters({
       <div className="admin-avail-filter-grid">
         <FormField id="avail-search" label="Cari Produk / SKU">
           {(fieldProps) => (
-            <div className="admin-avail-search-wrap">
-              <Search
-                size={15}
-                className="admin-avail-search-icon"
-                aria-hidden="true"
-              />
-              <Input
-                {...fieldProps}
-                type="search"
-                sizeVariant="compact"
-                value={searchInput}
-                placeholder="Nama kue, slug, SKU, atau ukuran..."
-                onChange={(event) => onSearchChange(event.target.value)}
-                className="admin-avail-search-input"
-              />
-            </div>
+            <AdminSearchInput
+              id={fieldProps.id}
+              value={searchInput}
+              onChange={(event) => onSearchChange(event.target.value)}
+              placeholder="Nama kue, slug, SKU, atau ukuran..."
+              wrapperClassName="admin-avail-search-wrap"
+              iconClassName="admin-avail-search-icon"
+              inputClassName="admin-avail-search-input"
+            />
           )}
         </FormField>
 

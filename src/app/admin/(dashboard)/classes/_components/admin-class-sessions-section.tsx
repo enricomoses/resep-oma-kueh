@@ -5,8 +5,6 @@ import { AdminSectionHeader } from '@/app/admin/(dashboard)/_components/admin-se
 import { EmptyState } from '@/components/common/feedback/empty-state';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { FormField } from '@/components/ui/form-field';
-import { Select } from '@/components/ui/select';
 import { ADMIN_CATALOG_COPY } from '@/constants/admin-catalog.constant';
 import type {
   AdminClassBranchOption,
@@ -16,6 +14,7 @@ import type {
 } from '@/types/classes';
 
 import { AdminClassSessionCard } from './admin-class-session-card';
+import { AdminClassSessionFilterBar } from './admin-class-session-filter-bar';
 import { AdminClassSessionForm } from './admin-class-session-form';
 
 interface AdminClassSessionsSectionProps {
@@ -90,45 +89,16 @@ export function AdminClassSessionsSection({
         }
       />
 
-      <div className="admin-form-grid-2">
-        <FormField id="session-filter-branch" label="Filter Cabang">
-          {(fieldProps) => (
-            <Select
-              {...fieldProps}
-              sizeVariant="compact"
-              value={filterBranchId}
-              disabled={isBranchLocked}
-              onChange={(event) => onChangeFilterBranchId(event.target.value)}
-            >
-              {isOwner ? <option value="">Semua Cabang</option> : null}
-              {branches.map((branch) => (
-                <option key={branch.id} value={branch.id}>
-                  {branch.name}
-                  {!branch.isActive ? ' (Nonaktif)' : ''}
-                </option>
-              ))}
-            </Select>
-          )}
-        </FormField>
-
-        <FormField id="session-filter-program" label="Filter Program Kelas">
-          {(fieldProps) => (
-            <Select
-              {...fieldProps}
-              sizeVariant="compact"
-              value={filterProgramId}
-              onChange={(event) => onChangeFilterProgramId(event.target.value)}
-            >
-              <option value="">Semua Program</option>
-              {programs.map((program) => (
-                <option key={program.id} value={program.id}>
-                  {program.title}
-                </option>
-              ))}
-            </Select>
-          )}
-        </FormField>
-      </div>
+      <AdminClassSessionFilterBar
+        isOwner={isOwner}
+        isBranchLocked={isBranchLocked}
+        branches={branches}
+        programs={programs}
+        filterBranchId={filterBranchId}
+        onChangeFilterBranchId={onChangeFilterBranchId}
+        filterProgramId={filterProgramId}
+        onChangeFilterProgramId={onChangeFilterProgramId}
+      />
 
       <AdminClassSessionForm
         open={isEditorOpen}

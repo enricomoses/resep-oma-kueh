@@ -1,12 +1,10 @@
 'use client';
 
-import { Plus, RefreshCw, Tag } from 'lucide-react';
+import { Tag } from 'lucide-react';
 
+import { AdminHeaderActions } from '@/app/admin/(dashboard)/_components/admin-header-actions';
 import { AdminSectionHeader } from '@/app/admin/(dashboard)/_components/admin-section-header';
 import { ConfirmDialog } from '@/components/common/feedback/confirm-dialog';
-import { EmptyState } from '@/components/common/feedback/empty-state';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Feedback } from '@/components/ui/feedback';
 import { ADMIN_CATALOG_COPY } from '@/constants/admin-catalog.constant';
 import { PROMOTION_COPY } from '@/constants/promotion.constant';
@@ -16,8 +14,8 @@ import type { AdminSessionProfile } from '@/types/auth';
 import type { AdminPromotionsListResponse } from '@/types/promotion';
 import { cn } from '@/utils';
 
-import { AdminPromotionCard } from './admin-promotion-card';
 import { AdminPromotionFormCard } from './admin-promotion-form-card';
+import { AdminPromotionListSection } from './admin-promotion-list-section';
 import { AdminShippingBannerCard } from './admin-shipping-banner-card';
 
 interface AdminPromotionsViewProps {
@@ -74,29 +72,13 @@ export function AdminPromotionsView({
         title={ADMIN_CATALOG_COPY.PROMOTIONS.TITLE}
         description={ADMIN_CATALOG_COPY.PROMOTIONS.SUBTITLE}
         actions={
-          <div className="admin-inline-actions">
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              loading={isFetching}
-              loadingLabel="Memuat ulang..."
-              onClick={() => void refetch()}
-              disabled={isFetching}
-            >
-              <RefreshCw size={15} aria-hidden="true" />
-              <span>{ADMIN_CATALOG_COPY.PROMOTIONS.REFRESH}</span>
-            </Button>
-            <Button
-              type="button"
-              variant="primary"
-              size="sm"
-              onClick={openCreateForm}
-            >
-              <Plus size={15} aria-hidden="true" />
-              <span>{ADMIN_CATALOG_COPY.PROMOTIONS.ADD_BUTTON}</span>
-            </Button>
-          </div>
+          <AdminHeaderActions
+            onRefresh={() => void refetch()}
+            refreshLabel={ADMIN_CATALOG_COPY.PROMOTIONS.REFRESH}
+            isRefreshing={isFetching}
+            onAdd={openCreateForm}
+            addLabel={ADMIN_CATALOG_COPY.PROMOTIONS.ADD_BUTTON}
+          />
         }
       />
 
@@ -138,26 +120,11 @@ export function AdminPromotionsView({
         />
       ) : null}
 
-      {promotions.length === 0 ? (
-        <EmptyState
-          tone="cream"
-          icon={<Tag size={24} strokeWidth={1.65} aria-hidden="true" />}
-          title={ADMIN_CATALOG_COPY.PROMOTIONS.EMPTY}
-        />
-      ) : (
-        <Card tone="surface" className="admin-promo-panel">
-          <ul className="admin-promo-list">
-            {promotions.map((item) => (
-              <AdminPromotionCard
-                key={item.id}
-                item={item}
-                onEdit={openEditForm}
-                onArchive={setArchiveTarget}
-              />
-            ))}
-          </ul>
-        </Card>
-      )}
+      <AdminPromotionListSection
+        promotions={promotions}
+        onEdit={openEditForm}
+        onArchive={setArchiveTarget}
+      />
 
       <ConfirmDialog
         open={Boolean(archiveTarget)}

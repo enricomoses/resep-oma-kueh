@@ -1,10 +1,11 @@
 'use client';
 
-import { PackageSearch, RefreshCw } from 'lucide-react';
+import { PackageSearch } from 'lucide-react';
 
+import { AdminHeaderActions } from '@/app/admin/(dashboard)/_components/admin-header-actions';
+import { AdminPaginationBar } from '@/app/admin/(dashboard)/_components/admin-pagination-bar';
 import { AdminSectionHeader } from '@/app/admin/(dashboard)/_components/admin-section-header';
 import { EmptyState } from '@/components/common/feedback/empty-state';
-import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Feedback } from '@/components/ui/feedback';
 import { ADMIN_CATALOG_COPY } from '@/constants/admin-catalog.constant';
@@ -76,17 +77,11 @@ export function AdminAvailabilityView({
         title={ADMIN_CATALOG_COPY.AVAILABILITY.TITLE}
         description={ADMIN_CATALOG_COPY.AVAILABILITY.SUBTITLE}
         actions={
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            loading={isFetching}
-            loadingLabel="Memuat ulang..."
-            onClick={() => void refetch()}
-          >
-            <RefreshCw size={16} aria-hidden="true" />
-            <span>Muat Ulang</span>
-          </Button>
+          <AdminHeaderActions
+            onRefresh={() => void refetch()}
+            refreshLabel="Muat Ulang"
+            isRefreshing={isFetching}
+          />
         }
       />
 
@@ -164,34 +159,16 @@ export function AdminAvailabilityView({
           </ul>
 
           {pagination.totalPages > 1 ? (
-            <div className="admin-avail-pagination">
-              <span className="admin-avail-pagination-info">
-                Halaman {pagination.page} dari {pagination.totalPages} (
-                {pagination.totalCount} SKU)
-              </span>
-              <div className="admin-inline-actions">
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  disabled={pagination.page <= 1}
-                  onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-                >
-                  <span>Sebelumnya</span>
-                </Button>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  disabled={pagination.page >= pagination.totalPages}
-                  onClick={() =>
-                    setPage((prev) => Math.min(pagination.totalPages, prev + 1))
-                  }
-                >
-                  <span>Berikutnya</span>
-                </Button>
-              </div>
-            </div>
+            <AdminPaginationBar
+              page={pagination.page}
+              totalPages={pagination.totalPages}
+              totalItems={pagination.totalCount}
+              itemLabel="SKU"
+              onPrev={() => setPage((prev) => Math.max(1, prev - 1))}
+              onNext={() =>
+                setPage((prev) => Math.min(pagination.totalPages, prev + 1))
+              }
+            />
           ) : null}
         </Card>
       )}

@@ -11,6 +11,8 @@ import type {
   AdminReferenceComponentVariant,
 } from '@/types/admin-catalog';
 
+import { AdminBundleComponentSelect } from './admin-bundle-component-select';
+
 interface AdminProductBundleFixedListProps {
   errorPrefix: string;
   fixedComponents: AdminConfigFixedComponent[];
@@ -101,21 +103,15 @@ export function AdminProductBundleFixedList({
             }
           >
             {(props) => (
-              <Select
+              <AdminBundleComponentSelect
                 {...props}
                 value={fixed.componentVariantId}
+                placeholder="Pilih komponen..."
+                eligibleComponents={eligibleComponents}
                 onChange={(e) =>
                   updateFixedAt(fIdx, { componentVariantId: e.target.value })
                 }
-              >
-                <option value="">Pilih komponen...</option>
-                {eligibleComponents.map((cv) => (
-                  <option key={cv.id} value={cv.id}>
-                    {cv.productName} · {cv.variantName} ({cv.sku})
-                    {cv.isGlutenFreeVerified ? ' [GF]' : ''}
-                  </option>
-                ))}
-              </Select>
+              />
             )}
           </FormField>
 

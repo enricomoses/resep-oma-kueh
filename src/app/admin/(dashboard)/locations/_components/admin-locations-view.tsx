@@ -1,9 +1,7 @@
 'use client';
 
-import { RefreshCw } from 'lucide-react';
-
+import { AdminHeaderActions } from '@/app/admin/(dashboard)/_components/admin-header-actions';
 import { AdminSectionHeader } from '@/app/admin/(dashboard)/_components/admin-section-header';
-import { Button } from '@/components/ui/button';
 import { Feedback } from '@/components/ui/feedback';
 import { ADMIN_CATALOG_COPY } from '@/constants/admin-catalog.constant';
 import { useAdminLocationsManager } from '@/hooks/use-admin-locations-manager';
@@ -15,6 +13,7 @@ import { cn } from '@/utils';
 import { AdminBranchHoursEditor } from './admin-branch-hours-editor';
 import { AdminBranchProfileForm } from './admin-branch-profile-form';
 import { AdminBranchReadinessCard } from './admin-branch-readiness-card';
+import { AdminBranchTabBar } from './admin-branch-tab-bar';
 
 interface AdminLocationsViewProps {
   profile: AdminSessionProfile;
@@ -51,17 +50,11 @@ export function AdminLocationsView({
         title={ADMIN_CATALOG_COPY.LOCATIONS.TITLE}
         description={ADMIN_CATALOG_COPY.LOCATIONS.SUBTITLE}
         actions={
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            loading={isRefreshing}
-            loadingLabel="Memuat ulang cabang..."
-            onClick={() => void handleRefresh()}
-          >
-            <RefreshCw size={16} aria-hidden="true" />
-            <span>Muat Ulang</span>
-          </Button>
+          <AdminHeaderActions
+            onRefresh={() => void handleRefresh()}
+            refreshLabel="Muat Ulang"
+            isRefreshing={isRefreshing}
+          />
         }
       />
 
@@ -74,23 +67,11 @@ export function AdminLocationsView({
         <Feedback tone="error" title={loadErrorMessage} announce />
       ) : null}
 
-      <div className="admin-loc-tabs" role="tablist" aria-label="Pilih cabang">
-        {branches.map((branch) => {
-          const active = selectedBranch?.id === branch.id;
-          return (
-            <button
-              key={branch.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              className={cn('admin-loc-tab', active && 'admin-loc-tab--active')}
-              onClick={() => handleSelectBranch(branch.id)}
-            >
-              {branch.name} ({branch.city})
-            </button>
-          );
-        })}
-      </div>
+      <AdminBranchTabBar
+        branches={branches}
+        selectedBranchId={selectedBranch?.id ?? null}
+        onSelectBranch={handleSelectBranch}
+      />
 
       {selectedBranch ? (
         <div className="admin-locations-stack">

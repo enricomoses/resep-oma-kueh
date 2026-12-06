@@ -1,13 +1,11 @@
 'use client';
 
-import { MessageSquareQuote, Plus, RefreshCw, ShieldCheck } from 'lucide-react';
+import { MessageSquareQuote } from 'lucide-react';
 
+import { AdminHeaderActions } from '@/app/admin/(dashboard)/_components/admin-header-actions';
 import { AdminSectionHeader } from '@/app/admin/(dashboard)/_components/admin-section-header';
-import { WhatTheySaySection } from '@/components/common/content/what-they-say-section';
 import { ConfirmDialog } from '@/components/common/feedback/confirm-dialog';
 import { EmptyState } from '@/components/common/feedback/empty-state';
-import { StatusIndicator } from '@/components/common/status/status-indicator';
-import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Feedback } from '@/components/ui/feedback';
 import { ADMIN_CATALOG_COPY } from '@/constants/admin-catalog.constant';
@@ -19,6 +17,7 @@ import { cn } from '@/utils';
 
 import { AdminTestimonialCard } from './admin-testimonial-card';
 import { AdminTestimonialEditorDialog } from './admin-testimonial-editor-dialog';
+import { AdminTestimonialPreviewCard } from './admin-testimonial-preview-card';
 
 interface AdminTestimonialsViewProps {
   profile: AdminSessionProfile;
@@ -67,27 +66,13 @@ export function AdminTestimonialsView({
         title={ADMIN_CATALOG_COPY.TESTIMONIALS.TITLE}
         description={ADMIN_CATALOG_COPY.TESTIMONIALS.SUBTITLE}
         actions={
-          <div className="admin-inline-actions">
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={() => void refetch()}
-              loading={isFetching}
-            >
-              <RefreshCw size={16} aria-hidden="true" />
-              <span>{ADMIN_CATALOG_COPY.TESTIMONIALS.REFRESH}</span>
-            </Button>
-            <Button
-              type="button"
-              variant="primary"
-              size="sm"
-              onClick={openCreate}
-            >
-              <Plus size={16} aria-hidden="true" />
-              <span>{ADMIN_CATALOG_COPY.TESTIMONIALS.ADD_BUTTON}</span>
-            </Button>
-          </div>
+          <AdminHeaderActions
+            onRefresh={() => void refetch()}
+            refreshLabel={ADMIN_CATALOG_COPY.TESTIMONIALS.REFRESH}
+            isRefreshing={isFetching}
+            onAdd={openCreate}
+            addLabel={ADMIN_CATALOG_COPY.TESTIMONIALS.ADD_BUTTON}
+          />
         }
       />
 
@@ -100,36 +85,7 @@ export function AdminTestimonialsView({
         <Feedback tone="error" title={actionError} announce />
       ) : null}
 
-      <Card tone="surface" className="admin-testi-preview-card">
-        <div className="admin-testi-preview-head">
-          <h3 className="admin-testi-preview-title">
-            <ShieldCheck size={18} aria-hidden="true" />
-            <span>{ADMIN_CATALOG_COPY.TESTIMONIALS.PREVIEW_HEADING}</span>
-          </h3>
-          <StatusIndicator
-            tone={publishedConsented.length > 0 ? 'success' : 'neutral'}
-            label={`${publishedConsented.length} Terpublikasi & Berizin`}
-          />
-        </div>
-        {publishedConsented.length === 0 ? (
-          <p className="admin-testi-preview-note">
-            {ADMIN_CATALOG_COPY.TESTIMONIALS.PREVIEW_PUBLIC_HIDDEN_NOTE}
-          </p>
-        ) : null}
-        <WhatTheySaySection
-          allowEmptyPreview
-          testimonials={{
-            status: 'success',
-            data: publishedConsented.map((item) => ({
-              id: item.id,
-              displayName: item.displayName,
-              quote: item.quote,
-              rating: item.rating,
-              sourceLabel: item.sourceLabel ?? 'Pelanggan Resep Oma Kueh',
-            })),
-          }}
-        />
-      </Card>
+      <AdminTestimonialPreviewCard publishedConsented={publishedConsented} />
 
       {items.length === 0 ? (
         <EmptyState

@@ -2,7 +2,7 @@
 
 import type { FormEvent } from 'react';
 
-import { Button } from '@/components/ui/button';
+import { AdminDialogActions } from '@/app/admin/(dashboard)/_components/admin-dialog-actions';
 import { Dialog } from '@/components/ui/dialog';
 import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
@@ -131,25 +131,13 @@ export function AdminFaqEditorDialog({
           </FormField>
         </div>
 
-        <div className="admin-faq-dialog-footer">
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            onClick={() => onOpenChange(false)}
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            variant="primary"
-            size="sm"
-            loading={isSaving}
-            loadingLabel="Menyimpan..."
-          >
-            Simpan FAQ
-          </Button>
-        </div>
+        <AdminDialogActions
+          className="admin-faq-dialog-footer"
+          size="sm"
+          onCancel={() => onOpenChange(false)}
+          submitLabel="Simpan FAQ"
+          isSaving={isSaving}
+        />
       </form>
     </Dialog>
   );

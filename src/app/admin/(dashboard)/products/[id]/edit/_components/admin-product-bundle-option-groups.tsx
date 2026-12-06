@@ -7,12 +7,13 @@ import { Card } from '@/components/ui/card';
 import { Feedback } from '@/components/ui/feedback';
 import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
-import { Select } from '@/components/ui/select';
 import type {
   AdminConfigOptionChoice,
   AdminConfigOptionGroup,
   AdminReferenceComponentVariant,
 } from '@/types/admin-catalog';
+
+import { AdminBundleComponentSelect } from './admin-bundle-component-select';
 
 interface AdminProductBundleOptionGroupsProps {
   errorPrefix: string;
@@ -172,9 +173,11 @@ export function AdminProductBundleOptionGroups({
                   }
                 >
                   {(props) => (
-                    <Select
+                    <AdminBundleComponentSelect
                       {...props}
                       value={choice.componentVariantId}
+                      placeholder="Pilih SKU komponen..."
+                      eligibleComponents={eligibleComponents}
                       onChange={(e) => {
                         const comp = eligibleComponents.find(
                           (c) => c.id === e.target.value,
@@ -187,15 +190,7 @@ export function AdminProductBundleOptionGroups({
                             (comp ? `${comp.productName} (3 pcs)` : ''),
                         }));
                       }}
-                    >
-                      <option value="">Pilih SKU komponen...</option>
-                      {eligibleComponents.map((cv) => (
-                        <option key={cv.id} value={cv.id}>
-                          {cv.productName} · {cv.variantName} ({cv.sku})
-                          {cv.isGlutenFreeVerified ? ' [GF]' : ''}
-                        </option>
-                      ))}
-                    </Select>
+                    />
                   )}
                 </FormField>
 

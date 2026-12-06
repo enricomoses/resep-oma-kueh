@@ -1,6 +1,6 @@
 'use client';
 
-import { Clock, RotateCcw } from 'lucide-react';
+import { Clock } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 
 import { AdminSectionHeader } from '@/app/admin/(dashboard)/_components/admin-section-header';
@@ -8,8 +8,6 @@ import { StatusIndicator } from '@/components/common/status/status-indicator';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Feedback } from '@/components/ui/feedback';
-import { FormField } from '@/components/ui/form-field';
-import { Input } from '@/components/ui/input';
 import {
   ADMIN_CATALOG_COPY,
   ADMIN_DAY_OF_WEEK_LABELS,
@@ -22,13 +20,10 @@ import { cn } from '@/utils';
 import { validateWeeklyHoursIntervals } from '@/utils/admin-branches';
 import { replaceBranchHoursSchema } from '@/validations/admin-catalog.schema';
 
-interface DayDraft {
-  dayOfWeek: number;
-  isClosed: boolean;
-  opensAt: string;
-  closesAt: string;
-  note: string;
-}
+import {
+  AdminBranchHoursDayRow,
+  type BranchHourDayDraft as DayDraft,
+} from './admin-branch-hours-day-row';
 
 interface AdminBranchHoursEditorProps {
   branch: AdminBranchItem;
@@ -186,122 +181,17 @@ export function AdminBranchHoursEditor({
         className="admin-hours-form"
       >
         <ul className="admin-hours-list">
-          {days.map((day) => {
-            const label = ADMIN_DAY_OF_WEEK_LABELS[day.dayOfWeek] ?? '';
-            const dayError = dayErrors[day.dayOfWeek];
-            const preview = resolveDayPreview(day);
-            const previewTone = day.isClosed
-              ? 'neutral'
-              : day.opensAt.trim() && day.closesAt.trim()
-                ? 'success'
-                : 'accent';
-
-            return (
-              <li key={day.dayOfWeek} className="admin-hours-row">
-                <div className="admin-hours-day-header">
-                  <span className="admin-hours-day-name">{label}</span>
-                  <StatusIndicator tone={previewTone} label={preview} />
-                </div>
-
-                <div className="admin-hours-controls">
-                  <label className="admin-checkbox-label">
-                    <input
-                      type="checkbox"
-                      checked={day.isClosed}
-                      onChange={(event) => {
-                        const checked = event.target.checked;
-                        updateDay(day.dayOfWeek, {
-                          isClosed: checked,
-                          opensAt: checked ? '' : day.opensAt,
-                          closesAt: checked ? '' : day.closesAt,
-                        });
-                      }}
-                    />
-                    <span>Tutup</span>
-                  </label>
-
-                  <FormField
-                    id={`hour-open-${branch.id}-${day.dayOfWeek}`}
-                    label={`Buka (${label})`}
-                    error={dayError}
-                  >
-                    {(fieldProps) => (
-                      <Input
-                        {...fieldProps}
-                        sizeVariant="compact"
-                        type="text"
-                        inputMode="numeric"
-                        placeholder="09:00"
-                        value={day.opensAt}
-                        disabled={day.isClosed}
-                        onChange={(event) =>
-                          updateDay(day.dayOfWeek, {
-                            opensAt: event.target.value,
-                          })
-                        }
-                      />
-                    )}
-                  </FormField>
-
-                  <FormField
-                    id={`hour-close-${branch.id}-${day.dayOfWeek}`}
-                    label={`Tutup (${label})`}
-                  >
-                    {(fieldProps) => (
-                      <Input
-                        {...fieldProps}
-                        sizeVariant="compact"
-                        type="text"
-                        inputMode="numeric"
-                        placeholder="17:00"
-                        value={day.closesAt}
-                        disabled={day.isClosed}
-                        onChange={(event) =>
-                          updateDay(day.dayOfWeek, {
-                            closesAt: event.target.value,
-                          })
-                        }
-                      />
-                    )}
-                  </FormField>
-
-                  <FormField
-                    id={`hour-note-${branch.id}-${day.dayOfWeek}`}
-                    label={`Catatan (${label})`}
-                  >
-                    {(fieldProps) => (
-                      <Input
-                        {...fieldProps}
-                        sizeVariant="compact"
-                        type="text"
-                        placeholder="Opsional, mis. Jam pickup"
-                        value={day.note}
-                        onChange={(event) =>
-                          updateDay(day.dayOfWeek, { note: event.target.value })
-                        }
-                      />
-                    )}
-                  </FormField>
-
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() =>
-                      updateDay(day.dayOfWeek, {
-                        isClosed: false,
-                        opensAt: '',
-                        closesAt: '',
-                      })
-                    }
-                  >
-                    <RotateCcw size={14} aria-hidden="true" />
-                    <span>Belum Konfirmasi</span>
-                  </Button>
-                </div>
-              </li>
-            );
-          })}
+          {days.map((day) => (
+            <AdminBranchHoursDayRow
+              key={day.dayOfWeek}
+              branchId={branch.id}
+              label={ADMIN_DAY_OF_WEEK_LABELS[day.dayOfWeek] ?? ''}
+              day={day}
+              preview={resolveDayPreview(day)}
+              dayError={dayErrors[day.dayOfWeek]}
+              onUpdate={(patch) => updateDay(day.dayOfWeek, patch)}
+            />
+          ))}
         </ul>
 
         <div className="admin-loc-form-footer">

@@ -1,13 +1,12 @@
 'use client';
 
-import { FolderTree, Plus, RefreshCw } from 'lucide-react';
+import { FolderTree } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
+import { AdminHeaderActions } from '@/app/admin/(dashboard)/_components/admin-header-actions';
 import { AdminSectionHeader } from '@/app/admin/(dashboard)/_components/admin-section-header';
 import { ConfirmDialog } from '@/components/common/feedback/confirm-dialog';
 import { EmptyState } from '@/components/common/feedback/empty-state';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Feedback } from '@/components/ui/feedback';
 import { ADMIN_CATALOG_COPY } from '@/constants/admin-catalog.constant';
 import { useAdminCategoriesManager } from '@/hooks/use-admin-categories-manager';
@@ -16,8 +15,8 @@ import type { AdminCategoryListResponse } from '@/types/admin-catalog';
 import type { AdminSessionProfile } from '@/types/auth';
 import { cn } from '@/utils';
 
-import { AdminCategoryCard } from './admin-category-card';
 import { AdminCategoryEditorDialog } from './admin-category-editor-dialog';
+import { AdminCategoryListPanel } from './admin-category-list-panel';
 import {
   AdminCategoryToolbar,
   type CategoryStatusFilter,
@@ -107,28 +106,13 @@ export function AdminCategoriesView({
         title={ADMIN_CATALOG_COPY.CATEGORIES.TITLE}
         description={ADMIN_CATALOG_COPY.CATEGORIES.SUBTITLE}
         actions={
-          <div className="admin-inline-actions">
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              loading={isFetching}
-              loadingLabel={ADMIN_CATALOG_COPY.CATEGORIES.REFRESH}
-              onClick={() => void refetch()}
-            >
-              <RefreshCw size={16} aria-hidden="true" />
-              <span>{ADMIN_CATALOG_COPY.CATEGORIES.REFRESH}</span>
-            </Button>
-            <Button
-              type="button"
-              variant="primary"
-              size="sm"
-              onClick={openCreateDialog}
-            >
-              <Plus size={16} aria-hidden="true" />
-              <span>{ADMIN_CATALOG_COPY.CATEGORIES.ADD_BUTTON}</span>
-            </Button>
-          </div>
+          <AdminHeaderActions
+            onRefresh={() => void refetch()}
+            refreshLabel={ADMIN_CATALOG_COPY.CATEGORIES.REFRESH}
+            isRefreshing={isFetching}
+            onAdd={openCreateDialog}
+            addLabel={ADMIN_CATALOG_COPY.CATEGORIES.ADD_BUTTON}
+          />
         }
       />
 
@@ -152,50 +136,17 @@ export function AdminCategoriesView({
             counts={statusCounts}
           />
 
-          <Card tone="surface" className="admin-cat-panel">
-            {filteredItems.length === 0 ? (
-              <div className="admin-cat-filter-empty">
-                <p className="admin-row-meta">
-                  Tidak ada kategori yang sesuai dengan filter atau pencarian.
-                </p>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => {
-                    setStatusFilter('all');
-                    setSearchQuery('');
-                  }}
-                >
-                  Reset filter
-                </Button>
-              </div>
-            ) : (
-              <>
-                <div className="admin-cat-list-head" aria-hidden="true">
-                  <span>Kategori</span>
-                  <span>Status</span>
-                  <span>Urutan</span>
-                  <span>Referensi</span>
-                  <span>Aksi</span>
-                </div>
-                <ul className="admin-cat-list">
-                  {filteredItems.map((category) => (
-                    <AdminCategoryCard
-                      key={category.id}
-                      category={category}
-                      isPublishing={isPublishing}
-                      onEdit={openEditDialog}
-                      onQuickPublish={(target) =>
-                        void handleQuickPublish(target)
-                      }
-                      onRequestArchive={requestArchive}
-                    />
-                  ))}
-                </ul>
-              </>
-            )}
-          </Card>
+          <AdminCategoryListPanel
+            items={filteredItems}
+            isPublishing={isPublishing}
+            onEdit={openEditDialog}
+            onQuickPublish={(target) => void handleQuickPublish(target)}
+            onRequestArchive={requestArchive}
+            onResetFilters={() => {
+              setStatusFilter('all');
+              setSearchQuery('');
+            }}
+          />
         </>
       )}
 

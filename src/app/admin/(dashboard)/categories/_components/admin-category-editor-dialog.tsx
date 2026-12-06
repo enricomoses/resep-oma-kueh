@@ -2,6 +2,7 @@
 
 import type { FormEvent } from 'react';
 
+import { AdminDialogActions } from '@/app/admin/(dashboard)/_components/admin-dialog-actions';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { Feedback } from '@/components/ui/feedback';
@@ -223,25 +224,16 @@ export function AdminCategoryEditorDialog({
           )}
         </FormField>
 
-        <div className="admin-modal-actions">
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => onOpenChange(false)}
-          >
-            {ADMIN_CATALOG_COPY.CATEGORIES.CANCEL}
-          </Button>
-          <Button
-            type="submit"
-            variant="primary"
-            loading={isSaving}
-            loadingLabel="Menyimpan..."
-          >
-            {formState.mode === 'create'
+        <AdminDialogActions
+          onCancel={() => onOpenChange(false)}
+          cancelLabel={ADMIN_CATALOG_COPY.CATEGORIES.CANCEL}
+          submitLabel={
+            formState.mode === 'create'
               ? ADMIN_CATALOG_COPY.CATEGORIES.SAVE_CREATE
-              : ADMIN_CATALOG_COPY.CATEGORIES.SAVE_EDIT}
-          </Button>
-        </div>
+              : ADMIN_CATALOG_COPY.CATEGORIES.SAVE_EDIT
+          }
+          isSaving={isSaving}
+        />
       </form>
     </Dialog>
   );

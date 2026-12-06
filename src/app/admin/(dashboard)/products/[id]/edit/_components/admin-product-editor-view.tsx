@@ -1,11 +1,5 @@
 'use client';
 
-import { CheckCircle2, Save } from 'lucide-react';
-
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Feedback } from '@/components/ui/feedback';
-import { ADMIN_CATALOG_COPY } from '@/constants/admin-catalog.constant';
 import { useAdminProductEditorManager } from '@/hooks/use-admin-product-editor-manager';
 import type { AdminProductEditorAggregate } from '@/types/admin-catalog';
 import '@/styles/features/admin-product-editor.css';
@@ -16,8 +10,10 @@ import { AdminProductBasicCard } from './admin-product-basic-card';
 import { AdminProductBundleSection } from './admin-product-bundle-section';
 import { AdminProductCategoriesCard } from './admin-product-categories-card';
 import { AdminProductDietarySection } from './admin-product-dietary-section';
+import { AdminProductEditorErrorBanner } from './admin-product-editor-error-banner';
 import { AdminProductEditorHeader } from './admin-product-editor-header';
 import { AdminProductEditorPreviewAside } from './admin-product-editor-preview-aside';
+import { AdminProductEditorSavebar } from './admin-product-editor-savebar';
 import { AdminProductImagesSection } from './admin-product-images-section';
 import { AdminProductVariantsSection } from './admin-product-variants-section';
 
@@ -74,31 +70,12 @@ export function AdminProductEditorView({
         onReloadLatest={() => void handleReloadLatest()}
       />
 
-      {saveError ? (
-        <Feedback tone="error" title={saveError} announce>
-          {isConflictError ? (
-            <div className="admin-inline-actions">
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={() => void handleReloadLatest()}
-              >
-                {ADMIN_CATALOG_COPY.PRODUCT_EDITOR.CONCURRENCY_CONFLICT_ACTION}
-              </Button>
-            </div>
-          ) : null}
-          {errorEntries.length > 0 ? (
-            <ul className="admin-readiness-list">
-              {errorEntries.map((entry, idx) => (
-                <li key={`${entry.field}-${idx}`}>
-                  <code>{entry.field}</code>: {entry.msg}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </Feedback>
-      ) : null}
+      <AdminProductEditorErrorBanner
+        saveError={saveError}
+        isConflictError={isConflictError}
+        errorEntries={errorEntries}
+        onReloadLatest={() => void handleReloadLatest()}
+      />
 
       <div className="admin-editor-layout">
         <form
@@ -156,31 +133,10 @@ export function AdminProductEditorView({
             onChangeVariant={updateVariantAt}
           />
 
-          <Card className="admin-editor-savebar">
-            <div className="admin-inline-actions">
-              <Button
-                type="submit"
-                variant="secondary"
-                loading={isSaving}
-                loadingLabel="Menyimpan..."
-              >
-                <Save size={16} aria-hidden="true" />
-                <span>{ADMIN_CATALOG_COPY.PRODUCT_EDITOR.SAVE_DRAFT_BTN}</span>
-              </Button>
-              <Button
-                type="button"
-                variant="primary"
-                loading={isSaving}
-                loadingLabel="Menyimpan & mempublikasikan..."
-                onClick={() => void submitConfiguration('published')}
-              >
-                <CheckCircle2 size={16} aria-hidden="true" />
-                <span>
-                  {ADMIN_CATALOG_COPY.PRODUCT_EDITOR.SAVE_PUBLISH_BTN}
-                </span>
-              </Button>
-            </div>
-          </Card>
+          <AdminProductEditorSavebar
+            isSaving={isSaving}
+            onSaveAndPublish={() => void submitConfiguration('published')}
+          />
         </form>
 
         <AdminProductEditorPreviewAside

@@ -2,7 +2,7 @@
 
 import type { FormEvent } from 'react';
 
-import { Button } from '@/components/ui/button';
+import { AdminDialogActions } from '@/app/admin/(dashboard)/_components/admin-dialog-actions';
 import { DatePicker } from '@/components/ui/date-picker';
 import { Dialog } from '@/components/ui/dialog';
 import { FormField } from '@/components/ui/form-field';
@@ -207,25 +207,13 @@ export function AdminTestimonialEditorDialog({
           </div>
         </div>
 
-        <div className="admin-testi-dialog-footer">
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            onClick={() => onOpenChange(false)}
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            variant="primary"
-            size="sm"
-            loading={isSaving}
-            loadingLabel="Menyimpan..."
-          >
-            Simpan Testimoni
-          </Button>
-        </div>
+        <AdminDialogActions
+          className="admin-testi-dialog-footer"
+          size="sm"
+          onCancel={() => onOpenChange(false)}
+          submitLabel="Simpan Testimoni"
+          isSaving={isSaving}
+        />
       </form>
     </Dialog>
   );

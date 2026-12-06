@@ -5,13 +5,15 @@ import type { Dispatch, SetStateAction } from 'react';
 import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
-import { Textarea } from '@/components/ui/textarea';
 import { ADMIN_CATALOG_COPY } from '@/constants/admin-catalog.constant';
 import type {
   AdminCatalogStatus,
   AdminProductType,
   ProductDialogFormState,
 } from '@/types/admin-catalog';
+
+import { AdminProductDescriptionFields } from './admin-product-description-fields';
+import { AdminProductFlagsFields } from './admin-product-flags-fields';
 
 interface AdminProductDialogFieldsProps {
   formState: ProductDialogFormState;
@@ -154,138 +156,18 @@ export function AdminProductDialogFields({
         </FormField>
       ) : null}
 
-      <FormField
-        label={ADMIN_CATALOG_COPY.PRODUCTS.SHORT_DESC_LABEL}
-        error={fieldErrors.shortDescription?.[0]}
-      >
-        {(props) => (
-          <Input
-            {...props}
-            value={formState.shortDescription}
-            onChange={(event) =>
-              setFormState((prev) => ({
-                ...prev,
-                shortDescription: event.target.value,
-              }))
-            }
-          />
-        )}
-      </FormField>
+      <AdminProductDescriptionFields
+        values={formState}
+        onChange={(patch) => setFormState((prev) => ({ ...prev, ...patch }))}
+        fieldErrors={fieldErrors}
+      />
 
-      <FormField
-        label={ADMIN_CATALOG_COPY.PRODUCTS.DESC_LABEL}
-        error={fieldErrors.description?.[0]}
-      >
-        {(props) => (
-          <Textarea
-            {...props}
-            rows={3}
-            value={formState.description}
-            onChange={(event) =>
-              setFormState((prev) => ({
-                ...prev,
-                description: event.target.value,
-              }))
-            }
-          />
-        )}
-      </FormField>
-
-      <FormField
-        label={ADMIN_CATALOG_COPY.PRODUCTS.INGREDIENTS_LABEL}
-        error={fieldErrors.ingredientsInfo?.[0]}
-      >
-        {(props) => (
-          <Textarea
-            {...props}
-            rows={2}
-            value={formState.ingredientsInfo}
-            onChange={(event) =>
-              setFormState((prev) => ({
-                ...prev,
-                ingredientsInfo: event.target.value,
-              }))
-            }
-          />
-        )}
-      </FormField>
-
-      <FormField
-        label={ADMIN_CATALOG_COPY.PRODUCTS.STORAGE_LABEL}
-        error={fieldErrors.storageInstructions?.[0]}
-      >
-        {(props) => (
-          <Textarea
-            {...props}
-            rows={2}
-            value={formState.storageInstructions}
-            onChange={(event) =>
-              setFormState((prev) => ({
-                ...prev,
-                storageInstructions: event.target.value,
-              }))
-            }
-          />
-        )}
-      </FormField>
-
-      <div className="admin-checkbox-group">
-        <label className="admin-checkbox-label">
-          <input
-            type="checkbox"
-            checked={formState.needsOwnerReview}
-            onChange={(event) =>
-              setFormState((prev) => ({
-                ...prev,
-                needsOwnerReview: event.target.checked,
-              }))
-            }
-          />
-          <span>{ADMIN_CATALOG_COPY.PRODUCTS.REVIEW_CHECKBOX}</span>
-        </label>
-
-        <label className="admin-checkbox-label">
-          <input
-            type="checkbox"
-            checked={formState.isFeatured}
-            onChange={(event) =>
-              setFormState((prev) => ({
-                ...prev,
-                isFeatured: event.target.checked,
-              }))
-            }
-          />
-          <span>{ADMIN_CATALOG_COPY.PRODUCTS.FEATURED_CHECKBOX}</span>
-        </label>
-
-        <label className="admin-checkbox-label">
-          <input
-            type="checkbox"
-            checked={formState.isBestSeller}
-            onChange={(event) =>
-              setFormState((prev) => ({
-                ...prev,
-                isBestSeller: event.target.checked,
-              }))
-            }
-          />
-          <span>{ADMIN_CATALOG_COPY.PRODUCTS.BEST_SELLER_CHECKBOX}</span>
-        </label>
-
-        <label className="admin-checkbox-label">
-          <input
-            type="checkbox"
-            checked={formState.isNew}
-            onChange={(event) =>
-              setFormState((prev) => ({
-                ...prev,
-                isNew: event.target.checked,
-              }))
-            }
-          />
-          <span>{ADMIN_CATALOG_COPY.PRODUCTS.NEW_CHECKBOX}</span>
-        </label>
-      </div>
+      <AdminProductFlagsFields
+        values={formState}
+        onChange={(patch) => setFormState((prev) => ({ ...prev, ...patch }))}
+        showOwnerReview
+        className="admin-checkbox-group"
+      />
     </>
   );
 }
