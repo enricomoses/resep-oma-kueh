@@ -3,6 +3,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import '@/styles/features/admin-availability.css';
 import { cn } from '@/utils';
 
+import { AdminFieldSkeleton } from './admin-field-skeleton';
 import { AdminSectionHeaderSkeleton } from './admin-section-header-skeleton';
 import { AdminSkeletonFrame } from './admin-skeleton-frame';
 
@@ -25,10 +26,7 @@ export function AdminAvailabilitySkeleton({
       <Card tone="surface" className="admin-avail-filter-card">
         <div className="admin-avail-filter-grid">
           {Array.from({ length: 4 }, (_, idx) => (
-            <div key={idx} className="admin-skel-field">
-              <Skeleton width="5.5rem" height="0.8125rem" />
-              <Skeleton width="100%" height="2.5rem" radius="md" />
-            </div>
+            <AdminFieldSkeleton key={idx} labelWidth="5.5rem" />
           ))}
         </div>
       </Card>
@@ -73,22 +71,10 @@ export function AdminAvailabilitySkeleton({
                   <Skeleton width="8.5rem" height="1rem" />
                   <Skeleton width="6rem" height="0.75rem" />
                 </div>
-                <div className="admin-skel-field">
-                  <Skeleton width="6rem" height="0.75rem" />
-                  <Skeleton width="100%" height="2.5rem" radius="md" />
-                </div>
-                <div className="admin-skel-field">
-                  <Skeleton width="5rem" height="0.75rem" />
-                  <Skeleton width="100%" height="2.5rem" radius="md" />
-                </div>
-                <div className="admin-skel-field">
-                  <Skeleton width="6rem" height="0.75rem" />
-                  <Skeleton width="100%" height="2.5rem" radius="md" />
-                </div>
-                <div className="admin-skel-field">
-                  <Skeleton width="6.5rem" height="0.75rem" />
-                  <Skeleton width="100%" height="2.5rem" radius="md" />
-                </div>
+                <AdminFieldSkeleton labelWidth="6rem" labelHeight="0.75rem" />
+                <AdminFieldSkeleton labelWidth="5rem" labelHeight="0.75rem" />
+                <AdminFieldSkeleton labelWidth="6rem" labelHeight="0.75rem" />
+                <AdminFieldSkeleton labelWidth="6.5rem" labelHeight="0.75rem" />
                 <div className="admin-avail-save-col">
                   <Skeleton width="7.25rem" height="2.25rem" radius="pill" />
                 </div>

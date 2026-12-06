@@ -1,13 +1,9 @@
 'use client';
 
-import { LogOut, Menu, PanelLeft, Store } from 'lucide-react';
-import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { useState, useSyncExternalStore } from 'react';
 
-import { ActionLink } from '@/components/ui/action-link';
-import { Button } from '@/components/ui/button';
 import { Drawer } from '@/components/ui/drawer';
 import { ADMIN_CATALOG_COPY } from '@/constants/admin-catalog.constant';
 import { AUTH_COPY } from '@/constants/auth.constant';
@@ -20,8 +16,11 @@ import { ApiClientError } from '@/lib/errors';
 import { notifyError, notifySuccess } from '@/lib/toast';
 import type { AdminSessionProfile } from '@/types/auth';
 import { cn } from '@/utils';
+
+import { AdminDesktopSidebar } from './admin-desktop-sidebar';
 import { AdminIdentityBadges } from './admin-identity-badges';
 import { AdminSidebarNav } from './admin-sidebar-nav';
+import { AdminTopbar } from './admin-topbar';
 
 const SIDEBAR_STORAGE_KEY = 'rok-admin-sidebar-collapsed';
 let fallbackSidebarCollapsed = false;
@@ -122,10 +121,6 @@ export function AdminShell({
     }
   }
 
-  const toggleLabel = sidebarCollapsed
-    ? ADMIN_CATALOG_COPY.SHELL.EXPAND_SIDEBAR
-    : ADMIN_CATALOG_COPY.SHELL.COLLAPSE_SIDEBAR;
-
   return (
     <div
       className={cn(
@@ -134,127 +129,25 @@ export function AdminShell({
         className,
       )}
     >
-      <aside
-        className={cn(
-          'admin-sidebar',
-          sidebarCollapsed && 'admin-sidebar--collapsed',
-        )}
-        aria-label="Sidebar admin"
-      >
-        <div
-          className={cn(
-            'admin-sidebar-header',
-            sidebarCollapsed && 'admin-sidebar-header--collapsed',
-          )}
-        >
-          <div
-            className={cn(
-              'admin-sidebar-brand',
-              sidebarCollapsed && 'admin-sidebar-brand--collapsed',
-            )}
-          >
-            <span className="admin-sidebar-brand-mark" aria-hidden="true">
-              <Image
-                src="/images/oma.png"
-                alt=""
-                width={36}
-                height={36}
-                className="admin-sidebar-brand-image"
-              />
-            </span>
-            {!sidebarCollapsed ? (
-              <div className="admin-sidebar-brand-text">
-                <p className="admin-sidebar-brand-title">
-                  {ADMIN_CATALOG_COPY.SHELL.BRAND_TITLE}
-                </p>
-                <p className="admin-sidebar-brand-sub">
-                  {ADMIN_CATALOG_COPY.SHELL.BRAND_SUBTITLE}
-                </p>
-              </div>
-            ) : null}
-          </div>
-
-          <button
-            type="button"
-            className="admin-sidebar-toggle"
-            aria-label={toggleLabel}
-            aria-expanded={!sidebarCollapsed}
-            title={toggleLabel}
-            onClick={handleToggleSidebar}
-          >
-            <PanelLeft size={18} aria-hidden="true" />
-          </button>
-        </div>
-
-        <div className="admin-sidebar-nav-scroll">
-          {!sidebarCollapsed ? (
-            <p className="admin-sidebar-section-label">
-              {ADMIN_CATALOG_COPY.SHELL.NAV_SECTION_LABEL}
-            </p>
-          ) : null}
-          <AdminSidebarNav
-            role={activeProfile.role}
-            pathname={pathname}
-            collapsed={sidebarCollapsed}
-          />
-        </div>
-
-        <div className="admin-sidebar-footer">
-          <AdminIdentityBadges
-            displayName={activeProfile.displayName}
-            email={activeProfile.email}
-            role={activeProfile.role}
-            roleLabel={roleLabel}
-            branchScope={branchScope}
-            showEmail
-            collapsed={sidebarCollapsed}
-          />
-        </div>
-      </aside>
+      <AdminDesktopSidebar
+        profile={activeProfile}
+        roleLabel={roleLabel}
+        branchScope={branchScope}
+        pathname={pathname}
+        collapsed={sidebarCollapsed}
+        onToggle={handleToggleSidebar}
+      />
 
       <div className="admin-workspace-body">
-        <header className="admin-topbar">
-          <div className="admin-topbar-left">
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              className="admin-mobile-menu-btn"
-              aria-label={ADMIN_CATALOG_COPY.SHELL.OPEN_NAV}
-              aria-expanded={mobileNavOpen}
-              onClick={() => setMobileNavOpen(true)}
-            >
-              <Menu size={18} aria-hidden="true" />
-              <span>Menu</span>
-            </Button>
-            <div className="admin-topbar-title-wrap">
-              <h1 className="admin-topbar-heading">
-                {AUTH_COPY.SHELL.HEADING}
-              </h1>
-              <p className="admin-topbar-meta">
-                {activeProfile.displayName} · {roleLabel} · {branchScope}
-              </p>
-            </div>
-          </div>
-
-          <div className="admin-shell-header-actions">
-            <ActionLink href={ROUTES.HOME} variant="secondary" size="sm">
-              <Store size={16} aria-hidden="true" />
-              {AUTH_COPY.SHELL.BACK_TO_STOREFRONT}
-            </ActionLink>
-            <Button
-              type="button"
-              variant="primary"
-              size="sm"
-              loading={logoutMutation.isPending}
-              loadingLabel={AUTH_COPY.SHELL.LOGGING_OUT}
-              onClick={handleLogout}
-            >
-              <LogOut size={16} aria-hidden="true" />
-              {AUTH_COPY.SHELL.LOGOUT_BUTTON}
-            </Button>
-          </div>
-        </header>
+        <AdminTopbar
+          displayName={activeProfile.displayName}
+          roleLabel={roleLabel}
+          branchScope={branchScope}
+          mobileNavOpen={mobileNavOpen}
+          isLoggingOut={logoutMutation.isPending}
+          onOpenMobileNav={() => setMobileNavOpen(true)}
+          onLogout={handleLogout}
+        />
 
         <main className="admin-shell-main">{children}</main>
       </div>

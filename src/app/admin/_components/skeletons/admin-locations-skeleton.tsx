@@ -3,6 +3,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import '@/styles/features/admin-locations.css';
 import { cn } from '@/utils';
 
+import { AdminFieldSkeleton } from './admin-field-skeleton';
 import { AdminSectionHeaderSkeleton } from './admin-section-header-skeleton';
 import { AdminSkeletonFrame } from './admin-skeleton-frame';
 
@@ -59,14 +60,8 @@ export function AdminLocationsSkeleton({
             <div className="admin-loc-form-group">
               <Skeleton width="8rem" height="0.75rem" />
               <div className="admin-loc-grid-2">
-                <div className="admin-skel-field">
-                  <Skeleton width="6rem" height="0.8125rem" />
-                  <Skeleton width="100%" height="3rem" radius="md" />
-                </div>
-                <div className="admin-skel-field">
-                  <Skeleton width="4rem" height="0.8125rem" />
-                  <Skeleton width="100%" height="3rem" radius="md" />
-                </div>
+                <AdminFieldSkeleton labelWidth="6rem" inputHeight="3rem" />
+                <AdminFieldSkeleton labelWidth="4rem" inputHeight="3rem" />
               </div>
               <Skeleton width="100%" height="4.5rem" radius="md" />
             </div>

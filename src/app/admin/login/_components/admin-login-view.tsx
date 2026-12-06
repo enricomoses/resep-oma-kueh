@@ -1,15 +1,13 @@
 'use client';
 
-import { ArrowLeft, KeyRound, LockKeyhole, ShieldAlert } from 'lucide-react';
+import { KeyRound, LockKeyhole, ShieldAlert } from 'lucide-react';
 
-import { ActionLink } from '@/components/ui/action-link';
-import { Card } from '@/components/ui/card';
+import { AdminAuthShell } from '@/app/admin/_components/admin-auth-shell';
 import { Feedback } from '@/components/ui/feedback';
 import { AUTH_COPY } from '@/constants/auth.constant';
 import { ROUTES } from '@/constants/routes.constant';
 import { useAdminLoginFlow } from '@/hooks/use-admin-login-flow';
 import type { AuthErrorReason } from '@/types/auth';
-import { cn } from '@/utils';
 
 import { AdminLoginForm } from './admin-login-form';
 import { AdminResetRequestForm } from './admin-reset-request-form';
@@ -43,70 +41,55 @@ export function AdminLoginView({
     : null;
 
   return (
-    <section className={cn('admin-auth-page', className)}>
-      <div className="content-container admin-auth-container">
-        <div className="admin-auth-top-link">
-          <ActionLink href={ROUTES.HOME} variant="text">
-            <ArrowLeft size={16} aria-hidden="true" />
-            {AUTH_COPY.SHELL.BACK_TO_STOREFRONT}
-          </ActionLink>
-        </div>
+    <AdminAuthShell
+      backHref={ROUTES.HOME}
+      backLabel={AUTH_COPY.SHELL.BACK_TO_STOREFRONT}
+      icon={
+        mode === 'login' ? <LockKeyhole size={22} /> : <KeyRound size={22} />
+      }
+      title={
+        mode === 'login'
+          ? AUTH_COPY.LOGIN_HEADING
+          : AUTH_COPY.RESET_REQUEST_HEADING
+      }
+      subtitle={
+        mode === 'login'
+          ? AUTH_COPY.LOGIN_SUBTITLE
+          : AUTH_COPY.RESET_REQUEST_SUBTITLE
+      }
+      footer={
+        <p className="admin-auth-notice">
+          <ShieldAlert size={16} aria-hidden="true" />
+          <span>{AUTH_COPY.NO_PUBLIC_SIGNUP_NOTE}</span>
+        </p>
+      }
+      className={className}
+    >
+      {bannerInfo && mode === 'login' ? (
+        <Feedback tone="error" title={bannerInfo.title} announce>
+          <p>{bannerInfo.body}</p>
+        </Feedback>
+      ) : null}
 
-        <Card className="admin-auth-card" tone="surface">
-          <header className="admin-auth-header">
-            <span className="admin-auth-icon" aria-hidden="true">
-              {mode === 'login' ? (
-                <LockKeyhole size={22} />
-              ) : (
-                <KeyRound size={22} />
-              )}
-            </span>
-            <div>
-              <h1 className="admin-auth-title">
-                {mode === 'login'
-                  ? AUTH_COPY.LOGIN_HEADING
-                  : AUTH_COPY.RESET_REQUEST_HEADING}
-              </h1>
-              <p className="admin-auth-subtitle">
-                {mode === 'login'
-                  ? AUTH_COPY.LOGIN_SUBTITLE
-                  : AUTH_COPY.RESET_REQUEST_SUBTITLE}
-              </p>
-            </div>
-          </header>
+      {serverError ? (
+        <Feedback tone="error" title={serverError} announce />
+      ) : null}
 
-          {bannerInfo && mode === 'login' ? (
-            <Feedback tone="error" title={bannerInfo.title} announce>
-              <p>{bannerInfo.body}</p>
-            </Feedback>
-          ) : null}
-
-          {serverError ? (
-            <Feedback tone="error" title={serverError} announce />
-          ) : null}
-
-          {mode === 'login' ? (
-            <AdminLoginForm
-              form={loginForm}
-              isSubmitting={isLoginSubmitting}
-              onSubmit={onSubmitLogin}
-              onSwitchToReset={() => handleSwitchMode('reset')}
-            />
-          ) : (
-            <AdminResetRequestForm
-              form={resetForm}
-              isSubmitting={isResetSubmitting}
-              onSubmit={onSubmitReset}
-              onSwitchToLogin={() => handleSwitchMode('login')}
-            />
-          )}
-
-          <p className="admin-auth-notice">
-            <ShieldAlert size={16} aria-hidden="true" />
-            <span>{AUTH_COPY.NO_PUBLIC_SIGNUP_NOTE}</span>
-          </p>
-        </Card>
-      </div>
-    </section>
+      {mode === 'login' ? (
+        <AdminLoginForm
+          form={loginForm}
+          isSubmitting={isLoginSubmitting}
+          onSubmit={onSubmitLogin}
+          onSwitchToReset={() => handleSwitchMode('reset')}
+        />
+      ) : (
+        <AdminResetRequestForm
+          form={resetForm}
+          isSubmitting={isResetSubmitting}
+          onSubmit={onSubmitReset}
+          onSwitchToLogin={() => handleSwitchMode('login')}
+        />
+      )}
+    </AdminAuthShell>
   );
 }
