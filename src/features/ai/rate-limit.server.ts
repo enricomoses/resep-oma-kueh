@@ -16,6 +16,13 @@ interface RateLimitBucket {
 const buckets = new Map<string, RateLimitBucket>();
 
 export function resolveChatRateLimitKey(request: Request): string {
+  const vercelForwarded = request.headers.get('x-vercel-forwarded-for');
+  if (vercelForwarded) {
+    const firstIp = vercelForwarded.split(',')[0]?.trim();
+    if (firstIp) {
+      return `ip:${firstIp.slice(0, 64)}`;
+    }
+  }
   const forwarded = request.headers.get('x-forwarded-for');
   if (forwarded) {
     const firstIp = forwarded.split(',')[0]?.trim();

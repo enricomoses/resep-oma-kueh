@@ -29,12 +29,16 @@ export function hashRateLimitKey(raw: string): string {
 }
 
 export function extractClientIpHash(request: Request): string {
+  const vercelForwarded = request.headers
+    .get('x-vercel-forwarded-for')
+    ?.split(',')[0]
+    ?.trim();
   const forwarded = request.headers
     .get('x-forwarded-for')
     ?.split(',')[0]
     ?.trim();
   const realIp = request.headers.get('x-real-ip')?.trim();
-  const rawIp = forwarded || realIp || 'unknown-client';
+  const rawIp = vercelForwarded || forwarded || realIp || 'unknown-client';
   return hashRateLimitKey(rawIp);
 }
 

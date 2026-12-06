@@ -18,9 +18,27 @@ export function createBranchStore() {
         name: BRANCH.STORAGE_KEY,
         version: 1,
         storage: createJSONStorage(() => ({
-          getItem: (name) => localStorage.getItem(name),
-          setItem: (name, value) => localStorage.setItem(name, value),
-          removeItem: (name) => localStorage.removeItem(name),
+          getItem: (name) => {
+            try {
+              return localStorage.getItem(name);
+            } catch {
+              return null;
+            }
+          },
+          setItem: (name, value) => {
+            try {
+              localStorage.setItem(name, value);
+            } catch {
+              // Storage quota exceeded or blocked in private/WebView contexts.
+            }
+          },
+          removeItem: (name) => {
+            try {
+              localStorage.removeItem(name);
+            } catch {
+              // Storage unavailable.
+            }
+          },
         })),
         skipHydration: true,
         partialize: (state) => ({ selectedBranchId: state.selectedBranchId }),

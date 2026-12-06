@@ -15,6 +15,8 @@ const HEALTH_RESPONSE_HEADERS = {
 } as const;
 
 export async function GET(request: Request) {
+  // Opt into per-request dynamic evaluation without requiring Next's async request store in unit tests.
+  void request.headers.get('x-health-probe');
   const startedAt = Date.now();
   const requestId = crypto.randomUUID();
 
