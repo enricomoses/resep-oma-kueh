@@ -2,18 +2,15 @@ import { ArrowRight } from 'lucide-react';
 
 import { MenuProductCardMedia } from '@/components/common/commerce/menu-product-card-media';
 import { ProductBadgeRow } from '@/components/common/commerce/product-badge-row';
-import type { ProductBadgeItem } from '@/components/common/commerce/product-badge-row';
 import { ActionLink } from '@/components/ui/action-link';
 import { Card } from '@/components/ui/card';
 import { ROUTES } from '@/constants';
-import {
-  CATALOG_AVAILABILITY_LABELS,
-  CATALOG_COPY,
-} from '@/constants/catalog.constant';
+import { CATALOG_COPY } from '@/constants/catalog.constant';
 import '@/styles/components/product-card.css';
 import type { CatalogProductItem } from '@/types/catalog';
 import { cn, formatIdr } from '@/utils';
 import { withBranch } from '@/utils/branch-url';
+import { buildProductCardBadges } from '@/utils/catalog-badges';
 
 interface MenuProductCardProps {
   product: CatalogProductItem;
@@ -39,82 +36,7 @@ export function MenuProductCard({
     product.fromPriceIdr !== null &&
     product.fromPriceIdr < product.baseFromPriceIdr;
 
-  const availabilityTone: ProductBadgeItem['tone'] =
-    product.availabilityStatus === 'available'
-      ? 'success'
-      : product.availabilityStatus === 'sold_out'
-        ? 'danger'
-        : 'accent';
-
-  const badges: ProductBadgeItem[] = [
-    ...(product.isFeatured
-      ? [
-          {
-            id: 'featured',
-            label: CATALOG_COPY.BADGE_FEATURED,
-            tone: 'accent' as const,
-          },
-        ]
-      : []),
-    ...(product.isBestSeller
-      ? [
-          {
-            id: 'best-seller',
-            label: CATALOG_COPY.BADGE_BEST_SELLER,
-            tone: 'success' as const,
-          },
-        ]
-      : []),
-    ...(product.isNew
-      ? [
-          {
-            id: 'new',
-            label: CATALOG_COPY.BADGE_NEW,
-            tone: 'neutral' as const,
-          },
-        ]
-      : []),
-    ...(product.productType === 'bundle'
-      ? [
-          {
-            id: 'bundle',
-            label: CATALOG_COPY.BADGE_BUNDLE,
-            tone: 'neutral' as const,
-          },
-        ]
-      : []),
-    ...(hasBranchSelected && product.availabilityStatus
-      ? [
-          {
-            id: 'availability',
-            label: CATALOG_AVAILABILITY_LABELS[product.availabilityStatus],
-            tone: availabilityTone,
-          },
-        ]
-      : []),
-    ...(product.appliedPromotion
-      ? [
-          {
-            id: 'applied-promo',
-            label: `${CATALOG_COPY.BADGE_PROMO_APPLIED}: ${product.appliedPromotion.title}`,
-            tone: 'accent' as const,
-          },
-        ]
-      : product.conditionalPromotion
-        ? [
-            {
-              id: 'conditional-promo',
-              label: `${CATALOG_COPY.BADGE_PROMO_CONDITIONAL}: ${product.conditionalPromotion.title}`,
-              tone: 'neutral' as const,
-            },
-          ]
-        : []),
-    ...product.verifiedDietaryTags.map((tag) => ({
-      id: `diet-${tag.slug}`,
-      label: tag.name,
-      tone: 'neutral' as const,
-    })),
-  ];
+  const badges = buildProductCardBadges(product, hasBranchSelected);
 
   return (
     <Card className={cn('menu-product-card', className)}>

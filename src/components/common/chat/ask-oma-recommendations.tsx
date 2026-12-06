@@ -45,6 +45,13 @@ export function AskOmaRecommendations({
           </>
         );
 
+        const linkContent = (
+          <>
+            <span className="chat-reco-link-content">{body}</span>
+            <ArrowUpRight size={16} aria-hidden="true" />
+          </>
+        );
+
         return (
           <li key={key} className="chat-reco-item">
             {item.type === 'whatsapp' ? (
@@ -54,13 +61,11 @@ export function AskOmaRecommendations({
                 rel="noopener noreferrer"
                 className="chat-reco-link"
               >
-                <span className="chat-reco-link-content">{body}</span>
-                <ArrowUpRight size={16} aria-hidden="true" />
+                {linkContent}
               </a>
             ) : (
               <Link href={item.href} className="chat-reco-link">
-                <span className="chat-reco-link-content">{body}</span>
-                <ArrowUpRight size={16} aria-hidden="true" />
+                {linkContent}
               </Link>
             )}
           </li>

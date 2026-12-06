@@ -3,8 +3,8 @@
 import { MapPin, RotateCw } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
+import { ConfirmDialog } from '@/components/common/feedback/confirm-dialog';
 import { Button } from '@/components/ui/button';
-import { Dialog } from '@/components/ui/dialog';
 import { DropdownSelect } from '@/components/ui/dropdown-select';
 import { SITE_COPY } from '@/constants/site.constant';
 import { useBranches } from '@/hooks/use-branches';
@@ -124,27 +124,19 @@ export function BranchSelector({ className }: BranchSelectorProps) {
           }}
         />
       )}
-      <Dialog
+      <ConfirmDialog
         open={state.pending !== null}
         onOpenChange={(open) => {
           if (!open) state.setPending(null);
         }}
         title={SITE_COPY.SWITCH_TITLE}
         description={SITE_COPY.SWITCH_BODY}
-      >
-        <div className="site-dialog-actions">
-          <Button
-            onClick={() => {
-              if (state.pending) void state.switchBranch(state.pending, true);
-            }}
-          >
-            {SITE_COPY.SWITCH_CONTINUE}
-          </Button>
-          <Button variant="secondary" onClick={() => state.setPending(null)}>
-            {SITE_COPY.CANCEL}
-          </Button>
-        </div>
-      </Dialog>
+        confirmLabel={SITE_COPY.SWITCH_CONTINUE}
+        cancelLabel={SITE_COPY.CANCEL}
+        onConfirm={() => {
+          if (state.pending) void state.switchBranch(state.pending, true);
+        }}
+      />
     </div>
   );
 }

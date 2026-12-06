@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { Badge } from '@/components/ui/badge';
+import { ProductBadgeList } from '@/components/common/commerce/product-badge-list';
 import { cn } from '@/utils';
 
 export interface ProductBadgeItem {
@@ -173,12 +173,10 @@ export function ProductBadgeRow({
         className,
       )}
     >
-      {visibleItems.map((item) => (
-        <Badge key={item.id} tone={item.tone} className="product-badge-item">
-          {item.icon}
-          {item.label}
-        </Badge>
-      ))}
+      <ProductBadgeList
+        items={visibleItems}
+        itemClassName="product-badge-item"
+      />
 
       {hasOverflow ? (
         <div
@@ -213,12 +211,7 @@ export function ProductBadgeRow({
               role="tooltip"
             >
               <div className="product-badge-popover-list">
-                {items.map((item) => (
-                  <Badge key={item.id} tone={item.tone}>
-                    {item.icon}
-                    {item.label}
-                  </Badge>
-                ))}
+                <ProductBadgeList items={items} />
               </div>
             </div>
           ) : null}
@@ -231,16 +224,7 @@ export function ProductBadgeRow({
           className="product-badge-measure"
           aria-hidden="true"
         >
-          {items.map((item) => (
-            <Badge
-              key={item.id}
-              tone={item.tone}
-              className="product-badge-item"
-            >
-              {item.icon}
-              {item.label}
-            </Badge>
-          ))}
+          <ProductBadgeList items={items} itemClassName="product-badge-item" />
           <span className="ui-badge product-badge-more">...</span>
         </div>
       ) : null}

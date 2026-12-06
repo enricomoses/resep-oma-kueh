@@ -1,5 +1,6 @@
 'use client';
 
+import { NumberedCardGrid } from '@/components/common/cards/numbered-card-grid';
 import { ErrorState } from '@/components/common/feedback/error-state';
 import { PageHeader } from '@/components/common/layout/page-header';
 import { SectionHeader } from '@/components/common/layout/section-header';
@@ -102,24 +103,7 @@ export function LegalPolicyView({
         aria-labelledby="legal-facts-heading"
       >
         <SectionHeader titleId="legal-facts-heading" title={factsHeading} />
-        <div
-          className={cn(
-            'content-privacy-grid',
-            facts.length === 3 && 'content-privacy-grid--3',
-          )}
-        >
-          {facts.map((fact, index) => (
-            <Card key={fact.id} className="content-privacy-card">
-              <div className="content-privacy-card-header">
-                <span className="content-privacy-card-index" aria-hidden="true">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-                <h3 className="content-privacy-card-title">{fact.title}</h3>
-              </div>
-              <p className="content-privacy-card-detail">{fact.detail}</p>
-            </Card>
-          ))}
-        </div>
+        <NumberedCardGrid items={facts} />
 
         <div className="content-legal-actions">
           <ActionLink

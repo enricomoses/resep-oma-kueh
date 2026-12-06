@@ -1,8 +1,6 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
-import type { ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Feedback } from '@/components/ui/feedback';
@@ -12,6 +10,7 @@ import type { ChatErrorState, ChatUiMessage } from '@/hooks/use-chat';
 import type { PublicBranch } from '@/types/branch';
 import { cn } from '@/utils';
 
+import { AskOmaAssistantBubble } from './ask-oma-assistant-bubble';
 import { AskOmaQuickPrompts } from './ask-oma-quick-prompts';
 import { AskOmaRecommendations } from './ask-oma-recommendations';
 
@@ -25,22 +24,6 @@ interface AskOmaMessagesProps {
   onSelectQuickPrompt: (prompt: string) => void;
   onRetry: () => void;
   className?: string;
-}
-
-function AssistantBubble({ children }: { children: ReactNode }) {
-  return (
-    <div className="chat-message-row--assistant">
-      <Image
-        src="/images/oma.png"
-        alt=""
-        width={48}
-        height={48}
-        aria-hidden="true"
-        className="chat-oma-avatar"
-      />
-      <div className="chat-bubble chat-bubble--assistant">{children}</div>
-    </div>
-  );
 }
 
 export function AskOmaMessages({
@@ -69,7 +52,7 @@ export function AskOmaMessages({
       aria-live="polite"
       aria-relevant="additions"
     >
-      <AssistantBubble>
+      <AskOmaAssistantBubble>
         <p className="chat-bubble-text">{CHAT_COPY.WELCOME}</p>
         {messages.length === 0 ? (
           <AskOmaQuickPrompts
@@ -80,7 +63,7 @@ export function AskOmaMessages({
             onSelect={onSelectQuickPrompt}
           />
         ) : null}
-      </AssistantBubble>
+      </AskOmaAssistantBubble>
 
       {branchNotice ? (
         <p className="chat-status-banner" role="status">
@@ -94,7 +77,7 @@ export function AskOmaMessages({
             <p className="chat-bubble-text">{msg.text}</p>
           </div>
         ) : (
-          <AssistantBubble key={msg.id}>
+          <AskOmaAssistantBubble key={msg.id}>
             <p className="chat-bubble-text">{msg.text}</p>
 
             {msg.items && msg.items.length > 0 ? (
@@ -114,7 +97,7 @@ export function AskOmaMessages({
             {msg.notice ? (
               <p className="chat-bubble-notice">{msg.notice}</p>
             ) : null}
-          </AssistantBubble>
+          </AskOmaAssistantBubble>
         ),
       )}
 

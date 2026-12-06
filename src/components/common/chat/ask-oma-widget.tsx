@@ -3,16 +3,15 @@
 import { MessageCircle, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { ModalSurface } from '@/components/ui/modal-surface';
+import { Drawer } from '@/components/ui/drawer';
 import { CHAT_COPY } from '@/constants/chat.constant';
-import { UI_COPY } from '@/constants/ui.constant';
 import { useChat } from '@/hooks/use-chat';
 import { cn } from '@/utils';
 import '@/styles/components/ask-oma-widget.css';
 
 import { AskOmaComposer } from './ask-oma-composer';
+import { AskOmaDesktopPanel } from './ask-oma-desktop-panel';
 import { AskOmaMessages } from './ask-oma-messages';
 
 interface AskOmaWidgetProps {
@@ -112,43 +111,15 @@ export function AskOmaWidget({ className }: AskOmaWidgetProps) {
   return (
     <div className={cn('chat-widget-root', className)}>
       {!isMobile ? (
-        <section
-          id={panelId}
-          aria-label={CHAT_COPY.PANEL_LABEL}
-          aria-hidden={!isOpen}
-          inert={!isOpen ? true : undefined}
-          className={cn('chat-panel', isOpen ? 'is-open' : 'is-closed')}
-          onKeyDown={(event) => {
-            if (event.key === 'Escape') {
-              event.stopPropagation();
-              closePanel();
-            }
-          }}
+        <AskOmaDesktopPanel
+          panelId={panelId}
+          isOpen={isOpen}
+          hasActiveBranch={Boolean(activeBranch)}
+          branchBadgeText={branchBadgeText}
+          onClose={closePanel}
         >
-          <header className="chat-panel-header">
-            <div className="chat-panel-heading">
-              <div className="chat-panel-title-row">
-                <h2 className="chat-panel-title">{CHAT_COPY.MOBILE_TITLE}</h2>
-                <Badge tone={activeBranch ? 'accent' : 'neutral'}>
-                  {branchBadgeText}
-                </Badge>
-              </div>
-            </div>
-            <div className="chat-panel-header-actions">
-              <Button
-                type="button"
-                variant="ghost"
-                size="md"
-                className="chat-icon-btn"
-                aria-label={UI_COPY.CLOSE}
-                onClick={closePanel}
-              >
-                <X size={18} aria-hidden="true" />
-              </Button>
-            </div>
-          </header>
           {content}
-        </section>
+        </AskOmaDesktopPanel>
       ) : null}
 
       <Button
@@ -177,7 +148,7 @@ export function AskOmaWidget({ className }: AskOmaWidgetProps) {
       </Button>
 
       {isMobile ? (
-        <ModalSurface
+        <Drawer
           open={isOpen}
           onOpenChange={(nextOpen) => {
             if (!nextOpen) {
@@ -186,14 +157,13 @@ export function AskOmaWidget({ className }: AskOmaWidgetProps) {
               setIsOpen(true);
             }
           }}
-          kind="drawer"
           title={`${CHAT_COPY.MOBILE_TITLE} · ${branchBadgeText}`}
           description={CHAT_COPY.MOBILE_DESCRIPTION}
           initialFocusRef={composerRef}
           className="chat-mobile-modal"
         >
           {content}
-        </ModalSurface>
+        </Drawer>
       ) : null}
     </div>
   );
