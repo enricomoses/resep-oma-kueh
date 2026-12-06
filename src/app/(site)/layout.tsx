@@ -1,14 +1,13 @@
 import { Suspense } from 'react';
 import type { ReactNode } from 'react';
 import { connection } from 'next/server';
-import { getInitialBranches } from '@/features/branches/service.server';
+import { getCachedInitialBranches } from '@/app/(site)/_lib/cached-reads.server';
 import { getSiteFooterMeta } from '@/features/content/service.server';
 import { BranchProvider } from '@/providers/branch-provider';
 import { SiteHeader } from '@/components/common/layout/site-header';
 import { SiteFooter } from '@/components/common/layout/site-footer';
 import { ChatSlot } from '@/components/common/chat/chat-slot';
 import { SiteLoader } from '@/app/(site)/_components/site-loader';
-import { SiteSplashLoader } from '@/app/(site)/_components/site-splash-loader';
 import { SITE_COPY } from '@/constants/site.constant';
 import { getPublicEnvironment } from '@/config';
 import '@/styles/layouts/site-shell.css';
@@ -19,7 +18,7 @@ interface SiteContentProps {
 async function SiteContent({ children }: SiteContentProps) {
   await connection();
   const [initial, footerMeta] = await Promise.all([
-    getInitialBranches(),
+    getCachedInitialBranches(),
     getSiteFooterMeta(),
   ]);
   return (
@@ -37,7 +36,6 @@ async function SiteContent({ children }: SiteContentProps) {
       {getPublicEnvironment().NEXT_PUBLIC_CHAT_WIDGET_ENABLED ? (
         <ChatSlot />
       ) : null}
-      <SiteSplashLoader label={SITE_COPY.HYDRATING} />
     </BranchProvider>
   );
 }

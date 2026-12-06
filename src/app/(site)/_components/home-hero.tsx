@@ -77,7 +77,7 @@ export function HomeHero({
           alt=""
           width={610}
           height={568}
-          unoptimized
+          sizes="(max-width: 768px) 60vw, 420px"
           className="home-hero-corner-cake"
         />
       </div>
@@ -116,7 +116,6 @@ export function HomeHero({
                 fill
                 preload={true}
                 sizes="(max-width: 768px) 100vw, 520px"
-                unoptimized
                 className="object-cover"
               />
             </div>
@@ -131,8 +130,8 @@ export function HomeHero({
             alt=""
             width={sticker.width}
             height={sticker.height}
+            sizes="(max-width: 768px) 32vw, 220px"
             aria-hidden="true"
-            unoptimized
             className={sticker.className}
           />
         ))}

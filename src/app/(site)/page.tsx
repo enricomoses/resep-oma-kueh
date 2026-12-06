@@ -8,7 +8,7 @@ import { getPublicEnvironment } from '@/config/environment.client';
 import { APP, ROUTES } from '@/constants';
 import { APPROVED_CONTACTS } from '@/constants/contacts.constant';
 import { FOUNDATION_COPY } from '@/constants/ui.constant';
-import { getInitialBranches } from '@/features/branches/service.server';
+import { getCachedInitialBranches } from './_lib/cached-reads.server';
 import { getHomeData } from '@/features/home/service.server';
 import { buildPageMetadata } from '@/utils/seo';
 import { buildBakeryJsonLd, buildWebsiteJsonLd } from '@/utils/structured-data';
@@ -23,7 +23,7 @@ async function HomeContent() {
   await connection();
   const [data, initialBranches] = await Promise.all([
     getHomeData(),
-    getInitialBranches(),
+    getCachedInitialBranches(),
   ]);
   const { NEXT_PUBLIC_SITE_URL } = getPublicEnvironment();
 
