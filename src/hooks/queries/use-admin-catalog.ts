@@ -1,6 +1,11 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 
 import {
   QUERY_KEYS,
@@ -82,6 +87,7 @@ export function useAdminCategories(
     queryFn: ({ signal }) =>
       unwrapData(adminCatalogService.getCategories(signal)),
     initialData,
+    placeholderData: keepPreviousData,
     enabled: profile.role === 'owner',
     ...ADMIN_QUERY_DEFAULTS,
   });
@@ -155,6 +161,7 @@ export function useAdminProducts(
     queryFn: ({ signal }) =>
       unwrapData(adminCatalogService.getProducts(query, signal)),
     initialData,
+    placeholderData: keepPreviousData,
     enabled: profile.role === 'owner',
     ...ADMIN_QUERY_DEFAULTS,
   });
@@ -279,6 +286,7 @@ export function useAdminBranches(
     queryFn: ({ signal }) =>
       unwrapData(adminCatalogService.getBranches(signal)),
     initialData,
+    placeholderData: keepPreviousData,
     enabled: profile.role === 'owner',
     ...ADMIN_QUERY_DEFAULTS,
   });
@@ -336,6 +344,7 @@ export function useAdminAvailability(
     queryFn: ({ signal }) =>
       unwrapData(adminCatalogService.getAvailability(params, signal)),
     initialData,
+    placeholderData: keepPreviousData,
     enabled: profile.role === 'owner' || profile.role === 'branch_admin',
     ...ADMIN_QUERY_DEFAULTS,
   });
@@ -385,6 +394,7 @@ export function useAdminPromotions(
     queryFn: ({ signal }) =>
       unwrapData(adminCatalogService.getPromotions(signal)),
     initialData,
+    placeholderData: keepPreviousData,
     enabled: profile.role === 'owner',
     ...ADMIN_QUERY_DEFAULTS,
   });

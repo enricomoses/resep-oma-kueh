@@ -1,8 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
-import { ADMIN_BRANCH_LIMITS } from '@/constants/admin-catalog.constant';
+import {
+  ADMIN_BRANCH_LIMITS,
+  ADMIN_CATALOG_LIMITS,
+} from '@/constants/admin-catalog.constant';
 import { ApiClientError, extractAdminMutationError } from '@/lib/errors';
 import { notifyError, notifySuccess } from '@/lib/toast';
 import type {
@@ -42,6 +45,7 @@ export function useAdminAvailabilityManager({
     profile.role === 'branch_admin' ? (profile.branchId ?? '') : '',
   );
   const [searchInput, setSearchInput] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [listedFilter, setListedFilter] = useState<
     'all' | 'listed' | 'unlisted'
   >('all');
@@ -49,6 +53,19 @@ export function useAdminAvailabilityManager({
     'all' | AdminOfferAvailabilityStatus
   >('all');
   const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const trimmed = searchInput.trim();
+      setDebouncedSearch((prev) => {
+        if (prev !== trimmed) {
+          setPage(1);
+        }
+        return trimmed;
+      });
+    }, ADMIN_CATALOG_LIMITS.SEARCH_DEBOUNCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [searchInput]);
 
   const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
   const [bulkListed, setBulkListed] = useState<'listed' | 'unlisted'>('listed');
@@ -61,7 +78,7 @@ export function useAdminAvailabilityManager({
 
   const queryParams = {
     branchId: branchIdFilter || undefined,
-    search: searchInput.trim() || undefined,
+    search: debouncedSearch || undefined,
     availabilityStatus: statusFilter === 'all' ? undefined : statusFilter,
     listed: listedFilter,
     page,
@@ -72,7 +89,7 @@ export function useAdminAvailabilityManager({
     (!branchIdFilter ||
       (profile.role === 'branch_admin' &&
         branchIdFilter === profile.branchId)) &&
-    !searchInput.trim() &&
+    !debouncedSearch &&
     statusFilter === 'all' &&
     listedFilter === 'all' &&
     page === 1;

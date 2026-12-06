@@ -52,7 +52,7 @@ export function SiteHeader({ className }: SiteHeaderProps) {
               alt={APP.NAME}
               width={36}
               height={36}
-              priority
+              preload={true}
               className="h-9 w-auto object-contain"
             />
           </ActionLink>
@@ -80,6 +80,7 @@ export function SiteHeader({ className }: SiteHeaderProps) {
           id="site-mobile-menu"
           className={cn('site-mobile-menu', open && 'is-open')}
           aria-hidden={!open}
+          inert={!open}
         >
           <div className="site-mobile-menu-inner">
             <div className="content-container site-mobile-menu-content">

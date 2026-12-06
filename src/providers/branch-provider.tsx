@@ -1,10 +1,15 @@
 'use client';
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useStore } from 'zustand';
 import { createBranchStore } from '@/stores/branch.store';
 import { useCartStore } from '@/stores/cart.store';
 import type { BranchInitial, BranchSwitchGuard } from '@/types/branch';
+
+const defaultBranchSwitchGuard: BranchSwitchGuard = (request) => {
+  useCartStore.getState().setBranch(request.nextBranchId);
+  return true;
+};
 
 interface BranchContextValue {
   initial: BranchInitial;
@@ -37,15 +42,11 @@ export function BranchProvider({
   const effectiveCartItemCount =
     cartItemCount !== undefined ? cartItemCount : liveCartCount;
 
-  const defaultGuard: BranchSwitchGuard = (request) => {
-    useCartStore.getState().setBranch(request.nextBranchId);
-    return true;
-  };
   const effectiveGuard =
     beforeBranchChange !== undefined
       ? beforeBranchChange
       : cartItemCount === undefined
-        ? defaultGuard
+        ? defaultBranchSwitchGuard
         : undefined;
 
   useEffect(() => {
@@ -73,17 +74,28 @@ export function BranchProvider({
       mounted = false;
     };
   }, [store]);
+
+  const contextValue = useMemo<BranchContextValue>(
+    () => ({
+      initial,
+      store,
+      hydrated,
+      storageAvailable,
+      cartItemCount: effectiveCartItemCount,
+      beforeBranchChange: effectiveGuard,
+    }),
+    [
+      initial,
+      store,
+      hydrated,
+      storageAvailable,
+      effectiveCartItemCount,
+      effectiveGuard,
+    ],
+  );
+
   return (
-    <BranchContext.Provider
-      value={{
-        initial,
-        store,
-        hydrated,
-        storageAvailable,
-        cartItemCount: effectiveCartItemCount,
-        beforeBranchChange: effectiveGuard,
-      }}
-    >
+    <BranchContext.Provider value={contextValue}>
       {children}
     </BranchContext.Provider>
   );
