@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowRight, Plus, ShoppingBag, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { BranchStatusPill } from '@/components/common/branch/branch-status-pill';
 import { ConfirmDialog } from '@/components/common/feedback/confirm-dialog';
@@ -36,11 +36,13 @@ interface CartViewProps {
 export function CartView({ className }: CartViewProps) {
   const {
     hasHydrated,
+    branchId: cartBranchId,
     lines,
     totalQuantity,
     updateQuantity,
     removeLine,
     clearCart,
+    setBranch,
     isValidating,
     isValidationError,
     validatedLines,
@@ -52,9 +54,24 @@ export function CartView({ className }: CartViewProps) {
   } = useCart();
 
   const { selected: selectedBranch, code: branchCode } = useBranches();
+  const activeBranchCode = selectedBranch?.code ?? branchCode;
+
+  useEffect(() => {
+    if (
+      hasHydrated &&
+      selectedBranch &&
+      lines.length > 0 &&
+      cartBranchId &&
+      cartBranchId !== selectedBranch.id &&
+      typeof setBranch === 'function'
+    ) {
+      setBranch(selectedBranch.id, selectedBranch.code);
+    }
+  }, [hasHydrated, selectedBranch, lines.length, cartBranchId, setBranch]);
+
   const { data: promoData } = usePublicPromotions(
-    branchCode,
-    Boolean(branchCode),
+    activeBranchCode,
+    Boolean(activeBranchCode),
   );
   const shippingBanner = promoData?.shippingBanner ?? null;
   const [clearDialogOpen, setClearDialogOpen] = useState(false);
@@ -85,7 +102,7 @@ export function CartView({ className }: CartViewProps) {
             description={CART_COPY.EMPTY_BODY}
             action={
               <ActionLink
-                href={withBranch(ROUTES.MENU, branchCode)}
+                href={withBranch(ROUTES.MENU, activeBranchCode)}
                 variant="primary"
                 prefetch={false}
               >
@@ -120,7 +137,7 @@ export function CartView({ className }: CartViewProps) {
       <div className="cart-container">
         <nav aria-label="Navigasi ke menu" className="cart-header-nav">
           <BackLink
-            href={withBranch(ROUTES.MENU, branchCode)}
+            href={withBranch(ROUTES.MENU, activeBranchCode)}
             prefetch={false}
             label={PRODUCT_DETAIL_COPY.BACK_TO_MENU}
           />
@@ -172,7 +189,7 @@ export function CartView({ className }: CartViewProps) {
                 <CartItemCard
                   key={line.lineId}
                   line={line}
-                  branchCode={branchCode}
+                  branchCode={activeBranchCode}
                   onUpdateQuantity={updateQuantity}
                   onRemoveLine={(lineId) => {
                     removeLine(lineId);
@@ -187,7 +204,7 @@ export function CartView({ className }: CartViewProps) {
 
             <div className="cart-items-footer">
               <ActionLink
-                href={withBranch(ROUTES.MENU, branchCode)}
+                href={withBranch(ROUTES.MENU, activeBranchCode)}
                 variant="secondary"
                 size="sm"
                 prefetch={false}
@@ -207,7 +224,7 @@ export function CartView({ className }: CartViewProps) {
             hasBlockingConflicts={hasBlockingConflicts}
             hasBranch={Boolean(selectedBranch)}
             isCartEmpty={lines.length === 0}
-            branchCode={branchCode}
+            branchCode={activeBranchCode}
           />
         </div>
 

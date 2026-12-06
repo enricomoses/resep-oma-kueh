@@ -30,8 +30,10 @@ import { useCart } from '@/hooks/use-cart';
 export function useCheckoutFlow() {
   const {
     hasHydrated,
+    branchId: cartBranchId,
     lines,
     totalQuantity,
+    setBranch,
     isValidating,
     isValidationError,
     validatedLines,
@@ -43,9 +45,24 @@ export function useCheckoutFlow() {
   } = useCart();
 
   const { selected: selectedBranch, code: branchCode } = useBranches();
+  const activeBranchCode = selectedBranch?.code ?? branchCode;
+
+  useEffect(() => {
+    if (
+      hasHydrated &&
+      selectedBranch &&
+      lines.length > 0 &&
+      cartBranchId &&
+      cartBranchId !== selectedBranch.id &&
+      typeof setBranch === 'function'
+    ) {
+      setBranch(selectedBranch.id, selectedBranch.code);
+    }
+  }, [hasHydrated, selectedBranch, lines.length, cartBranchId, setBranch]);
+
   const { data: promoData } = usePublicPromotions(
-    branchCode,
-    Boolean(branchCode),
+    activeBranchCode,
+    Boolean(activeBranchCode),
   );
   const shippingBanner = promoData?.shippingBanner ?? null;
   const prepareMutation = useCheckoutPrepare();
@@ -449,7 +466,7 @@ export function useCheckoutFlow() {
     isCartValidationError,
     isFulfillmentDisabled,
     selectedBranch,
-    branchCode,
+    branchCode: activeBranchCode,
     shippingBanner,
     totalQuantity,
     validatedLines,
