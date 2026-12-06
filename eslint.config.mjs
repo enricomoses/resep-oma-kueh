@@ -46,6 +46,7 @@ const eslintConfig = defineConfig([
     'test-results/**',
     'supabase/.temp/**',
     'supabase/.branches/**',
+    '.agent/**',
   ]),
 ]);
 

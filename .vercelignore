@@ -7,3 +7,5 @@
 # Database migrations/seeds & docs not required for Next.js build
 /supabase/
 /docs/
+/tests/
+/.agent/

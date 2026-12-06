@@ -1,2 +1,3 @@
-# Keep generated UTF-8 schema output stable across Windows/Linux checkouts.
+# Enforce LF line endings across Windows/Linux checkouts for Prettier consistency.
+* text=auto eol=lf
 src/types/database.ts text eol=lf

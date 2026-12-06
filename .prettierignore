@@ -10,3 +10,4 @@ supabase/.branches/
 .env*
 !.env.example
 package-lock.json
+.agent/
