@@ -54,7 +54,8 @@ export const ADMIN_BRANCH_LIMITS = {
 } as const;
 
 export const ADMIN_MEDIA_LIMITS = {
-  MAX_FILE_BYTES: 5 * 1024 * 1024,
+  /** 4 MiB keeps multipart uploads safely under Vercel's 4.5 MB Serverless payload limit. */
+  MAX_FILE_BYTES: 4 * 1024 * 1024,
   MAX_DIMENSION_PX: 6000,
   MAX_INPUT_PIXELS: 36_000_000,
   SIGNED_PREVIEW_TTL_SECONDS: 300,
@@ -385,7 +386,7 @@ export const ADMIN_CATALOG_COPY = {
   },
   MEDIA: {
     SECTION_TITLE: 'Media Foto Produk (Draft Privat → Publik Terkurasi)',
-    UPLOAD_LABEL: 'Unggah Foto Baru (JPG/PNG/WebP/AVIF, maks 5 MiB)',
+    UPLOAD_LABEL: 'Unggah Foto Baru (JPG/PNG/WebP/AVIF, maks 4 MiB)',
     UPLOAD_PENDING: 'Memvalidasi dan mengunggah ke bucket privat...',
     DRAFT_BADGE: 'Draf Privat (Signed URL)',
     APPROVED_BADGE: 'Disetujui Publik',
@@ -396,7 +397,7 @@ export const ADMIN_CATALOG_COPY = {
     ALL_VARIANTS_OPTION: 'Umum (Semua Varian)',
     REMOVE_IMAGE_BTN: 'Hapus Foto dari Produk',
     ERRORS: {
-      FILE_TOO_LARGE: 'Ukuran berkas melebihi batas maksimal 5 MiB.',
+      FILE_TOO_LARGE: 'Ukuran berkas melebihi batas maksimal 4 MiB.',
       INVALID_FILE_TYPE:
         'Format berkas tidak valid atau spoofed. Gunakan JPG, PNG, WebP, atau AVIF yang valid (SVG ditolak).',
       DIMENSIONS_EXCEEDED:

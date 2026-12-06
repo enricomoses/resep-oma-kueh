@@ -52,7 +52,7 @@ export function AdminClassProgramCoverField({
           <span>
             {isUploading
               ? 'Mengunggah ke draft...'
-              : 'Unggah Foto Sampul (JPG/PNG/WebP ≤ 5 MiB)'}
+              : 'Unggah Foto Sampul (JPG/PNG/WebP ≤ 4 MiB)'}
           </span>
           <input
             type="file"

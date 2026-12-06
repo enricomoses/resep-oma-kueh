@@ -76,7 +76,7 @@ export function AdminCmsMediaFields({
       <div className="admin-form-grid admin-form-grid--two">
         <FormField
           id="cms-image-upload"
-          label="Unggah Foto Baru (JPG/PNG/WebP/AVIF <= 5 MiB)"
+          label="Unggah Foto Baru (JPG/PNG/WebP/AVIF <= 4 MiB)"
           error={getError('image_path')}
         >
           {(fieldProps) => (
