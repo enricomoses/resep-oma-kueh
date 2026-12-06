@@ -9,6 +9,8 @@ import type { PublicBranch } from '@/types/branch';
 import type { PublicBranchHour } from '@/types/content';
 import { cn } from '@/utils';
 
+import { ContactBranchDetailRow } from './contact-branch-detail-row';
+
 const DAY_LABELS = [
   'Minggu',
   'Senin',
@@ -90,78 +92,54 @@ export function ContactBranchCard({
       </header>
 
       <dl className="content-branch-details">
-        <div className="content-branch-detail-row">
-          <span className="content-branch-detail-icon" aria-hidden="true">
-            <Phone size={16} />
-          </span>
-          <div className="content-branch-detail-body">
-            <dt className="content-branch-detail-label">WhatsApp</dt>
-            <dd className="content-branch-detail-value">
-              <a
-                href={`https://wa.me/${branch.whatsappNumber}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="content-branch-link"
-                aria-label={`Hubungi WhatsApp cabang ${branch.name}`}
-              >
-                <span>{formatWhatsappDisplay(branch.whatsappNumber)}</span>
-              </a>
-            </dd>
-          </div>
-        </div>
+        <ContactBranchDetailRow icon={<Phone size={16} />} label="WhatsApp">
+          <a
+            href={`https://wa.me/${branch.whatsappNumber}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="content-branch-link"
+            aria-label={`Hubungi WhatsApp cabang ${branch.name}`}
+          >
+            <span>{formatWhatsappDisplay(branch.whatsappNumber)}</span>
+          </a>
+        </ContactBranchDetailRow>
 
-        <div className="content-branch-detail-row">
-          <span className="content-branch-detail-icon" aria-hidden="true">
-            <MapPin size={16} />
-          </span>
-          <div className="content-branch-detail-body">
-            <dt className="content-branch-detail-label">Alamat</dt>
-            <dd
-              className={cn(
-                'content-branch-detail-value',
-                !branch.address && 'is-muted',
-              )}
+        <ContactBranchDetailRow
+          icon={<MapPin size={16} />}
+          label="Alamat"
+          muted={!branch.address}
+        >
+          {branch.address && branch.mapsUrl ? (
+            <a
+              href={branch.mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="content-branch-link"
             >
-              {branch.address && branch.mapsUrl ? (
-                <a
-                  href={branch.mapsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="content-branch-link"
-                >
-                  <span>{branch.address}</span>
-                </a>
-              ) : (
-                (branch.address ?? CONTENT_COPY.CONTACT_ADDRESS_PENDING)
-              )}
-            </dd>
-          </div>
-        </div>
+              <span>{branch.address}</span>
+            </a>
+          ) : (
+            (branch.address ?? CONTENT_COPY.CONTACT_ADDRESS_PENDING)
+          )}
+        </ContactBranchDetailRow>
 
-        <div className="content-branch-detail-row">
-          <span className="content-branch-detail-icon" aria-hidden="true">
-            <Clock size={16} />
-          </span>
-          <div className="content-branch-detail-body">
-            <dt className="content-branch-detail-label">
-              {CONTENT_COPY.CONTACT_HOURS_LABEL}
-            </dt>
-            <dd className="content-branch-detail-value">
-              {branch.hours.length > 0 ? (
-                <ul className="content-hours-list">
-                  {branch.hours.map((hour) => (
-                    <li key={hour.id}>{formatBranchHour(hour)}</li>
-                  ))}
-                </ul>
-              ) : (
-                <span>
-                  {BRANCH_OPERATIONAL_HOURS[branch.code] ??
-                    CONTENT_COPY.CONTACT_HOURS_PENDING}
-                </span>
-              )}
-            </dd>
-          </div>
-        </div>
+        <ContactBranchDetailRow
+          icon={<Clock size={16} />}
+          label={CONTENT_COPY.CONTACT_HOURS_LABEL}
+        >
+          {branch.hours.length > 0 ? (
+            <ul className="content-hours-list">
+              {branch.hours.map((hour) => (
+                <li key={hour.id}>{formatBranchHour(hour)}</li>
+              ))}
+            </ul>
+          ) : (
+            <span>
+              {BRANCH_OPERATIONAL_HOURS[branch.code] ??
+                CONTENT_COPY.CONTACT_HOURS_PENDING}
+            </span>
+          )}
+        </ContactBranchDetailRow>
       </dl>
 
       {branch.liveBranch ? (

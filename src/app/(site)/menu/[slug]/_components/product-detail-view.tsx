@@ -1,19 +1,13 @@
 'use client';
 
-import { HelpCircle } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { ErrorState } from '@/components/common/feedback/error-state';
 import { ToastMessage } from '@/components/common/feedback/toast-message';
-import { MenuProductCard } from '@/components/common/commerce/menu-product-card';
 import { BackLink } from '@/components/common/layout/back-link';
-import { ActionLink } from '@/components/ui/action-link';
-import { Badge } from '@/components/ui/badge';
-import { Card } from '@/components/ui/card';
 import { ROUTES } from '@/constants';
 import { CART_COPY } from '@/constants/cart.constant';
 import {
-  CATALOG_COPY,
   CATALOG_QUERY_PARAMS,
   PRODUCT_DETAIL_COPY,
 } from '@/constants/catalog.constant';
@@ -33,8 +27,10 @@ import { cn, formatIdr } from '@/utils';
 import { withBranch } from '@/utils/branch-url';
 import { preparedCartLinePayloadSchema } from '@/validations/catalog.schema';
 import { SiteProductDetailSkeleton } from '@/app/(site)/_components/skeletons/site-product-detail-skeleton';
+import { ProductDetailHeader } from './product-detail-header';
 import { ProductFoodInfo } from './product-food-info';
 import { ProductGallery } from './product-gallery';
+import { ProductRelatedSection } from './product-related-section';
 import { ProductVariantPicker } from './product-variant-picker';
 
 const CART_ADDED_TOAST_ID = 'cart-item-added';
@@ -225,33 +221,7 @@ export function ProductDetailView({
           />
         </nav>
 
-        <div className="product-detail-header">
-          <span className="product-detail-category">
-            {product.primaryCategory.name}
-          </span>
-          <h1 className="product-detail-title">{product.name}</h1>
-
-          <div className="home-badge-row mt-2">
-            {product.isFeatured ? (
-              <Badge tone="accent">{CATALOG_COPY.BADGE_FEATURED}</Badge>
-            ) : null}
-            {product.isBestSeller ? (
-              <Badge tone="success">{CATALOG_COPY.BADGE_BEST_SELLER}</Badge>
-            ) : null}
-            {product.isNew ? (
-              <Badge tone="neutral">{CATALOG_COPY.BADGE_NEW}</Badge>
-            ) : null}
-            {product.productType === 'bundle' ? (
-              <Badge tone="accent">{CATALOG_COPY.BADGE_BUNDLE}</Badge>
-            ) : null}
-          </div>
-
-          {product.shortDescription || product.description ? (
-            <p className="product-detail-desc">
-              {product.shortDescription || product.description}
-            </p>
-          ) : null}
-        </div>
+        <ProductDetailHeader product={product} />
 
         <div className="product-detail-main-grid">
           <ProductGallery
@@ -275,52 +245,11 @@ export function ProductDetailView({
           <ProductFoodInfo product={product} selectedVariant={activeVariant} />
         </div>
 
-        <Card className="product-detail-faq-banner">
-          <div className="flex items-center gap-3">
-            <HelpCircle
-              size={20}
-              className="text-burgundy shrink-0"
-              aria-hidden="true"
-            />
-            <p className="text-foreground/90 text-xs font-medium md:text-sm">
-              {PRODUCT_DETAIL_COPY.FAQ_HELP_TEXT}
-            </p>
-          </div>
-          <ActionLink
-            href={withBranch(ROUTES.FAQ, activeBranchCode)}
-            className="shrink-0 text-xs font-semibold tracking-wider uppercase"
-          >
-            {PRODUCT_DETAIL_COPY.FAQ_HELP_CTA}
-          </ActionLink>
-        </Card>
-
-        {product.relatedProducts.length > 0 ? (
-          <section
-            aria-label={PRODUCT_DETAIL_COPY.RELATED_TITLE}
-            className="product-detail-related"
-          >
-            <div className="product-detail-related-header">
-              <h2 className="product-detail-related-title font-serif">
-                {PRODUCT_DETAIL_COPY.RELATED_TITLE}
-              </h2>
-              <p className="product-detail-related-subtitle">
-                {PRODUCT_DETAIL_COPY.RELATED_SUBTITLE}
-              </p>
-            </div>
-
-            <div className="product-grid">
-              {product.relatedProducts.map((relProduct) => (
-                <MenuProductCard
-                  key={relProduct.id}
-                  product={relProduct}
-                  hasBranchSelected={hasBranchSelected}
-                  branchCode={activeBranchCode}
-                  previewImageUrl={relProduct.previewImageUrl ?? null}
-                />
-              ))}
-            </div>
-          </section>
-        ) : null}
+        <ProductRelatedSection
+          relatedProducts={product.relatedProducts}
+          hasBranchSelected={hasBranchSelected}
+          branchCode={activeBranchCode}
+        />
       </div>
     </main>
   );

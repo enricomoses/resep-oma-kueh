@@ -1,33 +1,23 @@
 'use client';
 
-import {
-  ArrowLeft,
-  Check,
-  Copy,
-  ExternalLink,
-  Info,
-  MessageCircle,
-} from 'lucide-react';
-import type { RefObject } from 'react';
+import { Info } from 'lucide-react';
+import type { ReactNode, RefObject } from 'react';
 
 import { OrderTotalsSummary } from '@/components/common/commerce/order-totals-summary';
-import { ActionLink } from '@/components/ui/action-link';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { Feedback } from '@/components/ui/feedback';
-import { Textarea } from '@/components/ui/textarea';
 import {
   CHECKOUT_COPY,
   CHECKOUT_WARNING_CODES,
 } from '@/constants/checkout.constant';
-import { ROUTES } from '@/constants/routes.constant';
 import type { CheckoutPrepareResponse } from '@/types/checkout';
 import { cn } from '@/utils';
-import { withBranch } from '@/utils/branch-url';
 import { formatJakartaDateLong } from '@/utils/checkout';
 
+import { CheckoutQuoteFooter } from './checkout-quote-footer';
 import { CheckoutQuoteLineRow } from './checkout-quote-line-row';
+import { CheckoutWhatsappPreview } from './checkout-whatsapp-preview';
 
 interface CheckoutQuoteReviewCardProps {
   open: boolean;
@@ -77,73 +67,38 @@ export function CheckoutQuoteReviewCard({
     (w) => w.code !== CHECKOUT_WARNING_CODES.PRICE_CHANGED,
   );
 
+  const infoNotes: { key: string; content: ReactNode }[] = [
+    ...infoWarnings.map((warning) => ({
+      key: warning.code,
+      content: warning.message,
+    })),
+    ...(shippingBanner
+      ? [
+          {
+            key: 'shipping-banner',
+            content: (
+              <>
+                <strong>{shippingBanner.title}:</strong> {shippingBanner.body}
+              </>
+            ),
+          },
+        ]
+      : []),
+  ];
+
   const footerContent = (
-    <div className="checkout-review-footer">
-      <p className="checkout-review-cta-hint">
-        {CHECKOUT_COPY.QUOTE_WHATSAPP_HINT}
-      </p>
-
-      <Button
-        type="button"
-        variant="primary"
-        size="lg"
-        loading={isBusy}
-        loadingLabel={CHECKOUT_COPY.CTA_PROCEEDING_WHATSAPP}
-        disabled={isBusy || hasBlockingConflicts}
-        onClick={onProceedToWhatsApp}
-        className="checkout-whatsapp-cta"
-      >
-        <MessageCircle size={20} aria-hidden="true" />
-        <span>{CHECKOUT_COPY.CTA_PROCEED_WHATSAPP}</span>
-        <ExternalLink size={16} aria-hidden="true" />
-      </Button>
-
-      <div className="checkout-review-secondary-actions">
-        <div className="checkout-review-utility-group">
-          {handoffState !== 'idle' || quote.requiresCopy ? (
-            <a
-              href={quote.whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={onReopenWhatsApp}
-              className="ui-button ui-button--secondary ui-button--sm"
-            >
-              <ExternalLink size={15} aria-hidden="true" />
-              {CHECKOUT_COPY.CTA_REOPEN_WHATSAPP}
-            </a>
-          ) : null}
-
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            onClick={onCopyMessage}
-          >
-            {copyStatus === 'copied' ? (
-              <>
-                <Check size={15} aria-hidden="true" />
-                {CHECKOUT_COPY.CTA_COPIED_MESSAGE}
-              </>
-            ) : (
-              <>
-                <Copy size={15} aria-hidden="true" />
-                {CHECKOUT_COPY.CTA_COPY_MESSAGE}
-              </>
-            )}
-          </Button>
-        </div>
-
-        <ActionLink
-          href={withBranch(ROUTES.CART, branchCode)}
-          variant="ghost"
-          size="sm"
-          prefetch={false}
-        >
-          <ArrowLeft size={15} aria-hidden="true" />
-          {CHECKOUT_COPY.CTA_BACK_TO_CART}
-        </ActionLink>
-      </div>
-    </div>
+    <CheckoutQuoteFooter
+      whatsappUrl={quote.whatsappUrl}
+      requiresCopy={quote.requiresCopy}
+      handoffState={handoffState}
+      copyStatus={copyStatus}
+      branchCode={branchCode}
+      isBusy={isBusy}
+      hasBlockingConflicts={hasBlockingConflicts}
+      onProceedToWhatsApp={onProceedToWhatsApp}
+      onReopenWhatsApp={onReopenWhatsApp}
+      onCopyMessage={onCopyMessage}
+    />
   );
 
   return (
@@ -221,74 +176,28 @@ export function CheckoutQuoteReviewCard({
           className="border-t border-[var(--border-sand)] pt-4"
         />
 
-        {infoWarnings.length > 0 || shippingBanner ? (
+        {infoNotes.length > 0 ? (
           <div className="checkout-review-notes">
-            {infoWarnings.map((warning) => (
-              <div key={warning.code} className="checkout-review-note">
+            {infoNotes.map((note) => (
+              <div key={note.key} className="checkout-review-note">
                 <Info
                   size={15}
                   aria-hidden="true"
                   className="checkout-review-note-icon"
                 />
-                <p>{warning.message}</p>
+                <p>{note.content}</p>
               </div>
             ))}
-            {shippingBanner ? (
-              <div className="checkout-review-note">
-                <Info
-                  size={15}
-                  aria-hidden="true"
-                  className="checkout-review-note-icon"
-                />
-                <p>
-                  <strong>{shippingBanner.title}:</strong> {shippingBanner.body}
-                </p>
-              </div>
-            ) : null}
           </div>
         ) : null}
 
-        <div className="checkout-message-preview-block">
-          <label htmlFor="checkout-whatsapp-preview" className="ui-field-label">
-            {CHECKOUT_COPY.QUOTE_PREVIEW_MESSAGE_LABEL}
-          </label>
-          <Textarea
-            id="checkout-whatsapp-preview"
-            ref={previewTextareaRef}
-            readOnly
-            rows={5}
-            value={quote.messagePreview}
-            onClick={(e) => e.currentTarget.select()}
-            className="checkout-preview-textarea"
-          />
-        </div>
-
-        {copyStatus === 'fallback' ? (
-          <Feedback tone="info" title="Salin Teks Secara Manual" announce>
-            <p className="text-xs">{CHECKOUT_COPY.COPY_FALLBACK_NOTE}</p>
-          </Feedback>
-        ) : null}
-
-        {quote.requiresCopy || handoffState === 'requires_copy' ? (
-          <Feedback
-            tone="info"
-            title={CHECKOUT_COPY.HANDOFF_LONG_URL_TITLE}
-            announce
-          >
-            <p className="text-xs">{CHECKOUT_COPY.HANDOFF_LONG_URL_DESC}</p>
-          </Feedback>
-        ) : handoffState === 'popup_blocked' ? (
-          <Feedback
-            tone="info"
-            title={CHECKOUT_COPY.HANDOFF_READY_TITLE}
-            announce
-          >
-            <p className="text-xs">
-              {CHECKOUT_COPY.HANDOFF_READY_DESC}{' '}
-              {CHECKOUT_COPY.HANDOFF_POPUP_BLOCKED_NOTE}
-            </p>
-          </Feedback>
-        ) : null}
+        <CheckoutWhatsappPreview
+          messagePreview={quote.messagePreview}
+          requiresCopy={quote.requiresCopy}
+          handoffState={handoffState}
+          copyStatus={copyStatus}
+          previewTextareaRef={previewTextareaRef}
+        />
       </div>
     </Dialog>
   );

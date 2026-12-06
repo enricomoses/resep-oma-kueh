@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight, Info } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 import { OrderTotalsSummary } from '@/components/common/commerce/order-totals-summary';
 import { ActionLink } from '@/components/ui/action-link';
@@ -54,16 +54,8 @@ export function CartSummary({
           subtotalIdr={estimatedSubtotalIdr}
           discountIdr={totalDiscountIdr}
           estimatedTotalIdr={estimatedTotalIdr}
+          showPriceCaveat
         />
-
-        <div className="cart-price-caveat">
-          <Info
-            size={15}
-            aria-hidden="true"
-            className="cart-price-caveat-icon"
-          />
-          <p>{CART_COPY.PRICE_CAVEAT_NOTE}</p>
-        </div>
 
         {shippingBanner ? (
           <Feedback tone="info" title={shippingBanner.title}>

@@ -1,12 +1,11 @@
 'use client';
 
-import { ChefHat, MapPin, MessageCircle } from 'lucide-react';
+import { ChefHat, MapPin } from 'lucide-react';
 
 import { EmptyState } from '@/components/common/feedback/empty-state';
 import { PageHeader } from '@/components/common/layout/page-header';
 import { ActionLink } from '@/components/ui/action-link';
 import { Badge } from '@/components/ui/badge';
-import { buttonStyles } from '@/components/ui/button';
 import { Feedback } from '@/components/ui/feedback';
 import { CLASSES_COPY } from '@/constants/classes.constant';
 import { ROUTES } from '@/constants/routes.constant';
@@ -17,8 +16,8 @@ import '@/styles/features/classes.css';
 import type { InitialPublicClasses } from '@/types/classes';
 import { cn } from '@/utils';
 import { withBranch } from '@/utils/branch-url';
-import { buildAskNextClassWhatsAppUrl } from '@/utils/classes';
 import { SiteClassesGridSkeleton } from '../../_components/skeletons/site-classes-skeleton';
+import { AskNextClassLink } from './ask-next-class-link';
 import { ClassProgramCard } from './class-program-card';
 
 interface ClassesViewProps {
@@ -85,28 +84,10 @@ export function ClassesView({ initial, className }: ClassesViewProps) {
           description={CLASSES_COPY.EMPTY_PROGRAMS_BODY}
           action={
             <div className="classes-inline-actions">
-              {contactBranch ? (
-                <a
-                  href={buildAskNextClassWhatsAppUrl(
-                    contactBranch.whatsappNumber,
-                    contactBranch.name,
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={buttonStyles('primary', 'md')}
-                >
-                  <MessageCircle size={16} aria-hidden="true" />
-                  {CLASSES_COPY.ASK_NEXT_CLASS_CTA}
-                </a>
-              ) : (
-                <ActionLink
-                  href={withBranch(ROUTES.CONTACT, branchCode)}
-                  variant="primary"
-                  prefetch={false}
-                >
-                  {CLASSES_COPY.ASK_NEXT_CLASS_CTA}
-                </ActionLink>
-              )}
+              <AskNextClassLink
+                contactBranch={contactBranch}
+                branchCode={branchCode}
+              />
             </div>
           }
         />

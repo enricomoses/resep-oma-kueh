@@ -1,13 +1,12 @@
 import { ExternalLink } from 'lucide-react';
-import Image from 'next/image';
 import { FaInstagram } from 'react-icons/fa';
 
-import { MediaPlaceholder } from '@/components/common/media-placeholder';
 import { SectionHeader } from '@/components/common/layout/section-header';
 import { buttonStyles } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { HOME_COPY, HOME_SECTION_IDS } from '@/constants/home.constant';
 import { cn } from '@/utils';
+
+import { InstagramCommunityCard } from './instagram-community-card';
 
 interface CuratedInstagramItem {
   imageUrl: string | null;
@@ -54,49 +53,21 @@ export function InstagramCommunitySection({
       <div className="home-community-grid">
         {curated
           ? curated.map((item, idx) => (
-              <Card key={`${item.href}-${idx}`} className="home-community-card">
-                {item.imageUrl ? (
-                  <div className="relative h-48 w-full overflow-hidden rounded-[var(--radius-sm)] border border-[var(--border-sand)]">
-                    <Image
-                      src={item.imageUrl}
-                      alt={item.alt}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 320px"
-                      unoptimized
-                      className="object-cover"
-                    />
-                  </div>
-                ) : (
-                  <MediaPlaceholder
-                    caption={item.alt}
-                    className="home-card-media"
-                  />
-                )}
-                <h3>{item.alt}</h3>
-                <a
-                  href={item.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="ui-link text-xs"
-                >
-                  Lihat di Instagram
-                </a>
-              </Card>
+              <InstagramCommunityCard
+                key={`${item.href}-${idx}`}
+                title={item.alt}
+                imageUrl={item.imageUrl}
+                href={item.href}
+                unoptimized
+              />
             ))
           : HOME_COPY.COMMUNITY_CARDS.map((card) => (
-              <Card key={card.id} className="home-community-card">
-                <div className="relative h-48 w-full overflow-hidden rounded-[var(--radius-sm)] border border-[var(--border-sand)]">
-                  <Image
-                    src={card.imageUrl}
-                    alt={card.label}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 320px"
-                    className="object-cover"
-                  />
-                </div>
-                <h3>{card.label}</h3>
-                <p>{card.caption}</p>
-              </Card>
+              <InstagramCommunityCard
+                key={card.id}
+                title={card.label}
+                imageUrl={card.imageUrl}
+                caption={card.caption}
+              />
             ))}
       </div>
     </section>

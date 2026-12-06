@@ -1,15 +1,14 @@
 'use client';
 
-import { ArrowLeft, ArrowRight, ShoppingBag } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
 import { BranchStatusPill } from '@/components/common/branch/branch-status-pill';
 import { NoBranchAlert } from '@/components/common/branch/no-branch-alert';
-import { EmptyState } from '@/components/common/feedback/empty-state';
+import { EmptyCartState } from '@/components/common/commerce/empty-cart-state';
 import { ErrorState } from '@/components/common/feedback/error-state';
 import { BackLink } from '@/components/common/layout/back-link';
 import { PageHeader } from '@/components/common/layout/page-header';
 import { ActionLink } from '@/components/ui/action-link';
-import { Feedback } from '@/components/ui/feedback';
 import { CART_COPY } from '@/constants/cart.constant';
 import {
   CHECKOUT_COPY,
@@ -23,6 +22,7 @@ import { cn } from '@/utils';
 import { withBranch } from '@/utils/branch-url';
 
 import { SiteCheckoutSkeleton } from '../../_components/skeletons/site-checkout-skeleton';
+import { CheckoutAlerts } from './checkout-alerts';
 import { CheckoutConsultationCard } from './checkout-consultation-card';
 import { CheckoutFormCard } from './checkout-form-card';
 import { CheckoutQuoteReviewCard } from './checkout-quote-review-card';
@@ -48,25 +48,7 @@ export function CheckoutView({ className }: CheckoutViewProps) {
     return (
       <main id="konten" className={cn('checkout-page', className)}>
         <div className="checkout-container">
-          <EmptyState
-            size="lg"
-            headingAs="h1"
-            icon={
-              <ShoppingBag size={36} strokeWidth={1.65} aria-hidden="true" />
-            }
-            title={CART_COPY.EMPTY_TITLE}
-            description={CART_COPY.EMPTY_BODY}
-            action={
-              <ActionLink
-                href={withBranch(ROUTES.MENU, flow.branchCode)}
-                variant="primary"
-                prefetch={false}
-              >
-                {CART_COPY.CTA_BROWSE_MENU}
-                <ArrowRight size={18} aria-hidden="true" />
-              </ActionLink>
-            }
-          />
+          <EmptyCartState branchCode={flow.branchCode} />
         </div>
       </main>
     );
@@ -148,49 +130,11 @@ export function CheckoutView({ className }: CheckoutViewProps) {
         ) : (
           <div className="checkout-main-grid">
             <div className="checkout-primary-col">
-              {flow.serverError ? (
-                <Feedback
-                  tone="error"
-                  title={flow.serverError.title}
-                  announce
-                  className="mb-6"
-                >
-                  <p className="mt-1 text-sm">{flow.serverError.message}</p>
-                  {flow.serverError.fieldList.length > 0 ? (
-                    <ul className="mt-2 list-inside list-disc space-y-1 text-xs">
-                      {flow.serverError.fieldList.map((msg, idx) => (
-                        <li key={`server-err-${idx}`}>{msg}</li>
-                      ))}
-                    </ul>
-                  ) : null}
-                </Feedback>
-              ) : null}
-
-              {flow.hasBlockingConflicts ? (
-                <Feedback
-                  tone="error"
-                  title={CART_COPY.CTA_CHECKOUT_DISABLED_CONFLICTS}
-                  announce
-                  className="mb-6"
-                >
-                  <p className="mt-1 text-sm">
-                    Terdapat produk di keranjang yang sedang habis atau tidak
-                    tersedia di cabang terpilih. Silakan kembali ke keranjang
-                    untuk menyesuaikan item pesanan Anda.
-                  </p>
-                  <div className="mt-3">
-                    <ActionLink
-                      href={withBranch(ROUTES.CART, flow.branchCode)}
-                      variant="secondary"
-                      size="sm"
-                      prefetch={false}
-                    >
-                      <ArrowLeft size={16} aria-hidden="true" />
-                      {CHECKOUT_COPY.CTA_BACK_TO_CART}
-                    </ActionLink>
-                  </div>
-                </Feedback>
-              ) : null}
+              <CheckoutAlerts
+                serverError={flow.serverError}
+                hasBlockingConflicts={flow.hasBlockingConflicts}
+                branchCode={flow.branchCode}
+              />
 
               <CheckoutFormCard
                 register={flow.register}

@@ -1,17 +1,14 @@
 'use client';
 
-import { ArrowRight, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { BranchStatusPill } from '@/components/common/branch/branch-status-pill';
-import { ConfirmDialog } from '@/components/common/feedback/confirm-dialog';
-import { EmptyState } from '@/components/common/feedback/empty-state';
-import { ErrorState } from '@/components/common/feedback/error-state';
 import { NoBranchAlert } from '@/components/common/branch/no-branch-alert';
+import { EmptyCartState } from '@/components/common/commerce/empty-cart-state';
+import { ConfirmDialog } from '@/components/common/feedback/confirm-dialog';
+import { ErrorState } from '@/components/common/feedback/error-state';
 import { BackLink } from '@/components/common/layout/back-link';
 import { PageHeader } from '@/components/common/layout/page-header';
-import { ActionLink } from '@/components/ui/action-link';
-import { Button } from '@/components/ui/button';
 import { CART_COPY } from '@/constants/cart.constant';
 import { PRODUCT_DETAIL_COPY } from '@/constants/catalog.constant';
 import { ROUTES } from '@/constants/routes.constant';
@@ -21,12 +18,11 @@ import { usePublicPromotions } from '@/hooks/queries/use-promotions';
 import { notifyInfo, notifySuccess } from '@/lib/toast';
 import '@/styles/components/order-summary.css';
 import '@/styles/features/cart.css';
-import type { CartValidatedLine } from '@/types/cart';
 import { cn } from '@/utils';
 import { withBranch } from '@/utils/branch-url';
 
 import { SiteCartSkeleton } from '../../_components/skeletons/site-cart-skeleton';
-import { CartItemCard } from './cart-item-card';
+import { CartItemsSection } from './cart-items-section';
 import { CartSummary } from './cart-summary';
 
 interface CartViewProps {
@@ -92,25 +88,7 @@ export function CartView({ className }: CartViewProps) {
     return (
       <main id="konten" className={cn('cart-page', className)}>
         <div className="cart-container">
-          <EmptyState
-            size="lg"
-            headingAs="h1"
-            icon={
-              <ShoppingBag size={36} strokeWidth={1.65} aria-hidden="true" />
-            }
-            title={CART_COPY.EMPTY_TITLE}
-            description={CART_COPY.EMPTY_BODY}
-            action={
-              <ActionLink
-                href={withBranch(ROUTES.MENU, activeBranchCode)}
-                variant="primary"
-                prefetch={false}
-              >
-                {CART_COPY.CTA_BROWSE_MENU}
-                <ArrowRight size={18} aria-hidden="true" />
-              </ActionLink>
-            }
-          />
+          <EmptyCartState branchCode={activeBranchCode} />
         </div>
       </main>
     );
@@ -165,56 +143,19 @@ export function CartView({ className }: CartViewProps) {
         />
 
         <div className="cart-main-grid">
-          <section
-            className="cart-items-section"
-            aria-label="Daftar Produk di Keranjang"
-          >
-            <div className="cart-items-toolbar">
-              <h2 className="cart-items-toolbar-title">
-                Daftar Produk ({validatedLines.length})
-              </h2>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setClearDialogOpen(true)}
-                className="cart-clear-btn"
-              >
-                <Trash2 size={14} aria-hidden="true" />
-                {CART_COPY.CLEAR_CART}
-              </Button>
-            </div>
-
-            <div className="cart-items-list">
-              {validatedLines.map((line: CartValidatedLine) => (
-                <CartItemCard
-                  key={line.lineId}
-                  line={line}
-                  branchCode={activeBranchCode}
-                  onUpdateQuantity={updateQuantity}
-                  onRemoveLine={(lineId) => {
-                    removeLine(lineId);
-                    notifyInfo(
-                      `${line.productName} (${line.variantName}) dihapus dari keranjang.`,
-                      { toastId: 'cart-line-removed' },
-                    );
-                  }}
-                />
-              ))}
-            </div>
-
-            <div className="cart-items-footer">
-              <ActionLink
-                href={withBranch(ROUTES.MENU, activeBranchCode)}
-                variant="secondary"
-                size="sm"
-                prefetch={false}
-                className="cart-add-more-link"
-              >
-                <Plus size={15} aria-hidden="true" />
-                Tambah Produk Lain
-              </ActionLink>
-            </div>
-          </section>
+          <CartItemsSection
+            lines={validatedLines}
+            branchCode={activeBranchCode}
+            onUpdateQuantity={updateQuantity}
+            onRemoveLine={(line) => {
+              removeLine(line.lineId);
+              notifyInfo(
+                `${line.productName} (${line.variantName}) dihapus dari keranjang.`,
+                { toastId: 'cart-line-removed' },
+              );
+            }}
+            onClearRequest={() => setClearDialogOpen(true)}
+          />
 
           <CartSummary
             estimatedSubtotalIdr={estimatedSubtotalIdr}

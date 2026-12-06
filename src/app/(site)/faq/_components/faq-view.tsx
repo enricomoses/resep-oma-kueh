@@ -3,12 +3,12 @@
 import { CircleHelp } from 'lucide-react';
 
 import { FaqAccordion } from '@/app/(site)/faq/_components/faq-accordion';
+import { NumberedCardGrid } from '@/components/common/cards/numbered-card-grid';
 import { EmptyState } from '@/components/common/feedback/empty-state';
 import { ErrorState } from '@/components/common/feedback/error-state';
 import { PageHeader } from '@/components/common/layout/page-header';
 import { SectionHeader } from '@/components/common/layout/section-header';
 import { ActionLink } from '@/components/ui/action-link';
-import { Card } from '@/components/ui/card';
 import { CONTENT_COPY } from '@/constants/content.constant';
 import { ROUTES } from '@/constants/routes.constant';
 import { SITE_COPY } from '@/constants/site.constant';
@@ -81,19 +81,13 @@ export function FaqView({ initial, className }: FaqViewProps) {
           subtitle={CONTENT_COPY.FAQ_BASELINE_NOTICE}
         />
 
-        <div className="content-privacy-grid content-privacy-grid--3">
-          {CONTENT_COPY.FAQ_BASELINE_ITEMS.map((item, index) => (
-            <Card key={item.id} className="content-privacy-card">
-              <div className="content-privacy-card-header">
-                <span className="content-privacy-card-index" aria-hidden="true">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-                <h3 className="content-privacy-card-title">{item.question}</h3>
-              </div>
-              <p className="content-privacy-card-detail">{item.answer}</p>
-            </Card>
-          ))}
-        </div>
+        <NumberedCardGrid
+          items={CONTENT_COPY.FAQ_BASELINE_ITEMS.map((item) => ({
+            id: item.id,
+            title: item.question,
+            detail: item.answer,
+          }))}
+        />
 
         <div className="content-legal-actions">
           <ActionLink

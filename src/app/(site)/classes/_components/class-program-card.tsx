@@ -1,6 +1,6 @@
 'use client';
 
-import { Clock, MapPin, MessageCircle, Users } from 'lucide-react';
+import { Clock, MapPin, Users } from 'lucide-react';
 
 import { BakingClassCard } from '@/components/common/classes/baking-class-card';
 import type { ProductBadgeItem } from '@/components/common/commerce/product-badge-row';
@@ -11,11 +11,12 @@ import type { PublicClassProgram } from '@/types/classes';
 import { formatJakartaDateTimeDisplay } from '@/utils/admin-promotions';
 import { withBranch } from '@/utils/branch-url';
 import {
-  buildAskNextClassWhatsAppUrl,
   evaluateClassSessionAvailability,
   formatClassAgeRange,
   formatClassScheduleJakarta,
 } from '@/utils/classes';
+
+import { AskNextClassLink } from './ask-next-class-link';
 
 interface ClassProgramCardProps {
   program: PublicClassProgram;
@@ -122,19 +123,13 @@ export function ClassProgramCard({
 
   const scheduleAction =
     !nextSession && contactBranch ? (
-      <a
-        href={buildAskNextClassWhatsAppUrl(
-          contactBranch.whatsappNumber,
-          contactBranch.name,
-          program.title,
-        )}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="baking-class-wa-link"
-      >
-        <MessageCircle size={14} aria-hidden="true" />
-        <span>{CLASSES_COPY.ASK_NEXT_CLASS_CTA}</span>
-      </a>
+      <AskNextClassLink
+        contactBranch={contactBranch}
+        branchCode={branchCode}
+        programTitle={program.title}
+        appearance="inline"
+        allowContactFallback={false}
+      />
     ) : undefined;
 
   return (

@@ -1,6 +1,5 @@
-import { AlertCircle, Info } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { Card } from '@/components/ui/card';
+import { Feedback } from '@/components/ui/feedback';
 import { BUNDLE_CUSTOMIZER_COPY } from '@/constants/catalog.constant';
 import type {
   BundleValidationResult,
@@ -8,8 +7,11 @@ import type {
   ProductDetailVariant,
   SelectedChoiceDetail,
 } from '@/types/catalog';
-import { cn, formatIdr } from '@/utils';
+import { cn } from '@/utils';
+
+import { BundleFixedComponents } from './bundle-fixed-components';
 import { BundleOptionGroup } from './bundle-option-group';
+import { BundlePriceBreakdown } from './bundle-price-breakdown';
 
 export interface BundleCustomizerProps {
   variant: ProductDetailVariant;
@@ -83,46 +85,7 @@ export function BundleCustomizer({
         </div>
       </div>
 
-      <div className="space-y-3">
-        <div className="flex items-baseline justify-between">
-          <h4 className="text-foreground text-xs font-bold tracking-wider uppercase">
-            {BUNDLE_CUSTOMIZER_COPY.FIXED_SECTION_TITLE}
-          </h4>
-          <span className="text-muted-foreground text-[11px]">
-            {BUNDLE_CUSTOMIZER_COPY.FIXED_SECTION_NOTE}
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {variant.fixedComponents.map((fixed) => {
-            const displayName =
-              fixed.componentVariant?.name ||
-              (fixed.componentSlot.toLowerCase() === 'cheese'
-                ? 'Cheese Chiffon'
-                : 'Choco Chiffon');
-
-            return (
-              <Card
-                key={fixed.id}
-                className="border-burgundy/15 bg-warm-cream/40 flex items-center justify-between p-3.5"
-              >
-                <div className="space-y-0.5">
-                  <span className="text-burgundy text-xs font-semibold">
-                    {displayName}
-                  </span>
-                  <p className="text-muted-foreground text-[11px]">
-                    {fixed.quantity} {BUNDLE_CUSTOMIZER_COPY.SLICES_SUFFIX}{' '}
-                    tetap
-                  </p>
-                </div>
-                <Badge tone="neutral" className="text-[10px]">
-                  Termasuk
-                </Badge>
-              </Card>
-            );
-          })}
-        </div>
-      </div>
+      <BundleFixedComponents components={variant.fixedComponents} />
 
       <div className="space-y-5">
         <h4 className="text-foreground text-xs font-bold tracking-wider uppercase">
@@ -141,79 +104,26 @@ export function BundleCustomizer({
       </div>
 
       {selectedCount < 2 ? (
-        <div className="border-burgundy/15 rounded-lg border bg-cream/40 p-3">
-          <div className="flex items-center gap-2">
-            <Info
-              size={16}
-              className="text-burgundy shrink-0"
-              aria-hidden="true"
-            />
-            <p className="text-foreground/80 text-xs">
-              {BUNDLE_CUSTOMIZER_COPY.MISSING_SELECTIONS_WARNING(
-                2 - selectedCount,
-              )}
-            </p>
-          </div>
-        </div>
+        <Feedback
+          tone="info"
+          title={BUNDLE_CUSTOMIZER_COPY.MISSING_SELECTIONS_WARNING(
+            2 - selectedCount,
+          )}
+        />
       ) : null}
 
       {visibleErrors.length > 0 ? (
-        <div
-          role="alert"
-          aria-live="polite"
-          className="rounded-lg border border-danger/20 bg-danger/5 p-3.5"
-        >
-          <div className="flex items-start gap-2.5">
-            <AlertCircle
-              size={18}
-              className="mt-0.5 shrink-0 text-danger"
-              aria-hidden="true"
-            />
-            <div className="space-y-1">
-              <strong className="block text-xs font-semibold text-danger">
-                Perhatian Konfigurasi Paket:
-              </strong>
-              <ul className="list-inside list-disc space-y-0.5 text-xs text-danger/90">
-                {visibleErrors.map((err, idx) => (
-                  <li key={idx}>{err.message}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
+        <Feedback tone="error" title="Perhatian Konfigurasi Paket:" announce>
+          <ul className="list-inside list-disc space-y-0.5 text-xs">
+            {visibleErrors.map((err, idx) => (
+              <li key={idx}>{err.message}</li>
+            ))}
+          </ul>
+        </Feedback>
       ) : null}
 
       {validationResult ? (
-        <div className="border-burgundy/10 bg-warm-cream/30 space-y-2 rounded-lg border p-3.5">
-          <div className="flex justify-between text-xs">
-            <span className="text-muted-foreground">
-              {BUNDLE_CUSTOMIZER_COPY.BASE_PRICE_LABEL}
-            </span>
-            <span className="text-foreground font-medium">
-              {formatIdr(validationResult.baseOrOverrideIdr)}
-            </span>
-          </div>
-
-          {validationResult.choiceDeltasTotalIdr > 0 ? (
-            <div className="flex justify-between text-xs">
-              <span className="text-muted-foreground">
-                {BUNDLE_CUSTOMIZER_COPY.OPTION_DELTA_LABEL}
-              </span>
-              <span className="text-burgundy font-medium">
-                +{formatIdr(validationResult.choiceDeltasTotalIdr)}
-              </span>
-            </div>
-          ) : null}
-
-          <div className="border-burgundy/10 flex justify-between border-t pt-2 text-xs font-semibold">
-            <span className="text-burgundy">
-              {BUNDLE_CUSTOMIZER_COPY.TOTAL_UNIT_GROSS_LABEL}
-            </span>
-            <span className="text-burgundy font-serif text-sm font-bold">
-              {formatIdr(validationResult.effectivePriceIdr)}
-            </span>
-          </div>
-        </div>
+        <BundlePriceBreakdown validationResult={validationResult} />
       ) : null}
     </div>
   );

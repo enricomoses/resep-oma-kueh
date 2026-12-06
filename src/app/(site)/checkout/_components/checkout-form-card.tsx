@@ -1,11 +1,8 @@
 'use client';
 
-import { ArrowRight } from 'lucide-react';
-import Link from 'next/link';
 import type { FormEventHandler } from 'react';
 import type { FieldErrors, UseFormRegister } from 'react-hook-form';
 
-import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { DatePicker } from '@/components/ui/date-picker';
 import { FormField } from '@/components/ui/form-field';
@@ -17,10 +14,10 @@ import {
   CHECKOUT_LIMITS,
   CHECKOUT_TIME_SLOTS,
 } from '@/constants/checkout.constant';
-import { ROUTES } from '@/constants/routes.constant';
 import type { CheckoutFormValues } from '@/types/checkout';
 import { cn } from '@/utils';
-import { withBranch } from '@/utils/branch-url';
+
+import { CheckoutConsentFooter } from './checkout-consent-footer';
 
 interface CheckoutFormCardProps {
   register: UseFormRegister<CheckoutFormValues>;
@@ -181,78 +178,14 @@ export function CheckoutFormCard({
           )}
         </FormField>
 
-        <div className="checkout-form-footer">
-          <div className="checkout-consent-block">
-            <input
-              id="checkout-consent"
-              type="checkbox"
-              className="checkout-consent-checkbox"
-              aria-invalid={
-                errors.acknowledgedManualConfirmation ? true : undefined
-              }
-              aria-describedby={
-                errors.acknowledgedManualConfirmation
-                  ? 'checkout-consent-error'
-                  : 'checkout-consent-policy'
-              }
-              {...register('acknowledgedManualConfirmation')}
-            />
-            <div className="checkout-consent-copy">
-              <label
-                htmlFor="checkout-consent"
-                className="checkout-consent-label"
-              >
-                <span>{CHECKOUT_COPY.CONSENT_LABEL}</span>
-                <span className="ui-field-required" aria-hidden="true">
-                  *
-                </span>
-              </label>
-              <p
-                id="checkout-consent-policy"
-                className="checkout-consent-policy"
-              >
-                {CHECKOUT_COPY.CONSENT_POLICY_NOTE_PREFIX}
-                <Link
-                  href={withBranch(ROUTES.PRIVACY, branchCode)}
-                  className="ui-link"
-                >
-                  {CHECKOUT_COPY.CONSENT_PRIVACY_LINK}
-                </Link>{' '}
-                dan{' '}
-                <Link
-                  href={withBranch(ROUTES.ORDERING_POLICY, branchCode)}
-                  className="ui-link"
-                >
-                  {CHECKOUT_COPY.CONSENT_ORDERING_LINK}
-                </Link>
-                .
-              </p>
-              {errors.acknowledgedManualConfirmation ? (
-                <p
-                  id="checkout-consent-error"
-                  className="ui-field-error"
-                  role="alert"
-                >
-                  {errors.acknowledgedManualConfirmation.message}
-                </p>
-              ) : null}
-            </div>
-          </div>
-
-          <div className="checkout-form-actions">
-            <Button
-              type="submit"
-              variant={hasReviewedQuote ? 'secondary' : 'primary'}
-              loading={isBusy && !hasReviewedQuote}
-              loadingLabel={CHECKOUT_COPY.CTA_PREPARING_QUOTE}
-              disabled={disabled}
-              className="w-full justify-center sm:w-auto"
-            >
-              {CHECKOUT_COPY.CTA_PREPARE_QUOTE}
-              <ArrowRight size={18} aria-hidden="true" />
-            </Button>
-          </div>
-        </div>
+        <CheckoutConsentFooter
+          consentRegistration={register('acknowledgedManualConfirmation')}
+          consentError={errors.acknowledgedManualConfirmation?.message}
+          branchCode={branchCode}
+          hasReviewedQuote={hasReviewedQuote}
+          isBusy={isBusy}
+          disabled={disabled}
+        />
       </form>
     </Card>
   );

@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeft, Info } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
 import { OrderTotalsSummary } from '@/components/common/commerce/order-totals-summary';
 import { ActionLink } from '@/components/ui/action-link';
@@ -64,17 +64,9 @@ export function CheckoutSidebarSummary({
           discountIdr={totalDiscountIdr}
           estimatedTotalIdr={estimatedTotalIdr}
           showShippingPending
+          showPriceCaveat
           className="checkout-sidebar-totals"
         />
-
-        <div className="cart-price-caveat">
-          <Info
-            size={15}
-            aria-hidden="true"
-            className="cart-price-caveat-icon"
-          />
-          <p>{CART_COPY.PRICE_CAVEAT_NOTE}</p>
-        </div>
 
         <ActionLink
           href={withBranch(ROUTES.CART, branchCode)}
