@@ -1,6 +1,6 @@
 'use client';
 
-import { Calendar, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { Calendar } from 'lucide-react';
 import {
   type AriaAttributes,
   type ChangeEventHandler,
@@ -15,20 +15,17 @@ import {
   useState,
 } from 'react';
 
-import {
-  DropdownSelect,
-  type DropdownOption,
-} from '@/components/ui/dropdown-select';
+import { DatePickerCalendar } from '@/components/ui/date-picker-calendar';
+import { DatePickerFooter } from '@/components/ui/date-picker-footer';
+import { DatePickerTimeControls } from '@/components/ui/date-picker-time-controls';
+import type { DropdownOption } from '@/components/ui/dropdown-select';
 import { cn } from '@/utils';
 import {
-  CALENDAR_MONTH_NAMES,
-  CALENDAR_WEEKDAYS,
   formatDisplayDate,
   formatIsoDate,
   formatIsoDateTime,
   getCalendarGrid,
   isIsoDateWithinBounds,
-  padTwo,
   parseIsoDateParts,
 } from '@/utils/calendar';
 
@@ -55,26 +52,6 @@ interface DatePickerProps {
   onBlur?: FocusEventHandler<HTMLInputElement>;
   onFocus?: FocusEventHandler<HTMLInputElement>;
 }
-
-const HOUR_OPTIONS: DropdownOption[] = Array.from({ length: 24 }, (_, idx) => {
-  const padded = padTwo(idx);
-  return { value: padded, label: padded };
-});
-
-const MINUTE_OPTIONS: DropdownOption[] = Array.from(
-  { length: 60 },
-  (_, idx) => {
-    const padded = padTwo(idx);
-    return { value: padded, label: padded };
-  },
-);
-
-const MONTH_OPTIONS: DropdownOption[] = CALENDAR_MONTH_NAMES.map(
-  (name, idx) => ({
-    value: String(idx),
-    label: name,
-  }),
-);
 
 function getLocalTodayIso(): string {
   const now = new Date();
@@ -456,175 +433,44 @@ export function DatePicker({
             style={popoverStyle}
             className="ui-date-popover"
           >
-            <div className="ui-date-header">
-              <button
-                type="button"
-                className="ui-date-nav-btn"
-                aria-label="Bulan sebelumnya"
-                onClick={handlePrevMonth}
-              >
-                <ChevronLeft size={16} aria-hidden="true" />
-              </button>
-
-              <div className="ui-date-header-selects">
-                <DropdownSelect
-                  variant="field"
-                  sizeVariant="compact"
-                  aria-label="Pilih bulan"
-                  className="ui-date-month-select"
-                  options={MONTH_OPTIONS}
-                  value={String(viewMonthIndex)}
-                  onChange={(nextMonth) =>
-                    setViewMonthIndex(Number.parseInt(nextMonth, 10))
-                  }
-                />
-                <DropdownSelect
-                  variant="field"
-                  sizeVariant="compact"
-                  aria-label="Pilih tahun"
-                  className="ui-date-year-select"
-                  options={yearOptions}
-                  value={String(viewYear)}
-                  onChange={(nextYear) =>
-                    setViewYear(Number.parseInt(nextYear, 10))
-                  }
-                />
-              </div>
-
-              <button
-                type="button"
-                className="ui-date-nav-btn"
-                aria-label="Bulan berikutnya"
-                onClick={handleNextMonth}
-              >
-                <ChevronRight size={16} aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="ui-date-weekdays" aria-hidden="true">
-              {CALENDAR_WEEKDAYS.map((dayName) => (
-                <span key={dayName} className="ui-date-weekday">
-                  {dayName}
-                </span>
-              ))}
-            </div>
-
-            <div className="ui-date-grid" role="grid">
-              {calendarCells.map((day, idx) => {
-                if (day === null) {
-                  return (
-                    <span
-                      key={`empty-${idx}`}
-                      className="ui-date-day-empty"
-                      aria-hidden="true"
-                    />
-                  );
-                }
-
-                const cellIso = formatIsoDate(viewYear, viewMonthIndex, day);
-                const isSelected =
-                  parsedValue !== null &&
-                  parsedValue.year === viewYear &&
-                  parsedValue.monthIndex === viewMonthIndex &&
-                  parsedValue.day === day;
-                const isToday = todayIso === cellIso;
-                const isOutOfBounds = !isIsoDateWithinBounds(
-                  cellIso,
-                  minDatePart,
-                  maxDatePart,
-                );
-                const monthLabel = CALENDAR_MONTH_NAMES[viewMonthIndex] ?? '';
-
-                return (
-                  <button
-                    key={cellIso}
-                    type="button"
-                    disabled={isOutOfBounds}
-                    aria-label={`${day} ${monthLabel} ${viewYear}`}
-                    aria-pressed={isSelected}
-                    className={cn(
-                      'ui-date-day',
-                      isSelected && 'is-selected',
-                      isToday && 'is-today',
-                    )}
-                    onClick={() => handleDaySelect(day)}
-                  >
-                    {day}
-                  </button>
-                );
-              })}
-            </div>
+            <DatePickerCalendar
+              viewYear={viewYear}
+              viewMonthIndex={viewMonthIndex}
+              yearOptions={yearOptions}
+              calendarCells={calendarCells}
+              selectedDate={parsedValue}
+              todayIso={todayIso}
+              minDatePart={minDatePart}
+              maxDatePart={maxDatePart}
+              onPrevMonth={handlePrevMonth}
+              onNextMonth={handleNextMonth}
+              onMonthChange={setViewMonthIndex}
+              onYearChange={setViewYear}
+              onSelectDay={handleDaySelect}
+            />
 
             {includeTime ? (
-              <div className="ui-date-time-row">
-                <span className="ui-date-time-label">Waktu (WIB)</span>
-                <div className="ui-date-time-controls">
-                  <DropdownSelect
-                    variant="field"
-                    sizeVariant="compact"
-                    aria-label="Pilih jam"
-                    className="ui-date-time-select"
-                    options={HOUR_OPTIONS}
-                    value={parsedValue?.hour ?? '09'}
-                    onChange={(nextHour) =>
-                      handleTimeChange(nextHour, parsedValue?.minute ?? '00')
-                    }
-                  />
-                  <span className="ui-date-time-sep" aria-hidden="true">
-                    :
-                  </span>
-                  <DropdownSelect
-                    variant="field"
-                    sizeVariant="compact"
-                    aria-label="Pilih menit"
-                    className="ui-date-time-select"
-                    options={MINUTE_OPTIONS}
-                    value={parsedValue?.minute ?? '00'}
-                    onChange={(nextMinute) =>
-                      handleTimeChange(parsedValue?.hour ?? '09', nextMinute)
-                    }
-                  />
-                </div>
-              </div>
+              <DatePickerTimeControls
+                hour={parsedValue?.hour ?? '09'}
+                minute={parsedValue?.minute ?? '00'}
+                onTimeChange={handleTimeChange}
+              />
             ) : null}
 
-            <div className="ui-date-footer">
-              <button
-                type="button"
-                className="ui-date-footer-btn"
-                disabled={!isTodaySelectable}
-                onClick={handleTodayClick}
-              >
-                Hari ini
-              </button>
-
-              <div className="ui-date-footer-actions">
-                {!required && resolvedValue ? (
-                  <button
-                    type="button"
-                    className="ui-date-footer-btn ui-date-footer-btn--clear"
-                    onClick={() => {
-                      emitValue('');
-                      setOpen(false);
-                      triggerRef.current?.focus();
-                    }}
-                  >
-                    <X size={14} aria-hidden="true" />
-                    Hapus
-                  </button>
-                ) : null}
-                <button
-                  type="button"
-                  className="ui-date-footer-btn ui-date-footer-btn--done"
-                  onClick={() => {
-                    setOpen(false);
-                    triggerRef.current?.focus();
-                  }}
-                >
-                  Selesai
-                </button>
-              </div>
-            </div>
+            <DatePickerFooter
+              isTodaySelectable={isTodaySelectable}
+              canClear={!required && Boolean(resolvedValue)}
+              onToday={handleTodayClick}
+              onClear={() => {
+                emitValue('');
+                setOpen(false);
+                triggerRef.current?.focus();
+              }}
+              onDone={() => {
+                setOpen(false);
+                triggerRef.current?.focus();
+              }}
+            />
           </div>
         </>
       ) : null}
