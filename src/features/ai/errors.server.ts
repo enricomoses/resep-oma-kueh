@@ -43,17 +43,15 @@ export class ChatUpstreamError extends ChatServerError {
 }
 
 export class ChatLimiterUnavailableError extends ChatServerError {
-  constructor(
-    message: string = CHAT_COPY.GENERATIVE_LIMITER_UNAVAILABLE_MESSAGE,
-  ) {
+  constructor(message: string = CHAT_COPY.AI_UNAVAILABLE_MESSAGE) {
     super(message, 'UPSTREAM_ERROR', 503);
     this.name = 'ChatLimiterUnavailableError';
   }
 }
 
-export class ChatGenerativeQuotaError extends Error {
-  constructor(message: string = 'Generative daily quota exhausted') {
-    super(message);
+export class ChatGenerativeQuotaError extends ChatServerError {
+  constructor(message: string = CHAT_COPY.AI_QUOTA_EXCEEDED_MESSAGE) {
+    super(message, 'RATE_LIMITED', 429, 3600);
     this.name = 'ChatGenerativeQuotaError';
   }
 }

@@ -13,8 +13,9 @@ import {
   verifyAndSanitizeGenerativeAnswer,
 } from '@/utils/chat';
 import {
+  brandAndPoliciesToolArgsSchema,
   chatRequestSchema,
-  generativeAnswerOutputSchema,
+  searchMenuToolArgsSchema,
 } from '@/validations/chat.schema';
 
 const SURABAYA_ID = 'f0400000-0000-4000-8000-000000000001';
@@ -112,16 +113,20 @@ describe('F22 Ask Oma pure helpers, Zod request boundary, and deterministic plan
     expect(tooManyHistory.success).toBe(false);
   });
 
-  it('validates generative output schema and preserves grounded prices/links while stripping XSS/Bidi', () => {
+  it('validates tool arg schemas and preserves grounded prices/links while stripping XSS/Bidi', () => {
     expect(
-      generativeAnswerOutputSchema.safeParse({ answer: '   ' }).success,
-    ).toBe(false);
+      searchMenuToolArgsSchema.safeParse({
+        query: 'chiffon',
+        dietSlug: 'gluten-free',
+        maxPriceIdr: 25_000,
+      }).success,
+    ).toBe(true);
     expect(
-      generativeAnswerOutputSchema.safeParse({
-        answer: 'Ada Coffee Chiffon Rp 18.000',
-        extraField: true,
+      searchMenuToolArgsSchema.safeParse({
+        dietSlug: 'keto-invalid',
       }).success,
     ).toBe(false);
+    expect(brandAndPoliciesToolArgsSchema.parse({}).topic).toBe('all');
 
     expect(
       extractChatMonetaryValues('Harga Rp 18.000 atau 25rb (1,5jt)'),

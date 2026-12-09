@@ -20,7 +20,6 @@ const env = Object.fromEntries(
   ),
 );
 env.APP_ENV = 'test';
-env.CHAT_PROVIDER_ENABLED = 'false';
 env.NEXT_TELEMETRY_DISABLED = '1';
 
 function build() {

@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { APP } from '@/constants/app.constant';
 
 const emptyToUndefined = (value: unknown) => (value === '' ? undefined : value);
-export const booleanEnvironmentSchema = z
+const booleanEnvironmentSchema = z
   .enum(['true', 'false'])
   .transform((value) => value === 'true');
 

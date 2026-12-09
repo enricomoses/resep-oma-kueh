@@ -102,7 +102,7 @@ export async function hashChatLimiterClientKey(
     .slice(0, 24);
 }
 
-export function createUpstashRestLimiterStore(
+function createUpstashRestLimiterStore(
   storeUrl: string,
   storeToken: string,
 ): ExternalLimiterStore {

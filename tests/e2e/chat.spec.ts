@@ -90,7 +90,7 @@ test.beforeEach(async ({ page }) => {
             },
           ],
           sourceType: 'catalog',
-          operation: 'recommend_by_budget',
+          operation: 'search_menu',
           branchId: branch?.id ?? null,
           branchName: branch?.name ?? null,
           notice: CHAT_COPY.DEFAULT_CATALOG_NOTICE,

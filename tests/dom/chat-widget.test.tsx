@@ -82,7 +82,7 @@ function makeChatReply(overrides: Partial<ChatResponseData> = {}): {
         },
       ],
       sourceType: 'catalog',
-      operation: 'recommend_by_budget',
+      operation: 'search_menu',
       branchId: SURABAYA_BRANCH.id,
       branchName: 'Surabaya',
       notice: CHAT_COPY.DEFAULT_CATALOG_NOTICE,

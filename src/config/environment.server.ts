@@ -7,7 +7,7 @@ import {
   EnvironmentConfigurationError,
   parseEnvironment,
 } from '@/config/parse-environment';
-import { booleanEnvironmentSchema } from '@/validations/env.schema';
+import { CHAT_DEFAULTS } from '@/constants/chat.constant';
 
 const emptyToUndefined = (value: unknown) =>
   typeof value === 'string' && value.trim() === '' ? undefined : value;
@@ -42,7 +42,6 @@ export const serverEnvironmentSchema = z
     APP_ENV: z
       .enum(['development', 'test', 'staging', 'production'])
       .default('development'),
-    CHAT_PROVIDER_ENABLED: booleanEnvironmentSchema.default(false),
     GOOGLE_GEN_AI_API_KEY: z.preprocess(
       emptyToUndefined,
       z.string().trim().min(10).optional(),
@@ -53,7 +52,7 @@ export const serverEnvironmentSchema = z
         .string()
         .trim()
         .regex(/^[a-z0-9][a-z0-9._-]{2,80}$/i)
-        .optional(),
+        .default(CHAT_DEFAULTS.MODEL),
     ),
     CHAT_GENERATIVE_QUOTA_PER_DAY: positiveIntEnvSchema,
     CHAT_GENERATIVE_RPM_LIMIT: positiveIntEnvSchema,
@@ -70,26 +69,18 @@ export const serverEnvironmentSchema = z
     ),
   })
   .superRefine((env, ctx) => {
-    if (!env.CHAT_PROVIDER_ENABLED) {
-      return;
-    }
+    const hasStoreUrl = env.CHAT_LIMITER_STORE_URL !== undefined;
+    const hasStoreToken = env.CHAT_LIMITER_STORE_TOKEN !== undefined;
 
-    const requiredWhenEnabled: Array<keyof typeof env> = [
-      'GOOGLE_GEN_AI_API_KEY',
-      'GOOGLE_GEN_AI_CHAT_MODEL',
-      'CHAT_GENERATIVE_QUOTA_PER_DAY',
-      'CHAT_LIMITER_STORE_URL',
-      'CHAT_LIMITER_STORE_TOKEN',
-    ];
-
-    for (const key of requiredWhenEnabled) {
-      if (env[key] === undefined) {
-        ctx.addIssue({
-          code: 'custom',
-          path: [key],
-          message: 'Required when CHAT_PROVIDER_ENABLED is true',
-        });
-      }
+    if (hasStoreUrl !== hasStoreToken) {
+      ctx.addIssue({
+        code: 'custom',
+        path: [
+          hasStoreUrl ? 'CHAT_LIMITER_STORE_TOKEN' : 'CHAT_LIMITER_STORE_URL',
+        ],
+        message:
+          'CHAT_LIMITER_STORE_URL and CHAT_LIMITER_STORE_TOKEN must be configured together',
+      });
     }
 
     if (env.APP_ENV === 'production' && env.CHAT_LIMITER_STORE_URL) {
@@ -115,7 +106,6 @@ export const serverEnvironmentSchema = z
 export function getServerEnvironment() {
   const environment = parseEnvironment(serverEnvironmentSchema, {
     APP_ENV: process.env.APP_ENV,
-    CHAT_PROVIDER_ENABLED: process.env.CHAT_PROVIDER_ENABLED,
     GOOGLE_GEN_AI_API_KEY: process.env.GOOGLE_GEN_AI_API_KEY,
     GOOGLE_GEN_AI_CHAT_MODEL: process.env.GOOGLE_GEN_AI_CHAT_MODEL,
     CHAT_GENERATIVE_QUOTA_PER_DAY: process.env.CHAT_GENERATIVE_QUOTA_PER_DAY,

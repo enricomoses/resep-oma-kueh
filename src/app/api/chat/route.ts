@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { CHAT_COPY, CHAT_LIMITS } from '@/constants/chat.constant';
 import { ERROR_COPY } from '@/constants/copy.constant';
+import { recordChatInteractionLog } from '@/features/ai/chat-log.server';
 import { answerAskOmaChatWithMeta } from '@/features/ai/chat.server';
 import { ChatServerError } from '@/features/ai/errors.server';
 import {
@@ -165,16 +166,32 @@ export async function POST(request: Request) {
       requestId,
     });
 
+    const durationMs = Date.now() - startedAt;
+    await recordChatInteractionLog({
+      requestId,
+      sessionId: parsed.data.sessionId ?? null,
+      branchId: data.branchId ?? parsed.data.branchId ?? null,
+      userMessage: parsed.data.message,
+      assistantResponse: data.answer,
+      operation: data.operation,
+      sourceType: data.sourceType,
+      modelName: meta.modelName,
+      toolCallsCount: meta.toolCallsCount,
+      toolsUsed: meta.toolsUsed,
+      responseStatus: data.operation === 'refuse' ? 'refused' : 'ok',
+      durationMs,
+    });
+
     logServerEvent({
       requestId,
       route: '/api/chat',
       operation: data.operation,
       status: 200,
-      durationMs: Date.now() - startedAt,
+      durationMs,
       count: data.items.length,
       branchId: parsed.data.branchId ?? null,
       mode: meta.mode,
-      fallbackReason: meta.fallbackReason,
+      toolCallsCount: meta.toolCallsCount,
     });
 
     return NextResponse.json(payload, {
@@ -191,12 +208,28 @@ export async function POST(request: Request) {
         ? { ...NO_STORE_HEADERS, 'Retry-After': String(err.retryAfterSeconds) }
         : NO_STORE_HEADERS;
 
+    const durationMs = Date.now() - startedAt;
+    await recordChatInteractionLog({
+      requestId,
+      sessionId: parsed.data.sessionId ?? null,
+      branchId: parsed.data.branchId ?? null,
+      userMessage: parsed.data.message,
+      assistantResponse: message,
+      operation: code.toLowerCase(),
+      sourceType: 'general',
+      modelName: null,
+      toolCallsCount: 0,
+      toolsUsed: [],
+      responseStatus: 'error',
+      durationMs,
+    });
+
     logServerEvent({
       requestId,
       route: '/api/chat',
       operation: code.toLowerCase(),
       status,
-      durationMs: Date.now() - startedAt,
+      durationMs,
       count: 0,
       errorCode: code,
       branchId: parsed.data.branchId ?? null,

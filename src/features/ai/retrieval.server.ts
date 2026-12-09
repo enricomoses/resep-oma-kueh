@@ -2,6 +2,7 @@ import 'server-only';
 
 import { CATALOG_LIMITS } from '@/constants/catalog.constant';
 import { CHAT_LIMITS } from '@/constants/chat.constant';
+import { PUBLIC_CMS_KEYS } from '@/constants/content.constant';
 import {
   ChatTimeoutError,
   ChatUpstreamError,
@@ -36,7 +37,7 @@ export async function readChatActiveBranches(signal?: AbortSignal) {
       client
         .from('branches')
         .select(
-          'id,code,name,city,whatsapp_number,address,maps_url,allow_pickup,allow_delivery,is_active',
+          'id,code,name,city,whatsapp_number,address,maps_url,description,allow_pickup,allow_delivery,is_active',
         )
         .eq('is_active', true)
         .retry(false)
@@ -79,7 +80,7 @@ export async function readChatPublishedProductsAndPromotions(
       client
         .from('branches')
         .select(
-          'id,code,name,city,whatsapp_number,address,maps_url,allow_pickup,allow_delivery,is_active',
+          'id,code,name,city,whatsapp_number,address,maps_url,description,allow_pickup,allow_delivery,is_active',
         )
         .eq('is_active', true)
         .retry(false)
@@ -269,7 +270,7 @@ export async function readChatUpcomingClassesData(signal?: AbortSignal) {
       client
         .from('class_programs')
         .select(
-          'id,title,slug,short_description,base_price_idr,age_min,age_max,duration_minutes,needs_owner_review,cover_is_approved,status',
+          'id,title,slug,short_description,description,base_price_idr,age_min,age_max,duration_minutes,included_items,needs_owner_review,cover_is_approved,status',
         )
         .eq('status', 'published')
         .eq('needs_owner_review', false)
@@ -375,6 +376,92 @@ export async function readChatPublishedFaqsData(signal?: AbortSignal) {
     return {
       branches: branchesRes.data ?? [],
       faqs: faqsRes.data ?? [],
+    };
+  } catch (err) {
+    if (err instanceof ChatTimeoutError || err instanceof ChatUpstreamError) {
+      throw err;
+    }
+    throwClassifiedReadError(err, signal);
+  }
+}
+
+export async function readChatPublishedCategories(signal?: AbortSignal) {
+  const client = createChatReadClient();
+  try {
+    const [branchesRes, categoriesRes] = await Promise.all([
+      client
+        .from('branches')
+        .select('id,code,name,city,whatsapp_number,address,is_active')
+        .eq('is_active', true)
+        .retry(false)
+        .order('sort_order')
+        .order('id')
+        .limit(24)
+        .abortSignal(withQueryDeadline(signal)),
+      client
+        .from('categories')
+        .select('id,parent_id,name,slug,description,sort_order,status')
+        .eq('status', 'published')
+        .retry(false)
+        .order('sort_order')
+        .order('name')
+        .order('id')
+        .limit(60)
+        .abortSignal(withQueryDeadline(signal)),
+    ]);
+
+    if (branchesRes.error || categoriesRes.error) {
+      throwClassifiedReadError(
+        branchesRes.error ?? categoriesRes.error,
+        signal,
+      );
+    }
+
+    return {
+      branches: branchesRes.data ?? [],
+      categories: categoriesRes.data ?? [],
+    };
+  } catch (err) {
+    if (err instanceof ChatTimeoutError || err instanceof ChatUpstreamError) {
+      throw err;
+    }
+    throwClassifiedReadError(err, signal);
+  }
+}
+
+export async function readChatBrandAndPoliciesData(signal?: AbortSignal) {
+  const client = createChatReadClient();
+  try {
+    const [contentRes, testimonialsRes] = await Promise.all([
+      client
+        .from('site_content')
+        .select('key,content_json,status,updated_at')
+        .in('key', [...PUBLIC_CMS_KEYS])
+        .eq('status', 'published')
+        .retry(false)
+        .limit(PUBLIC_CMS_KEYS.length)
+        .abortSignal(withQueryDeadline(signal)),
+      client
+        .from('testimonials')
+        .select('id,display_name,quote,rating,source_label,status,sort_order')
+        .eq('status', 'published')
+        .retry(false)
+        .order('sort_order')
+        .order('id')
+        .limit(12)
+        .abortSignal(withQueryDeadline(signal)),
+    ]);
+
+    if (contentRes.error || testimonialsRes.error) {
+      throwClassifiedReadError(
+        contentRes.error ?? testimonialsRes.error,
+        signal,
+      );
+    }
+
+    return {
+      siteContent: contentRes.data ?? [],
+      testimonials: testimonialsRes.data ?? [],
     };
   } catch (err) {
     if (err instanceof ChatTimeoutError || err instanceof ChatUpstreamError) {

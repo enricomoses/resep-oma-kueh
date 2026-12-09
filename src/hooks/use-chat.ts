@@ -57,6 +57,19 @@ export function useChat() {
   const abortControllerRef = useRef<AbortController | null>(null);
   const generationIdRef = useRef(0);
   const prevBranchIdRef = useRef<string | null | undefined>(undefined);
+  const sessionIdRef = useRef<string | null>(null);
+
+  function ensureSessionId(): string | null {
+    if (sessionIdRef.current) return sessionIdRef.current;
+    if (
+      typeof crypto !== 'undefined' &&
+      typeof crypto.randomUUID === 'function'
+    ) {
+      sessionIdRef.current = crypto.randomUUID();
+      return sessionIdRef.current;
+    }
+    return null;
+  }
 
   // Adjust React state cleanly during render once branch selection settles (avoids query-transition null flicker).
   if (isBranchSettled) {
@@ -94,6 +107,7 @@ export function useChat() {
     }
 
     prevBranchIdRef.current = selectedBranchId;
+    sessionIdRef.current = null;
     abortControllerRef.current?.abort();
     abortControllerRef.current = null;
     generationIdRef.current += 1;
@@ -120,6 +134,7 @@ export function useChat() {
   const resetConversation = useCallback(() => {
     abortControllerRef.current?.abort();
     abortControllerRef.current = null;
+    sessionIdRef.current = null;
     generationIdRef.current += 1;
     inFlightRef.current = false;
     setHasInteracted(false);
@@ -173,6 +188,7 @@ export function useChat() {
           {
             message: boundedText,
             branchId: selectedBranchId ?? null,
+            sessionId: ensureSessionId(),
             history: historyPayload,
           },
           controller.signal,

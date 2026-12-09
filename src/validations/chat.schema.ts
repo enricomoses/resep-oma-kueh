@@ -8,9 +8,7 @@ import {
 import { isSafeChatHref } from '@/utils/chat';
 
 const chatRoleSchema = z.enum(['user', 'assistant']);
-
 const chatOperationSchema = z.enum(CHAT_OPERATIONS);
-
 const chatSourceTypeSchema = z.enum(CHAT_SOURCE_TYPES);
 
 const chatHistoryEntrySchema = z.strictObject({
@@ -21,60 +19,13 @@ const chatHistoryEntrySchema = z.strictObject({
 export const chatRequestSchema = z.strictObject({
   message: z.string().trim().min(1).max(CHAT_LIMITS.MAX_MESSAGE_LENGTH),
   branchId: z.uuid().nullable().optional().default(null),
+  sessionId: z.uuid().nullable().optional().default(null),
   history: z
     .array(chatHistoryEntrySchema)
     .max(CHAT_LIMITS.MAX_HISTORY_ENTRIES)
     .optional()
     .default([]),
 });
-
-export const chatPlanSchema = z.discriminatedUnion('operation', [
-  z.strictObject({
-    operation: z.literal('search_products'),
-    query: z.string().max(CHAT_LIMITS.MAX_SEARCH_CHARS),
-    dietSlug: z.string().max(40).nullable(),
-    limit: z.int().min(1).max(CHAT_LIMITS.MAX_ITEMS),
-  }),
-  z.strictObject({
-    operation: z.literal('recommend_by_budget'),
-    maxPriceIdr: z.int().positive().max(1_000_000_000),
-    query: z.string().max(CHAT_LIMITS.MAX_SEARCH_CHARS),
-    dietSlug: z.string().max(40).nullable(),
-    limit: z.int().min(1).max(CHAT_LIMITS.MAX_ITEMS),
-  }),
-  z.strictObject({
-    operation: z.literal('get_product_detail'),
-    query: z.string().min(1).max(CHAT_LIMITS.MAX_SEARCH_CHARS),
-  }),
-  z.strictObject({
-    operation: z.literal('get_active_promotions'),
-    limit: z.int().min(1).max(CHAT_LIMITS.MAX_ITEMS),
-  }),
-  z.strictObject({
-    operation: z.literal('get_branches'),
-  }),
-  z.strictObject({
-    operation: z.literal('get_upcoming_classes'),
-    limit: z.int().min(1).max(CHAT_LIMITS.MAX_ITEMS),
-  }),
-  z.strictObject({
-    operation: z.literal('search_faqs'),
-    query: z.string().max(CHAT_LIMITS.MAX_SEARCH_CHARS),
-    limit: z.int().min(1).max(CHAT_LIMITS.MAX_ITEMS),
-  }),
-  z.strictObject({
-    operation: z.literal('clarify'),
-    reason: z.enum(['ambiguous', 'branch_required_for_price']),
-  }),
-  z.strictObject({
-    operation: z.literal('refuse'),
-    reason: z.enum([
-      'mutation_or_admin',
-      'order_or_payment_tracking',
-      'secret_or_internal',
-    ]),
-  }),
-]);
 
 export const chatItemLinkSchema = z.strictObject({
   type: z.enum(['product', 'class', 'whatsapp', 'route']),
@@ -88,10 +39,6 @@ export const chatItemLinkSchema = z.strictObject({
   subtitle: z.string().max(240).optional(),
   priceLabel: z.string().max(120).optional(),
   badge: z.string().max(80).optional(),
-});
-
-export const generativeAnswerOutputSchema = z.strictObject({
-  answer: z.string().trim().min(1).max(CHAT_LIMITS.MAX_ANSWER_LENGTH),
 });
 
 export const chatResponseDataSchema = z.strictObject({
@@ -108,4 +55,48 @@ export const chatResponseDataSchema = z.strictObject({
     returned: z.int().nonnegative().max(CHAT_LIMITS.MAX_ITEMS),
     truncated: z.boolean(),
   }),
+});
+
+export const searchMenuToolArgsSchema = z.object({
+  query: z.string().trim().max(CHAT_LIMITS.MAX_SEARCH_CHARS).optional(),
+  categorySlug: z.string().trim().max(80).optional(),
+  dietSlug: z
+    .enum(['gluten-free', 'vegan', 'egg-free', 'dairy-free'])
+    .optional(),
+  maxPriceIdr: z.coerce.number().int().positive().max(1_000_000_000).optional(),
+  featuredOnly: z.boolean().optional(),
+  bestSellerOnly: z.boolean().optional(),
+  newOnly: z.boolean().optional(),
+  limit: z.coerce.number().int().min(1).max(CHAT_LIMITS.MAX_ITEMS).optional(),
+});
+
+export const productDetailToolArgsSchema = z.object({
+  query: z.string().trim().min(1).max(CHAT_LIMITS.MAX_SEARCH_CHARS),
+});
+
+export const promotionsToolArgsSchema = z.object({
+  limit: z.coerce.number().int().min(1).max(CHAT_LIMITS.MAX_ITEMS).optional(),
+});
+
+export const bakingClassesToolArgsSchema = z.object({
+  limit: z.coerce.number().int().min(1).max(CHAT_LIMITS.MAX_ITEMS).optional(),
+});
+
+export const brandAndPoliciesToolArgsSchema = z.object({
+  topic: z
+    .enum([
+      'all',
+      'story',
+      'values',
+      'custom_business',
+      'policies',
+      'testimonials',
+    ])
+    .optional()
+    .default('all'),
+});
+
+export const searchFaqsToolArgsSchema = z.object({
+  query: z.string().trim().max(CHAT_LIMITS.MAX_SEARCH_CHARS).optional(),
+  limit: z.coerce.number().int().min(1).max(CHAT_LIMITS.MAX_ITEMS).optional(),
 });

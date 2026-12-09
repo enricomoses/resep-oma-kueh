@@ -21,23 +21,20 @@ describe('server configuration', () => {
     vi.stubEnv('NEXT_PUBLIC_DEMO_MODE', 'false');
     expect(getServerEnvironment().APP_ENV).toBe('production');
   });
-  it('works with provider disabled and no provider key/model', () => {
+  it('defaults Google GenAI chat model to latest Gemini Flash when omitted', () => {
     vi.stubEnv('APP_ENV', 'test');
-    vi.stubEnv('CHAT_PROVIDER_ENABLED', 'false');
     vi.stubEnv('GOOGLE_GEN_AI_API_KEY', undefined);
     vi.stubEnv('GOOGLE_GEN_AI_CHAT_MODEL', undefined);
     expect(getServerEnvironment()).toMatchObject({
       APP_ENV: 'test',
-      CHAT_PROVIDER_ENABLED: false,
+      GOOGLE_GEN_AI_CHAT_MODEL: 'gemini-3.8-flash',
     });
   });
-  it('fails closed for premature provider activation, missing limiter store/quota, or HTTP store in production without echoing secrets', () => {
+  it('fails closed for invalid env, unpaired Redis limiter vars, or HTTP store in production without echoing secrets', () => {
     for (const input of [
       { APP_ENV: 'invalid', GOOGLE_GEN_AI_API_KEY: 'synthetic-private' },
-      { CHAT_PROVIDER_ENABLED: 'true' },
       {
         APP_ENV: 'production',
-        CHAT_PROVIDER_ENABLED: 'true',
         GOOGLE_GEN_AI_API_KEY: 'synthetic-private-key',
         GOOGLE_GEN_AI_CHAT_MODEL: 'gemini-custom-test',
         CHAT_GENERATIVE_QUOTA_PER_DAY: '500',
@@ -46,9 +43,13 @@ describe('server configuration', () => {
       },
       {
         APP_ENV: 'development',
-        CHAT_PROVIDER_ENABLED: 'true',
         GOOGLE_GEN_AI_API_KEY: 'synthetic-private-key',
-        GOOGLE_GEN_AI_CHAT_MODEL: 'gemini-custom-test',
+        CHAT_LIMITER_STORE_URL: 'https://limiter.example.invalid',
+      },
+      {
+        APP_ENV: 'development',
+        GOOGLE_GEN_AI_API_KEY: 'synthetic-private-key',
+        CHAT_LIMITER_STORE_TOKEN: 'synthetic-store-token',
       },
     ]) {
       expect(() => parseEnvironment(serverEnvironmentSchema, input)).toThrow();
@@ -61,10 +62,18 @@ describe('server configuration', () => {
       }
     }
   });
-  it('accepts complete F23 generative environment with external HTTPS limiter and custom model without hardcoded default', () => {
+  it('accepts Google GenAI config with or without optional external HTTPS Redis limiter', () => {
+    const simple = parseEnvironment(serverEnvironmentSchema, {
+      APP_ENV: 'development',
+      GOOGLE_GEN_AI_API_KEY: 'synthetic-private-key',
+    });
+    expect(simple).toMatchObject({
+      APP_ENV: 'development',
+      GOOGLE_GEN_AI_CHAT_MODEL: 'gemini-3.8-flash',
+    });
+
     const parsed = parseEnvironment(serverEnvironmentSchema, {
       APP_ENV: 'production',
-      CHAT_PROVIDER_ENABLED: 'true',
       GOOGLE_GEN_AI_API_KEY: 'synthetic-private-key',
       GOOGLE_GEN_AI_CHAT_MODEL: 'gemini-custom-test',
       CHAT_GENERATIVE_QUOTA_PER_DAY: '250',
@@ -76,7 +85,6 @@ describe('server configuration', () => {
     });
     expect(parsed).toMatchObject({
       APP_ENV: 'production',
-      CHAT_PROVIDER_ENABLED: true,
       GOOGLE_GEN_AI_CHAT_MODEL: 'gemini-custom-test',
       CHAT_GENERATIVE_QUOTA_PER_DAY: 250,
       CHAT_GENERATIVE_RPM_LIMIT: 8,

@@ -11,6 +11,7 @@ export interface ServerLogEvent {
   branchId?: string | null;
   branchCode?: string | null;
   mode?: string;
+  toolCallsCount?: number;
   fallbackReason?: string;
 }
 
@@ -31,6 +32,9 @@ export function logServerEvent(event: ServerLogEvent): void {
     ...(event.branchId ? { branchId: event.branchId } : {}),
     ...(event.branchCode ? { branchCode: event.branchCode } : {}),
     ...(event.mode ? { mode: event.mode } : {}),
+    ...(typeof event.toolCallsCount === 'number'
+      ? { toolCallsCount: event.toolCallsCount }
+      : {}),
     ...(event.fallbackReason ? { fallbackReason: event.fallbackReason } : {}),
   };
 

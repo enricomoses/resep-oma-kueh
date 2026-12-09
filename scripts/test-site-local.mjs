@@ -8,7 +8,6 @@ const before = snapshot();
 const env = {
   ...process.env,
   APP_ENV: 'test',
-  CHAT_PROVIDER_ENABLED: 'false',
   NEXT_PUBLIC_SUPABASE_URL: url,
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: anonKey,
   BAKERY_SITE_LOCAL: '1',
