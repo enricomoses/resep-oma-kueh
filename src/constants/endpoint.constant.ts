@@ -56,4 +56,6 @@ export const API_ENDPOINTS = {
   ADMIN_CLASS_SESSIONS: '/admin/classes/sessions',
   ADMIN_CLASS_SESSION_DETAIL: (id: string) =>
     `/admin/classes/sessions/${encodeURIComponent(id)}`,
+  ADMIN_CHATS: '/admin/chats',
+  ADMIN_CHAT_DETAIL: (id: string) => `/admin/chats/${encodeURIComponent(id)}`,
 } as const;

@@ -69,7 +69,7 @@ export const CONTENT_DEFAULTS = {
   },
   LEGAL_PRIVACY: {
     title: 'Kebijakan Privasi',
-    body: 'Untuk menjaga kenyamanan Anda selama menjelajahi katalog, Resep Oma Kueh hanya menyimpan pilihan cabang serta daftar item keranjang belanja Anda di penyimpanan peramban (localStorage) perangkat Anda—tanpa menyimpan kata sandi, akun, maupun data pembayaran.\n\nSaat Anda melanjutkan ke halaman checkout atau memeriksa estimasi pesanan, data permintaan diproses sementara (transient) di server kami semata-mata untuk memastikan harga cabang terbaru dan menyusun draf pesan pesanan, tanpa mencatat riwayat transaksi ataupun mengurangi stok secara otomatis.\n\nPengiriman pesanan ke WhatsApp hanya terjadi atas tindakan langsung Anda ketika membuka tautan wa.me ke admin cabang pilihan Anda, sehingga percakapan selanjutnya mengikuti kebijakan privasi layanan WhatsApp. Apabila asisten Ask Oma digunakan, hanya pertanyaan Anda dan informasi katalog publik yang diproses untuk menjawab kebutuhan Anda.',
+    body: 'Untuk menjaga kenyamanan Anda selama menjelajahi katalog, Resep Oma Kueh hanya menyimpan pilihan cabang serta daftar item keranjang belanja Anda di penyimpanan peramban (localStorage) perangkat Anda—tanpa menyimpan kata sandi, akun, maupun data pembayaran.\n\nSaat Anda melanjutkan ke halaman checkout atau memeriksa estimasi pesanan, data permintaan diproses sementara (transient) di server kami semata-mata untuk memastikan harga cabang terbaru dan menyusun draf pesan pesanan, tanpa mencatat riwayat transaksi ataupun mengurangi stok secara otomatis.\n\nPengiriman pesanan ke WhatsApp hanya terjadi atas tindakan langsung Anda ketika membuka tautan wa.me ke admin cabang pilihan Anda, sehingga percakapan selanjutnya mengikuti kebijakan privasi layanan WhatsApp. Apabila asisten Ask Oma digunakan, pertanyaan dan jawaban asisten dapat dicatat secara anonim (tanpa menyimpan identitas pribadi atau alamat IP) semata-mata untuk memantau dan meningkatkan akurasi jawaban.',
   },
   LEGAL_ORDERING_POLICY: {
     title: 'Kebijakan Pemesanan',
@@ -200,7 +200,7 @@ export const CONTENT_COPY = {
       id: 'privacy-optional-provider',
       title: 'Asisten Tanya Jawab Ask Oma',
       detail:
-        'Jika asisten Ask Oma diaktifkan, hanya pertanyaan yang Anda ketikkan dan informasi katalog publik yang diproses sementara untuk membantu menjawab pertanyaan seputar produk dan jam operasional cabang.',
+        'Saat Anda menggunakan asisten Ask Oma, pertanyaan dan jawaban AI dapat dicatat secara anonim (tanpa identitas pribadi, email, atau alamat IP) agar tim Resep Oma Kueh dapat memantau dan meningkatkan kualitas informasi katalog.',
     },
   ],
   POLICY_SUBTITLE:

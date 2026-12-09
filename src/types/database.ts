@@ -316,6 +316,81 @@ export type Database = {
           },
         ];
       };
+      chats: {
+        Row: {
+          assistant_response: string;
+          branch_id: string | null;
+          created_at: string;
+          duration_ms: number;
+          id: string;
+          model_name: string | null;
+          operation: string;
+          request_id: string;
+          response_status: string;
+          review_note: string | null;
+          review_status: string;
+          reviewed_at: string | null;
+          reviewed_by: string | null;
+          session_id: string | null;
+          source_type: string;
+          tool_calls_count: number;
+          tools_used: string[];
+          updated_at: string;
+          user_message: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          assistant_response: string;
+          branch_id?: string | null;
+          created_at?: string;
+          duration_ms?: number;
+          id?: string;
+          model_name?: string | null;
+          operation: string;
+          request_id: string;
+          response_status?: string;
+          review_note?: string | null;
+          review_status?: string;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          session_id?: string | null;
+          source_type: string;
+          tool_calls_count?: number;
+          tools_used?: string[];
+          updated_at?: string;
+          user_message: string;
+        };
+        Update: {
+          assistant_response?: string;
+          branch_id?: string | null;
+          created_at?: string;
+          duration_ms?: number;
+          id?: string;
+          model_name?: string | null;
+          operation?: string;
+          request_id?: string;
+          response_status?: string;
+          review_note?: string | null;
+          review_status?: string;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          session_id?: string | null;
+          source_type?: string;
+          tool_calls_count?: number;
+          tools_used?: string[];
+          updated_at?: string;
+          user_message?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'chats_branch_id_fkey';
+            columns: ['branch_id'];
+            isOneToOne: false;
+            referencedRelation: 'branches';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       class_programs: {
         Row: {
           age_max: number | null;
@@ -1260,6 +1335,23 @@ export type Database = {
       read_owner_variant_evidence: {
         Args: { variant_uuid: string };
         Returns: Json;
+      };
+      record_chat_log: {
+        Args: {
+          p_assistant_response: string;
+          p_branch_id: string | null;
+          p_duration_ms: number;
+          p_model_name: string | null;
+          p_operation: string;
+          p_request_id: string;
+          p_response_status: string;
+          p_session_id: string | null;
+          p_source_type: string;
+          p_tool_calls_count: number;
+          p_tools_used: string[];
+          p_user_message: string;
+        };
+        Returns: undefined;
       };
       replace_branch_hours: {
         Args: {

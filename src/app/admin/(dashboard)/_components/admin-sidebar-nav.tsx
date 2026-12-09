@@ -8,6 +8,7 @@ import {
   MapPin,
   Megaphone,
   MessageSquareQuote,
+  MessageSquareText,
   Package,
   ShieldCheck,
   Store,
@@ -46,6 +47,8 @@ function getNavIcon(id: string) {
       return <MessageSquareQuote size={18} aria-hidden="true" />;
     case 'classes':
       return <GraduationCap size={18} aria-hidden="true" />;
+    case 'chats':
+      return <MessageSquareText size={18} aria-hidden="true" />;
     default:
       return <ShieldCheck size={18} aria-hidden="true" />;
   }

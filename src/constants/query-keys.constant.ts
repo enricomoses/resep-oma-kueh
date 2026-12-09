@@ -53,6 +53,7 @@ const ADMIN_CLASS_SESSIONS_ALL = [
   'admin',
   'class-sessions',
 ] as const;
+const ADMIN_CHATS_ALL = ['resep-oma-kueh', 'admin', 'chats'] as const;
 
 export const QUERY_KEYS = {
   ROOT: ROOT_KEY,
@@ -83,6 +84,7 @@ export const QUERY_KEYS = {
   ADMIN_OVERVIEW_ALL,
   ADMIN_CLASS_PROGRAMS_ALL,
   ADMIN_CLASS_SESSIONS_ALL,
+  ADMIN_CHATS_ALL,
   ADMIN_SESSION: (identity: AdminQueryIdentity | null) =>
     adminScopedKey('session', identity),
   ADMIN_OVERVIEW: (identity: AdminQueryIdentity | null) =>
@@ -117,6 +119,10 @@ export const QUERY_KEYS = {
     identity: AdminQueryIdentity | null,
     params: Record<string, string | null | undefined>,
   ) => adminScopedKey('class-sessions', identity, params),
+  ADMIN_CHATS: (
+    identity: AdminQueryIdentity | null,
+    params: Record<string, string | number | null | undefined>,
+  ) => adminScopedKey('chats', identity, params),
 } as const;
 
 export const STALE_TIME = {

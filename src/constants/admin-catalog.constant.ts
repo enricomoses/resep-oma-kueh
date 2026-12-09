@@ -168,6 +168,13 @@ export const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
     roles: ['owner', 'branch_admin'],
     implemented: true,
   },
+  {
+    id: 'chats',
+    label: 'Log Chat AI',
+    href: ROUTES.ADMIN_CHATS,
+    roles: ['owner'],
+    implemented: true,
+  },
 ] as const;
 
 export const ADMIN_CATALOG_COPY = {
