@@ -146,11 +146,8 @@
     padding-top: 1rem;
   }
 
-  .menu-pagination-indicator {
-    font-size: 0.9375rem;
-    font-weight: 600;
-    color: var(--brand-deep);
-    font-variant-numeric: tabular-nums;
+  .menu-pagination-bar {
+    margin-top: 1.5rem;
   }
 
   .menu-mobile-drawer-body {

@@ -9,6 +9,7 @@ import { Drawer } from '@/components/ui/drawer';
 import type { serializeCatalogQueryKey } from '@/constants/catalog.constant';
 import {
   CATALOG_COPY,
+  CATALOG_LIMITS,
   CATALOG_QUERY_PARAMS,
 } from '@/constants/catalog.constant';
 import { SITE_COPY } from '@/constants/site.constant';
@@ -151,6 +152,14 @@ export function MenuView({
                 },
                 false,
               )
+            }
+            onPageSizeChange={(nextLimit) =>
+              menu.updateUrlParams({
+                [CATALOG_QUERY_PARAMS.LIMIT]:
+                  nextLimit === CATALOG_LIMITS.DEFAULT_LIMIT
+                    ? null
+                    : String(nextLimit),
+              })
             }
           />
         </div>

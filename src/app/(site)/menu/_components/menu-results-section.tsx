@@ -20,6 +20,7 @@ interface MenuResultsSectionProps {
   onRetry: () => void;
   onResetFilters: () => void;
   onPageChange: (nextPage: number) => void;
+  onPageSizeChange?: (nextPageSize: number) => void;
   className?: string;
 }
 
@@ -35,6 +36,7 @@ export function MenuResultsSection({
   onRetry,
   onResetFilters,
   onPageChange,
+  onPageSizeChange,
   className,
 }: MenuResultsSectionProps) {
   if (!isCatalogError && !catalogData && isCatalogLoading) {
@@ -90,7 +92,10 @@ export function MenuResultsSection({
           <MenuPagination
             page={catalogData.page}
             totalPages={catalogData.totalPages}
+            totalItems={catalogData.total}
+            pageSize={catalogData.limit}
             onPageChange={onPageChange}
+            onPageSizeChange={onPageSizeChange}
           />
         </>
       ) : null}
