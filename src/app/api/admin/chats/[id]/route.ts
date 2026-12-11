@@ -1,6 +1,7 @@
 import { ADMIN_CATALOG_LIMITS } from '@/constants/admin-catalog.constant';
 import {
   deleteAdminChat,
+  getAdminChatById,
   updateAdminChatReview,
 } from '@/features/admin-catalog/chats.server';
 import { requireApiAdmin } from '@/features/auth/admin-guard.server';
@@ -13,11 +14,38 @@ import {
 } from '@/features/auth/http.server';
 import {
   adminChatDeleteResponseSchema,
+  adminChatDetailResponseSchema,
   adminChatMutationResponseSchema,
 } from '@/validations/admin-chats.schema';
 
 interface RouteContext {
   params: Promise<{ id: string }>;
+}
+
+export async function GET(request: Request, context: RouteContext) {
+  const requestId = crypto.randomUUID();
+  const carrier = createCookieCarrierResponse();
+
+  try {
+    const profile = await requireApiAdmin({
+      roles: ['owner'],
+      response: carrier,
+    });
+    const { id } = await context.params;
+    const chat = await getAdminChatById(profile, id, {
+      response: carrier,
+      signal: request.signal,
+    });
+
+    return createAuthJsonSuccess(
+      { chat },
+      adminChatDetailResponseSchema,
+      requestId,
+      carrier,
+    );
+  } catch (err) {
+    return createAuthJsonError(err, requestId, carrier);
+  }
 }
 
 export async function PATCH(request: Request, context: RouteContext) {

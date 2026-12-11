@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AdminChatsView } from '@/app/admin/(dashboard)/chats/_components/admin-chats-view';
 import { ReactQueryProvider } from '@/providers';
-import type { AdminChatListResponse } from '@/types/admin-chats';
+import type { AdminChatItem, AdminChatListResponse } from '@/types/admin-chats';
 import type { AdminSessionProfile } from '@/types/auth';
 
 const OWNER_PROFILE: AdminSessionProfile = {
@@ -22,28 +22,39 @@ const OWNER_PROFILE: AdminSessionProfile = {
   branchName: null,
 };
 
+const FULL_CHAT_ITEM: AdminChatItem = {
+  id: 'f0400000-0000-4000-8000-000000000701',
+  requestId: 'f0400000-0000-4000-8000-000000000801',
+  sessionId: null,
+  branchId: 'f0400000-0000-4000-8000-000000000001',
+  branchName: 'Surabaya',
+  userMessage: 'Ada chiffon di bawah 25 ribu?',
+  assistantResponse: 'Ada Coffee Chiffon seharga Rp 18.000 di Surabaya.',
+  operation: 'search_menu',
+  sourceType: 'catalog',
+  modelName: 'gemini-3.8-flash',
+  toolCallsCount: 1,
+  toolsUsed: ['search_menu'],
+  responseStatus: 'ok',
+  durationMs: 480,
+  reviewStatus: 'unreviewed',
+  reviewNote: null,
+  reviewedAt: null,
+  createdAt: '2026-12-09T09:00:00Z',
+  updatedAt: '2026-12-09T09:00:00Z',
+};
+
 const INITIAL_DATA: AdminChatListResponse = {
   items: [
     {
-      id: 'f0400000-0000-4000-8000-000000000701',
-      requestId: 'f0400000-0000-4000-8000-000000000801',
-      sessionId: null,
-      branchId: 'f0400000-0000-4000-8000-000000000001',
-      branchName: 'Surabaya',
-      userMessage: 'Ada chiffon di bawah 25 ribu?',
-      assistantResponse: 'Ada Coffee Chiffon seharga Rp 18.000 di Surabaya.',
-      operation: 'search_menu',
-      sourceType: 'catalog',
-      modelName: 'gemini-3.8-flash',
-      toolCallsCount: 1,
-      toolsUsed: ['search_menu'],
-      responseStatus: 'ok',
-      durationMs: 480,
-      reviewStatus: 'unreviewed',
-      reviewNote: null,
-      reviewedAt: null,
-      createdAt: '2026-12-09T09:00:00Z',
-      updatedAt: '2026-12-09T09:00:00Z',
+      id: FULL_CHAT_ITEM.id,
+      branchId: FULL_CHAT_ITEM.branchId,
+      branchName: FULL_CHAT_ITEM.branchName,
+      userMessagePreview: FULL_CHAT_ITEM.userMessage,
+      assistantResponsePreview: FULL_CHAT_ITEM.assistantResponse,
+      responseStatus: FULL_CHAT_ITEM.responseStatus,
+      reviewStatus: FULL_CHAT_ITEM.reviewStatus,
+      createdAt: FULL_CHAT_ITEM.createdAt,
     },
   ],
   branches: [
@@ -67,6 +78,7 @@ const INITIAL_DATA: AdminChatListResponse = {
   },
 };
 
+const mockDetail = vi.fn();
 const mockUpdateReview = vi.fn();
 const mockRemove = vi.fn();
 
@@ -77,6 +89,7 @@ vi.mock('@/services/admin-chats.service', () => ({
       data: INITIAL_DATA,
       requestId: 'req-list',
     })),
+    detail: (...args: unknown[]) => mockDetail(...args),
     updateReview: (...args: unknown[]) => mockUpdateReview(...args),
     remove: (...args: unknown[]) => mockRemove(...args),
   },
@@ -84,6 +97,7 @@ vi.mock('@/services/admin-chats.service', () => ({
 
 describe('AdminChatsView DOM behavior', () => {
   beforeEach(() => {
+    mockDetail.mockReset();
     mockUpdateReview.mockReset();
     mockRemove.mockReset();
   });
@@ -92,22 +106,28 @@ describe('AdminChatsView DOM behavior', () => {
     cleanup();
   });
 
-  it('renders chat Q&A cards, saves review evaluation, and confirms deletion', async () => {
+  it('renders Q&A table, opens detail modal on click, saves review evaluation, and confirms deletion', async () => {
+    mockDetail.mockResolvedValue({
+      ok: true,
+      requestId: 'req-detail',
+      data: { chat: FULL_CHAT_ITEM },
+    });
     mockUpdateReview.mockResolvedValueOnce({
       ok: true,
       requestId: 'req-patch',
       data: {
         chat: {
-          ...INITIAL_DATA.items[0],
+          ...FULL_CHAT_ITEM,
           reviewStatus: 'good',
           reviewNote: 'Sudah akurat',
+          updatedAt: '2026-12-09T09:05:00Z',
         },
       },
     });
     mockRemove.mockResolvedValueOnce({
       ok: true,
       requestId: 'req-del',
-      data: { deletedId: INITIAL_DATA.items[0].id },
+      data: { deletedId: FULL_CHAT_ITEM.id },
     });
 
     render(
@@ -117,6 +137,7 @@ describe('AdminChatsView DOM behavior', () => {
     );
 
     expect(screen.getByText('Log & Evaluasi Chat AI')).toBeInTheDocument();
+    expect(screen.getByRole('table')).toBeInTheDocument();
     expect(
       screen.getByText('Ada chiffon di bawah 25 ribu?'),
     ).toBeInTheDocument();
@@ -124,21 +145,40 @@ describe('AdminChatsView DOM behavior', () => {
       screen.getByText('Ada Coffee Chiffon seharga Rp 18.000 di Surabaya.'),
     ).toBeInTheDocument();
 
-    const statusSelect = screen.getByLabelText(
-      `Status evaluasi untuk log ${INITIAL_DATA.items[0].id}`,
+    // Evaluation form is not inline in the table before opening detail
+    expect(
+      screen.queryByRole('button', { name: 'Simpan Evaluasi' }),
+    ).not.toBeInTheDocument();
+
+    // Open detail modal
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: `Lihat detail percakapan: ${FULL_CHAT_ITEM.userMessage}`,
+      }),
+    );
+
+    await waitFor(() => {
+      expect(mockDetail).toHaveBeenCalledWith(
+        FULL_CHAT_ITEM.id,
+        expect.any(AbortSignal),
+      );
+    });
+
+    const statusSelect = await screen.findByLabelText(
+      `Status evaluasi untuk log ${FULL_CHAT_ITEM.id}`,
     );
     fireEvent.click(statusSelect);
     fireEvent.click(screen.getByRole('option', { name: 'Jawaban Baik' }));
 
     const noteInput = screen.getByLabelText(
-      `Catatan evaluasi untuk log ${INITIAL_DATA.items[0].id}`,
+      `Catatan evaluasi untuk log ${FULL_CHAT_ITEM.id}`,
     );
     fireEvent.change(noteInput, { target: { value: 'Sudah akurat' } });
 
     fireEvent.click(screen.getByRole('button', { name: 'Simpan Evaluasi' }));
 
     await waitFor(() => {
-      expect(mockUpdateReview).toHaveBeenCalledWith(INITIAL_DATA.items[0].id, {
+      expect(mockUpdateReview).toHaveBeenCalledWith(FULL_CHAT_ITEM.id, {
         reviewStatus: 'good',
         reviewNote: 'Sudah akurat',
       });
@@ -149,7 +189,7 @@ describe('AdminChatsView DOM behavior', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Hapus Permanen' }));
 
     await waitFor(() => {
-      expect(mockRemove).toHaveBeenCalledWith(INITIAL_DATA.items[0].id);
+      expect(mockRemove).toHaveBeenCalledWith(FULL_CHAT_ITEM.id);
     });
   });
 });

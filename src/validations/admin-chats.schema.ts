@@ -47,6 +47,17 @@ export const adminChatReviewPatchSchema = z.strictObject({
     .transform((v) => (v === '' ? null : (v ?? null))),
 });
 
+export const adminChatListItemSchema = z.strictObject({
+  id: z.uuid(),
+  branchId: z.uuid().nullable(),
+  branchName: z.string().nullable(),
+  userMessagePreview: z.string(),
+  assistantResponsePreview: z.string(),
+  responseStatus: adminChatResponseStatusSchema,
+  reviewStatus: adminChatReviewStatusSchema,
+  createdAt: z.string(),
+});
+
 export const adminChatItemSchema = z.strictObject({
   id: z.uuid(),
   requestId: z.uuid(),
@@ -83,7 +94,7 @@ const adminChatBranchOptionSchema = z.strictObject({
 });
 
 export const adminChatListResponseSchema = z.strictObject({
-  items: z.array(adminChatItemSchema),
+  items: z.array(adminChatListItemSchema),
   branches: z.array(adminChatBranchOptionSchema),
   summary: adminChatSummarySchema,
   pagination: z.strictObject({
@@ -92,6 +103,10 @@ export const adminChatListResponseSchema = z.strictObject({
     total: z.int().nonnegative(),
     totalPages: z.int().nonnegative(),
   }),
+});
+
+export const adminChatDetailResponseSchema = z.strictObject({
+  chat: adminChatItemSchema,
 });
 
 export const adminChatMutationResponseSchema = z.strictObject({

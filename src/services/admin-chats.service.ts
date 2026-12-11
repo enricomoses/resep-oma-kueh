@@ -6,6 +6,7 @@ import type {
 } from '@/types/admin-chats';
 import {
   adminChatDeleteResponseSchema,
+  adminChatDetailResponseSchema,
   adminChatListResponseSchema,
   adminChatMutationResponseSchema,
 } from '@/validations/admin-chats.schema';
@@ -20,6 +21,15 @@ export const adminChatsService = {
         signal,
       },
       adminChatListResponseSchema,
+    ),
+  detail: (id: string, signal?: AbortSignal) =>
+    requestApi(
+      {
+        method: 'GET',
+        url: API_ENDPOINTS.ADMIN_CHAT_DETAIL(id),
+        signal,
+      },
+      adminChatDetailResponseSchema,
     ),
   updateReview: (
     id: string,

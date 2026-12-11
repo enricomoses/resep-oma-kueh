@@ -8,12 +8,14 @@ import { AuthError } from '@/features/auth/errors.server';
 import { createServerAuthClient } from '@/lib/supabase/server';
 import type {
   AdminChatItem,
+  AdminChatListItem,
   AdminChatListQuery,
   AdminChatListResponse,
 } from '@/types/admin-chats';
 import type { AdminSessionProfile } from '@/types/auth';
 import {
   adminChatItemSchema,
+  adminChatListItemSchema,
   adminChatListQuerySchema,
   adminChatListResponseSchema,
   adminChatReviewPatchSchema,
@@ -47,6 +49,22 @@ interface RawChatRow {
 }
 
 const uuidSchema = z.uuid();
+
+const CHAT_SELECT_COLUMNS =
+  'id,request_id,session_id,branch_id,user_message,assistant_response,operation,source_type,model_name,tool_calls_count,tools_used,response_status,duration_ms,review_status,review_note,reviewed_at,created_at,updated_at,branches(id,code,name)';
+
+const CHAT_PREVIEW_MAX_CHARS = 180;
+
+function toChatPreview(
+  value: string,
+  maxChars = CHAT_PREVIEW_MAX_CHARS,
+): string {
+  const normalized = value.replace(/\s+/g, ' ').trim();
+  if (normalized.length <= maxChars) {
+    return normalized;
+  }
+  return `${normalized.slice(0, maxChars - 1).trimEnd()}…`;
+}
 
 function withReadDeadline(signal?: AbortSignal): AbortSignal {
   const deadline = AbortSignal.timeout(ADMIN_CATALOG_LIMITS.READ_TIMEOUT_MS);
@@ -95,6 +113,19 @@ function mapChatRow(row: RawChatRow): AdminChatItem {
   });
 }
 
+function mapChatListItem(item: AdminChatItem): AdminChatListItem {
+  return adminChatListItemSchema.parse({
+    id: item.id,
+    branchId: item.branchId,
+    branchName: item.branchName,
+    userMessagePreview: toChatPreview(item.userMessage),
+    assistantResponsePreview: toChatPreview(item.assistantResponse),
+    responseStatus: item.responseStatus,
+    reviewStatus: item.reviewStatus,
+    createdAt: item.createdAt,
+  });
+}
+
 export async function listAdminChats(
   profile: AdminSessionProfile,
   rawQuery: AdminChatListQuery = {},
@@ -118,9 +149,7 @@ export async function listAdminChats(
   const [chatsRes, branchesRes] = await Promise.all([
     supabase
       .from('chats')
-      .select(
-        'id,request_id,session_id,branch_id,user_message,assistant_response,operation,source_type,model_name,tool_calls_count,tools_used,response_status,duration_ms,review_status,review_note,reviewed_at,created_at,updated_at,branches(id,code,name)',
-      )
+      .select(CHAT_SELECT_COLUMNS)
       .order('created_at', { ascending: false })
       .order('id', { ascending: false })
       .limit(500)
@@ -198,7 +227,9 @@ export async function listAdminChats(
   const totalPages = total === 0 ? 1 : Math.ceil(total / query.limit);
   const safePage = Math.min(query.page, totalPages);
   const startIndex = (safePage - 1) * query.limit;
-  const pageItems = filtered.slice(startIndex, startIndex + query.limit);
+  const pageItems = filtered
+    .slice(startIndex, startIndex + query.limit)
+    .map(mapChatListItem);
 
   return adminChatListResponseSchema.parse({
     items: pageItems,
@@ -215,6 +246,40 @@ export async function listAdminChats(
       totalPages,
     },
   });
+}
+
+export async function getAdminChatById(
+  profile: AdminSessionProfile,
+  id: string,
+  options: AdminChatsOptions = {},
+): Promise<AdminChatItem> {
+  assertOwner(profile);
+
+  if (!uuidSchema.safeParse(id).success) {
+    throw new AuthError('ID log chat tidak valid.', 'VALIDATION_ERROR', 422);
+  }
+
+  const supabase = await createServerAuthClient(options.response);
+  const { data, error } = await supabase
+    .from('chats')
+    .select(CHAT_SELECT_COLUMNS)
+    .eq('id', id)
+    .abortSignal(withReadDeadline(options.signal))
+    .maybeSingle();
+
+  if (error) {
+    throw new AuthError(
+      'Gagal memuat detail log chat AI dari database.',
+      'INTERNAL_ERROR',
+      500,
+    );
+  }
+
+  if (!data) {
+    throw new AuthError('Log chat tidak ditemukan.', 'NOT_FOUND', 404);
+  }
+
+  return mapChatRow(data as RawChatRow);
 }
 
 export async function updateAdminChatReview(
@@ -255,9 +320,7 @@ export async function updateAdminChatReview(
       reviewed_at: new Date().toISOString(),
     })
     .eq('id', id)
-    .select(
-      'id,request_id,session_id,branch_id,user_message,assistant_response,operation,source_type,model_name,tool_calls_count,tools_used,response_status,duration_ms,review_status,review_note,reviewed_at,created_at,updated_at,branches(id,code,name)',
-    )
+    .select(CHAT_SELECT_COLUMNS)
     .abortSignal(withReadDeadline(options.signal))
     .maybeSingle();
 

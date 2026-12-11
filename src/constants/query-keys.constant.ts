@@ -123,6 +123,8 @@ export const QUERY_KEYS = {
     identity: AdminQueryIdentity | null,
     params: Record<string, string | number | null | undefined>,
   ) => adminScopedKey('chats', identity, params),
+  ADMIN_CHAT_DETAIL: (identity: AdminQueryIdentity | null, id: string) =>
+    adminScopedKey('chat-detail', identity, id),
 } as const;
 
 export const STALE_TIME = {

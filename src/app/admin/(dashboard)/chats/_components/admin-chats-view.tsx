@@ -32,8 +32,9 @@ import type {
 import type { AdminSessionProfile } from '@/types/auth';
 import { cn } from '@/utils';
 
-import { AdminChatLogCard } from './admin-chat-log-card';
+import { AdminChatDetailDialog } from './admin-chat-detail-dialog';
 import { AdminChatsFilterBar } from './admin-chats-filter-bar';
+import { AdminChatsTable } from './admin-chats-table';
 
 interface AdminChatsViewProps {
   profile: AdminSessionProfile;
@@ -55,6 +56,7 @@ export function AdminChatsView({
     'all' | AdminChatResponseStatus
   >('all');
   const [branchId, setBranchId] = useState('all');
+  const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<AdminChatItem | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [savingId, setSavingId] = useState<string | null>(null);
@@ -79,8 +81,8 @@ export function AdminChatsView({
     isDefaultQuery ? initialData : undefined,
   );
 
-  const updateReview = useUpdateAdminChatReviewMutation();
-  const deleteChat = useDeleteAdminChatMutation();
+  const updateReview = useUpdateAdminChatReviewMutation(profile);
+  const deleteChat = useDeleteAdminChatMutation(profile);
 
   const summary = data?.summary ?? {
     total: 0,
@@ -123,6 +125,9 @@ export function AdminChatsView({
     try {
       await deleteChat.mutateAsync(deleteTarget.id);
       toast.success('Log chat berhasil dihapus.');
+      if (selectedChatId === deleteTarget.id) {
+        setSelectedChatId(null);
+      }
       setDeleteTarget(null);
     } catch (err) {
       setActionError(
@@ -227,17 +232,11 @@ export function AdminChatsView({
         />
       ) : (
         <>
-          <ul className="admin-chats-list">
-            {items.map((item) => (
-              <AdminChatLogCard
-                key={item.id}
-                item={item}
-                isSaving={savingId === item.id}
-                onSaveReview={handleSaveReview}
-                onRequestDelete={setDeleteTarget}
-              />
-            ))}
-          </ul>
+          <AdminChatsTable
+            items={items}
+            selectedChatId={selectedChatId}
+            onSelectChat={setSelectedChatId}
+          />
 
           <AdminPaginationBar
             page={pagination.page}
@@ -252,6 +251,15 @@ export function AdminChatsView({
           />
         </>
       )}
+
+      <AdminChatDetailDialog
+        profile={profile}
+        chatId={selectedChatId}
+        isSaving={Boolean(selectedChatId && savingId === selectedChatId)}
+        onClose={() => setSelectedChatId(null)}
+        onSaveReview={handleSaveReview}
+        onRequestDelete={setDeleteTarget}
+      />
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}

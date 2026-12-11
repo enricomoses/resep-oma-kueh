@@ -129,6 +129,10 @@ vi.mock('@/lib/supabase/server', () => ({
         limit: () => chain,
         abortSignal: () => chain,
         maybeSingle: () => {
+          if (table === 'chats' && mode === 'select' && eqId) {
+            const found = state.chats.find((c) => c.id === eqId) ?? null;
+            return Promise.resolve({ data: found, error: null });
+          }
           if (table === 'chats' && mode === 'update' && eqId && updatePayload) {
             const idx = state.chats.findIndex((c) => c.id === eqId);
             if (idx === -1) return Promise.resolve({ data: null, error: null });
@@ -185,13 +189,23 @@ describe('Admin Chats QA monitoring API routes', () => {
     const json = (await res.json()) as {
       ok: boolean;
       data: {
-        items: Array<{ id: string }>;
+        items: Array<{
+          id: string;
+          userMessagePreview: string;
+          assistantResponsePreview: string;
+        }>;
         summary: { total: number; unreviewed: number; needsAttention: number };
       };
     };
     expect(json.ok).toBe(true);
     expect(json.data.items).toHaveLength(1);
     expect(json.data.items[0]?.id).toBe(CHAT_1_ID);
+    expect(json.data.items[0]?.userMessagePreview).toBe(
+      'Ada chiffon di bawah 25 ribu?',
+    );
+    expect(json.data.items[0]?.assistantResponsePreview).toBe(
+      'Ada Coffee Chiffon Rp 18.000 di cabang Surabaya.',
+    );
     expect(json.data.summary.total).toBe(2);
     expect(json.data.summary.needsAttention).toBe(1);
 
@@ -199,6 +213,58 @@ describe('Admin Chats QA monitoring API routes', () => {
     state.activeProfile = STAFF_PROFILE;
     const forbiddenRes = await GET(
       new Request('http://localhost:3000/api/admin/chats'),
+    );
+    expect(forbiddenRes.status).toBe(403);
+  });
+
+  it('fetches full chat detail by id, validates uuid, returns 404 for unknown id, and blocks branch_admin', async () => {
+    const { GET } = await import('@/app/api/admin/chats/[id]/route');
+
+    const detailRes = await GET(
+      new Request(`http://localhost:3000/api/admin/chats/${CHAT_1_ID}`),
+      { params: Promise.resolve({ id: CHAT_1_ID }) },
+    );
+    expect(detailRes.status).toBe(200);
+    const detailJson = (await detailRes.json()) as {
+      ok: boolean;
+      data: {
+        chat: {
+          id: string;
+          userMessage: string;
+          assistantResponse: string;
+          toolsUsed: string[];
+        };
+      };
+    };
+    expect(detailJson.ok).toBe(true);
+    expect(detailJson.data.chat.id).toBe(CHAT_1_ID);
+    expect(detailJson.data.chat.userMessage).toBe(
+      'Ada chiffon di bawah 25 ribu?',
+    );
+    expect(detailJson.data.chat.toolsUsed).toEqual(['search_menu']);
+
+    const invalidIdRes = await GET(
+      new Request('http://localhost:3000/api/admin/chats/not-a-uuid'),
+      { params: Promise.resolve({ id: 'not-a-uuid' }) },
+    );
+    expect(invalidIdRes.status).toBe(422);
+
+    const notFoundRes = await GET(
+      new Request(
+        'http://localhost:3000/api/admin/chats/f0400000-0000-4000-8000-000000000999',
+      ),
+      {
+        params: Promise.resolve({
+          id: 'f0400000-0000-4000-8000-000000000999',
+        }),
+      },
+    );
+    expect(notFoundRes.status).toBe(404);
+
+    state.activeProfile = STAFF_PROFILE;
+    const forbiddenRes = await GET(
+      new Request(`http://localhost:3000/api/admin/chats/${CHAT_1_ID}`),
+      { params: Promise.resolve({ id: CHAT_1_ID }) },
     );
     expect(forbiddenRes.status).toBe(403);
   });
