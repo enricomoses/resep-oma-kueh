@@ -5,7 +5,7 @@ import { Card } from '@/components/ui/card';
 import type { AdminCategoryItem } from '@/types/admin-catalog';
 import { cn } from '@/utils';
 
-import { AdminCategoryCard } from './admin-category-card';
+import { AdminCategoryRow } from './admin-category-row';
 
 interface AdminCategoryListPanelProps {
   items: readonly AdminCategoryItem[];
@@ -27,7 +27,7 @@ export function AdminCategoryListPanel({
   className,
 }: AdminCategoryListPanelProps) {
   return (
-    <Card tone="surface" className={cn('admin-cat-panel', className)}>
+    <Card tone="surface" className={cn('admin-table-panel', className)}>
       {items.length === 0 ? (
         <div className="admin-cat-filter-empty">
           <p className="admin-row-meta">
@@ -43,27 +43,41 @@ export function AdminCategoryListPanel({
           </Button>
         </div>
       ) : (
-        <>
-          <div className="admin-cat-list-head" aria-hidden="true">
-            <span>Kategori</span>
-            <span>Status</span>
-            <span>Urutan</span>
-            <span>Referensi</span>
-            <span>Aksi</span>
-          </div>
-          <ul className="admin-cat-list">
-            {items.map((category) => (
-              <AdminCategoryCard
-                key={category.id}
-                category={category}
-                isPublishing={isPublishing}
-                onEdit={onEdit}
-                onQuickPublish={onQuickPublish}
-                onRequestArchive={onRequestArchive}
-              />
-            ))}
-          </ul>
-        </>
+        <div
+          className="admin-table-scroll"
+          role="region"
+          aria-label="Tabel daftar kategori menu"
+          tabIndex={0}
+        >
+          <table className="admin-table admin-cat-table">
+            <caption className="admin-sr-only">Daftar kategori menu</caption>
+            <thead>
+              <tr>
+                <th scope="col" className="admin-table-col-order">
+                  Urutan
+                </th>
+                <th scope="col">Kategori</th>
+                <th scope="col">Status</th>
+                <th scope="col">Referensi</th>
+                <th scope="col" className="admin-table-th-actions">
+                  Aksi
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((category) => (
+                <AdminCategoryRow
+                  key={category.id}
+                  category={category}
+                  isPublishing={isPublishing}
+                  onEdit={onEdit}
+                  onQuickPublish={onQuickPublish}
+                  onRequestArchive={onRequestArchive}
+                />
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </Card>
   );
