@@ -4,6 +4,8 @@ export const UI_COPY = {
   REQUIRED: '(wajib)',
   INCREASE: 'Tambah',
   DECREASE: 'Kurangi',
+  SHOW_PASSWORD: 'Tampilkan kata sandi',
+  HIDE_PASSWORD: 'Sembunyikan kata sandi',
   INVALID_QUANTITY: 'Batas dan jumlah harus berupa integer aman yang valid.',
 } as const;
 

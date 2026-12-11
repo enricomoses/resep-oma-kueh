@@ -3,12 +3,15 @@
 import { Check, ChevronDown } from 'lucide-react';
 import {
   type AriaAttributes,
+  type CSSProperties,
   type ReactNode,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
+import { createPortal } from 'react-dom';
 
 import { cn } from '@/utils';
 
@@ -28,6 +31,7 @@ interface DropdownSelectProps {
   variant?: 'pill' | 'field';
   sizeVariant?: 'regular' | 'compact';
   menuPlacement?: 'bottom' | 'top';
+  portal?: boolean;
   onTriggerNode?: (node: HTMLButtonElement | null) => void;
   'aria-label'?: string;
   'aria-labelledby'?: string;
@@ -48,6 +52,7 @@ export function DropdownSelect({
   variant = 'pill',
   sizeVariant = 'regular',
   menuPlacement = 'bottom',
+  portal = false,
   onTriggerNode,
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledBy,
@@ -59,7 +64,9 @@ export function DropdownSelect({
 }: DropdownSelectProps) {
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
+  const [portalStyle, setPortalStyle] = useState<CSSProperties | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLUListElement>(null);
   const internalTriggerRef = useRef<HTMLButtonElement>(null);
   const optionRefs = useRef<(HTMLLIElement | null)[]>([]);
   const listboxId = useId();
@@ -80,9 +87,10 @@ export function DropdownSelect({
     if (!open) return;
 
     const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target as Node;
       if (
-        containerRef.current &&
-        !containerRef.current.contains(event.target as Node)
+        !containerRef.current?.contains(target) &&
+        !menuRef.current?.contains(target)
       ) {
         setOpen(false);
         onBlur?.();
@@ -103,6 +111,46 @@ export function DropdownSelect({
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [open, onBlur]);
+
+  useLayoutEffect(() => {
+    if (!open || !portal) return;
+
+    const updatePosition = () => {
+      const trigger = internalTriggerRef.current;
+      if (!trigger) return;
+      const rect = trigger.getBoundingClientRect();
+      const estimatedHeight = Math.min(options.length * 40 + 16, 256);
+      const spaceBelow = window.innerHeight - rect.bottom;
+      const openAbove =
+        menuPlacement === 'top' ||
+        (spaceBelow < estimatedHeight + 12 && rect.top > spaceBelow);
+      const width = Math.max(rect.width, 180);
+      const left = Math.min(
+        Math.max(8, rect.left),
+        Math.max(8, window.innerWidth - width - 8),
+      );
+
+      setPortalStyle({
+        position: 'fixed',
+        left,
+        right: 'auto',
+        minWidth: width,
+        width,
+        maxWidth: 'calc(100vw - 1rem)',
+        top: openAbove ? 'auto' : rect.bottom + 6,
+        bottom: openAbove ? window.innerHeight - rect.top + 6 : 'auto',
+        zIndex: 60,
+      });
+    };
+
+    updatePosition();
+    window.addEventListener('resize', updatePosition);
+    window.addEventListener('scroll', updatePosition, true);
+    return () => {
+      window.removeEventListener('resize', updatePosition);
+      window.removeEventListener('scroll', updatePosition, true);
+    };
+  }, [open, portal, menuPlacement, options.length]);
 
   useEffect(() => {
     if (!open || activeIndex < 0) return;
@@ -171,6 +219,67 @@ export function DropdownSelect({
     }
   };
 
+  const menuNode = open ? (
+    <ul
+      ref={menuRef}
+      id={listboxId}
+      role="listbox"
+      aria-label={ariaLabel}
+      aria-labelledby={ariaLabel ? undefined : ariaLabelledBy}
+      style={portal ? (portalStyle ?? undefined) : undefined}
+      className={cn(
+        'ui-dropdown-menu',
+        isField && !portal && 'ui-dropdown-menu--field',
+        !portal && menuPlacement === 'top' && 'ui-dropdown-menu--top',
+      )}
+      onMouseLeave={() => setActiveIndex(-1)}
+    >
+      {options.map((option, index) => {
+        const isSelected = option.value === value;
+        const enabledIdx = enabledOptions.findIndex(
+          (o) => o.value === option.value,
+        );
+        const isActive = enabledIdx >= 0 && enabledIdx === activeIndex;
+
+        return (
+          <li
+            key={`${option.value}-${index}`}
+            ref={(el) => {
+              optionRefs.current[index] = el;
+            }}
+            role="option"
+            aria-selected={isSelected}
+            aria-disabled={option.disabled}
+            className={cn(
+              'ui-dropdown-option',
+              isSelected && 'is-selected',
+              isActive && 'is-active',
+              option.disabled && 'is-disabled',
+            )}
+            onMouseEnter={() => {
+              if (!option.disabled && enabledIdx >= 0) {
+                setActiveIndex(enabledIdx);
+              }
+            }}
+            onMouseDown={(event) => {
+              event.preventDefault();
+            }}
+            onClick={() => handleSelect(option)}
+          >
+            <span className="ui-dropdown-option-label">{option.label}</span>
+            {isSelected ? (
+              <Check
+                size={15}
+                aria-hidden="true"
+                className="ui-dropdown-check"
+              />
+            ) : null}
+          </li>
+        );
+      })}
+    </ul>
+  ) : null;
+
   return (
     <div
       ref={containerRef}
@@ -204,9 +313,11 @@ export function DropdownSelect({
         )}
         onClick={handleToggle}
         onBlur={(event) => {
+          const nextFocus = event.relatedTarget as Node | null;
           if (
             onBlur &&
-            !containerRef.current?.contains(event.relatedTarget as Node | null)
+            !containerRef.current?.contains(nextFocus) &&
+            !menuRef.current?.contains(nextFocus)
           ) {
             onBlur();
           }
@@ -232,64 +343,11 @@ export function DropdownSelect({
         />
       </button>
 
-      {open ? (
-        <ul
-          id={listboxId}
-          role="listbox"
-          aria-label={ariaLabel}
-          aria-labelledby={ariaLabel ? undefined : ariaLabelledBy}
-          className={cn(
-            'ui-dropdown-menu',
-            isField && 'ui-dropdown-menu--field',
-            menuPlacement === 'top' && 'ui-dropdown-menu--top',
-          )}
-          onMouseLeave={() => setActiveIndex(-1)}
-        >
-          {options.map((option, index) => {
-            const isSelected = option.value === value;
-            const enabledIdx = enabledOptions.findIndex(
-              (o) => o.value === option.value,
-            );
-            const isActive = enabledIdx >= 0 && enabledIdx === activeIndex;
-
-            return (
-              <li
-                key={`${option.value}-${index}`}
-                ref={(el) => {
-                  optionRefs.current[index] = el;
-                }}
-                role="option"
-                aria-selected={isSelected}
-                aria-disabled={option.disabled}
-                className={cn(
-                  'ui-dropdown-option',
-                  isSelected && 'is-selected',
-                  isActive && 'is-active',
-                  option.disabled && 'is-disabled',
-                )}
-                onMouseEnter={() => {
-                  if (!option.disabled && enabledIdx >= 0) {
-                    setActiveIndex(enabledIdx);
-                  }
-                }}
-                onMouseDown={(event) => {
-                  event.preventDefault();
-                }}
-                onClick={() => handleSelect(option)}
-              >
-                <span className="ui-dropdown-option-label">{option.label}</span>
-                {isSelected ? (
-                  <Check
-                    size={15}
-                    aria-hidden="true"
-                    className="ui-dropdown-check"
-                  />
-                ) : null}
-              </li>
-            );
-          })}
-        </ul>
-      ) : null}
+      {menuNode
+        ? portal && typeof document !== 'undefined'
+          ? createPortal(menuNode, document.body)
+          : menuNode
+        : null}
     </div>
   );
 }
