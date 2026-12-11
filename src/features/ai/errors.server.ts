@@ -6,18 +6,21 @@ export class ChatServerError extends Error {
   readonly code: 'RATE_LIMITED' | 'TIMEOUT' | 'UPSTREAM_ERROR';
   readonly statusCode: 429 | 503 | 504;
   readonly retryAfterSeconds?: number;
+  readonly diagnosticReason?: string;
 
   constructor(
     message: string,
     code: 'RATE_LIMITED' | 'TIMEOUT' | 'UPSTREAM_ERROR',
     statusCode: 429 | 503 | 504,
     retryAfterSeconds?: number,
+    diagnosticReason?: string,
   ) {
     super(message);
     this.name = 'ChatServerError';
     this.code = code;
     this.statusCode = statusCode;
     this.retryAfterSeconds = retryAfterSeconds;
+    this.diagnosticReason = diagnosticReason;
   }
 }
 
@@ -36,8 +39,11 @@ export class ChatTimeoutError extends ChatServerError {
 }
 
 export class ChatUpstreamError extends ChatServerError {
-  constructor(message: string = CHAT_COPY.OUTAGE_MESSAGE) {
-    super(message, 'UPSTREAM_ERROR', 503);
+  constructor(
+    message: string = CHAT_COPY.OUTAGE_MESSAGE,
+    diagnosticReason?: string,
+  ) {
+    super(message, 'UPSTREAM_ERROR', 503, undefined, diagnosticReason);
     this.name = 'ChatUpstreamError';
   }
 }

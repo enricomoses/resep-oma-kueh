@@ -11,6 +11,7 @@ import {
 import { ROUTES } from '@/constants/routes.constant';
 import {
   ChatLimiterUnavailableError,
+  ChatRateLimitError,
   ChatServerError,
   ChatTimeoutError,
   ChatUpstreamError,
@@ -380,7 +381,24 @@ export async function answerAskOmaChatWithMeta(
     ) {
       throw new ChatTimeoutError();
     }
-    throw new ChatUpstreamError();
+    const rawStatus =
+      typeof err === 'object' &&
+      err !== null &&
+      'status' in err &&
+      typeof (err as { status?: unknown }).status === 'number'
+        ? (err as { status: number }).status
+        : null;
+    if (rawStatus === 429) {
+      throw new ChatRateLimitError(30);
+    }
+    const safeName =
+      err instanceof Error
+        ? err.name.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32)
+        : 'UnknownError';
+    const diagnosticReason = rawStatus
+      ? `genai_http_${rawStatus}_${safeName}`
+      : `genai_${safeName}`;
+    throw new ChatUpstreamError(CHAT_COPY.OUTAGE_MESSAGE, diagnosticReason);
   } finally {
     await lease?.release();
   }

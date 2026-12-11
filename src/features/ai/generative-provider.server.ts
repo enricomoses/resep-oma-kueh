@@ -5,6 +5,7 @@ import {
   ThinkingLevel,
   type Content,
   type Part,
+  type ThinkingConfig,
 } from '@google/genai';
 
 import { CHAT_LIMITS } from '@/constants/chat.constant';
@@ -106,11 +107,24 @@ function withTurnTimeout(signal?: AbortSignal): AbortSignal {
   return signal ? AbortSignal.any([signal, timeout]) : timeout;
 }
 
+function buildThinkingConfigForModel(
+  model: string,
+): ThinkingConfig | undefined {
+  if (/^gemini-(?:3|4)/i.test(model)) {
+    return { thinkingLevel: ThinkingLevel.MINIMAL };
+  }
+  if (/^gemini-2\.5/i.test(model)) {
+    return { thinkingBudget: 0 };
+  }
+  return undefined;
+}
+
 export function createGeminiChatAgent(options: {
   apiKey: string;
   model: string;
 }): GenerativeChatAgent {
   const ai = new GoogleGenAI({ apiKey: options.apiKey });
+  const thinkingConfig = buildThinkingConfigForModel(options.model);
 
   return {
     async run(params) {
@@ -127,9 +141,7 @@ export function createGeminiChatAgent(options: {
             tools: [{ functionDeclarations: CHAT_FUNCTION_DECLARATIONS }],
             temperature: 0.25,
             maxOutputTokens: CHAT_LIMITS.GENERATIVE_MAX_OUTPUT_TOKENS,
-            thinkingConfig: {
-              thinkingLevel: ThinkingLevel.MINIMAL,
-            },
+            ...(thinkingConfig ? { thinkingConfig } : {}),
             abortSignal: withTurnTimeout(params.signal),
           },
         });
@@ -194,9 +206,7 @@ export function createGeminiChatAgent(options: {
           systemInstruction,
           temperature: 0.25,
           maxOutputTokens: CHAT_LIMITS.GENERATIVE_MAX_OUTPUT_TOKENS,
-          thinkingConfig: {
-            thinkingLevel: ThinkingLevel.MINIMAL,
-          },
+          ...(thinkingConfig ? { thinkingConfig } : {}),
           abortSignal: withTurnTimeout(params.signal),
         },
       });

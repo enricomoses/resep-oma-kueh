@@ -233,6 +233,8 @@ export async function POST(request: Request) {
       count: 0,
       errorCode: code,
       branchId: parsed.data.branchId ?? null,
+      fallbackReason:
+        err instanceof ChatServerError ? err.diagnosticReason : undefined,
     });
 
     return NextResponse.json(

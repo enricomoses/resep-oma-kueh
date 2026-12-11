@@ -403,7 +403,7 @@ describe('Ask Oma Read-Only Database Tools & /api/chat boundary', () => {
     vi.unstubAllEnvs();
   });
 
-  it('registers all 8 read-only function declarations for Google GenAI', () => {
+  it('registers all 8 read-only function declarations for Google GenAI without empty OBJECT schemas', () => {
     const names = CHAT_FUNCTION_DECLARATIONS.map((d) => d.name);
     expect(names).toEqual([
       'get_categories',
@@ -415,6 +415,13 @@ describe('Ask Oma Read-Only Database Tools & /api/chat boundary', () => {
       'get_brand_and_policies',
       'search_faqs',
     ]);
+    for (const decl of CHAT_FUNCTION_DECLARATIONS) {
+      if (decl.parameters) {
+        expect(
+          Object.keys(decl.parameters.properties ?? {}).length,
+        ).toBeGreaterThan(0);
+      }
+    }
   });
 
   it('reads published categories, menu with branch pricing/diet, and product details', async () => {

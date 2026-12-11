@@ -91,10 +91,6 @@ export const CHAT_FUNCTION_DECLARATIONS: FunctionDeclaration[] = [
     name: 'get_categories',
     description:
       'Membaca daftar seluruh kategori dan sub-kategori menu yang dipublikasikan di Resep Oma Kueh.',
-    parameters: {
-      type: Type.OBJECT,
-      properties: {},
-    },
   },
   {
     name: 'search_menu',
@@ -174,10 +170,6 @@ export const CHAT_FUNCTION_DECLARATIONS: FunctionDeclaration[] = [
     name: 'get_branches_and_contacts',
     description:
       'Membaca daftar cabang aktif (Surabaya & Bintaro), alamat, link Google Maps, jam operasional lengkap Senin–Minggu, layanan pickup/delivery, nomor WhatsApp cabang, email, dan Instagram resmi.',
-    parameters: {
-      type: Type.OBJECT,
-      properties: {},
-    },
   },
   {
     name: 'get_baking_classes',

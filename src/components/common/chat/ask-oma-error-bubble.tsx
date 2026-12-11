@@ -35,7 +35,8 @@ export function AskOmaErrorBubble({
   const waContacts = branches
     .map((b) => ({
       id: b.id,
-      label: `WhatsApp ${b.name}`,
+      branchName: b.name,
+      ariaLabel: `WhatsApp ${b.name}`,
       digits: b.whatsappNumber.replace(/\D/g, ''),
     }))
     .filter((entry) => entry.digits.length >= 8);
@@ -84,6 +85,7 @@ export function AskOmaErrorBubble({
                   href={`https://wa.me/${wa.digits}`}
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label={wa.ariaLabel}
                   className="chat-fallback-chip"
                 >
                   <MessageCircle
@@ -91,7 +93,9 @@ export function AskOmaErrorBubble({
                     aria-hidden="true"
                     className="chat-fallback-chip-icon"
                   />
-                  <span className="chat-fallback-chip-label">{wa.label}</span>
+                  <span className="chat-fallback-chip-label">
+                    {wa.branchName}
+                  </span>
                   <ArrowUpRight
                     size={13}
                     aria-hidden="true"
