@@ -1,8 +1,9 @@
 'use client';
 
-import type { FormEvent } from 'react';
+import { type FormEvent, useState } from 'react';
 
 import { AdminDialogActions } from '@/app/admin/(dashboard)/_components/admin-dialog-actions';
+import { ConfirmDialog } from '@/components/common/feedback/confirm-dialog';
 import { Dialog } from '@/components/ui/dialog';
 import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
@@ -29,8 +30,20 @@ export function AdminFaqEditorDialog({
   isSaving,
   onSubmit,
 }: AdminFaqEditorDialogProps) {
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
   function getError(field: string) {
     return fieldErrors[field]?.[0];
+  }
+
+  function handleFormSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setConfirmOpen(true);
+  }
+
+  function handleConfirmSave() {
+    setConfirmOpen(false);
+    onSubmit({ preventDefault: () => {} } as FormEvent<HTMLFormElement>);
   }
 
   return (
@@ -40,7 +53,7 @@ export function AdminFaqEditorDialog({
       title={form.id ? 'Ubah FAQ' : 'Tambah FAQ Baru'}
       description="Gunakan teks polos tanpa HTML. Hanya FAQ Terpublikasi yang muncul di halaman publik dan Asisten Ask Oma."
     >
-      <form onSubmit={onSubmit} className="admin-form-grid">
+      <form onSubmit={handleFormSubmit} className="admin-form-grid">
         <FormField
           id="faq-category"
           label="Kategori"
@@ -135,10 +148,29 @@ export function AdminFaqEditorDialog({
           className="admin-faq-dialog-footer"
           size="sm"
           onCancel={() => onOpenChange(false)}
-          submitLabel="Simpan FAQ"
+          submitLabel="Simpan"
           isSaving={isSaving}
         />
       </form>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen && !isSaving) {
+            setConfirmOpen(false);
+          }
+        }}
+        title="Simpan FAQ?"
+        description={
+          form.id
+            ? 'Perubahan pada FAQ ini akan langsung disimpan.'
+            : 'FAQ baru akan ditambahkan ke daftar.'
+        }
+        confirmLabel="Ya, Simpan"
+        loadingLabel="Menyimpan..."
+        isLoading={isSaving}
+        onConfirm={handleConfirmSave}
+      />
     </Dialog>
   );
 }

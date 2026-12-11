@@ -7,17 +7,17 @@ import { AdminHeaderActions } from '@/app/admin/(dashboard)/_components/admin-he
 import { AdminSectionHeader } from '@/app/admin/(dashboard)/_components/admin-section-header';
 import { ConfirmDialog } from '@/components/common/feedback/confirm-dialog';
 import { EmptyState } from '@/components/common/feedback/empty-state';
-import { Card } from '@/components/ui/card';
 import { Feedback } from '@/components/ui/feedback';
 import { ADMIN_CATALOG_COPY } from '@/constants/admin-catalog.constant';
 import { useAdminFaqsManager } from '@/hooks/use-admin-faqs-manager';
-import type { AdminFaqListResponse } from '@/types/admin-cms';
+import type { AdminFaqItem, AdminFaqListResponse } from '@/types/admin-cms';
 import '@/styles/features/admin-faqs.css';
 import type { AdminSessionProfile } from '@/types/auth';
 import { cn } from '@/utils';
 
-import { AdminFaqCard } from './admin-faq-card';
+import { AdminFaqDetailDialog } from './admin-faq-detail-dialog';
 import { AdminFaqEditorDialog } from './admin-faq-editor-dialog';
+import { AdminFaqTable } from './admin-faq-table';
 import { AdminFaqToolbar } from './admin-faq-toolbar';
 
 interface AdminFaqsViewProps {
@@ -60,6 +60,7 @@ export function AdminFaqsView({
   });
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [detailTarget, setDetailTarget] = useState<AdminFaqItem | null>(null);
 
   const filteredItems = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -111,20 +112,22 @@ export function AdminFaqsView({
           title={ADMIN_CATALOG_COPY.FAQS.EMPTY}
         />
       ) : (
-        <Card tone="surface" className="admin-faq-panel">
-          <ul className="admin-faq-list">
-            {filteredItems.map((item) => (
-              <AdminFaqCard
-                key={item.id}
-                item={item}
-                onEdit={openEdit}
-                onPublish={(target) => void handleQuickPublish(target)}
-                onArchive={setArchiveTarget}
-              />
-            ))}
-          </ul>
-        </Card>
+        <AdminFaqTable
+          items={filteredItems}
+          onViewDetail={setDetailTarget}
+          onEdit={openEdit}
+          onPublish={(target) => void handleQuickPublish(target)}
+          onArchive={setArchiveTarget}
+        />
       )}
+
+      <AdminFaqDetailDialog
+        item={detailTarget}
+        onOpenChange={(open) => {
+          if (!open) setDetailTarget(null);
+        }}
+        onEdit={openEdit}
+      />
 
       <AdminFaqEditorDialog
         open={editorOpen}
