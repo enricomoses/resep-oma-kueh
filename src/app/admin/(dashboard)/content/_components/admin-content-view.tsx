@@ -1,15 +1,16 @@
 'use client';
 
-import { RefreshCw } from 'lucide-react';
+import { useCallback } from 'react';
 
+import { AdminRefreshButton } from '@/app/admin/(dashboard)/_components/admin-refresh-button';
 import { AdminSectionHeader } from '@/app/admin/(dashboard)/_components/admin-section-header';
-import { Button } from '@/components/ui/button';
 import { Feedback } from '@/components/ui/feedback';
 import { ADMIN_CATALOG_COPY } from '@/constants/admin-catalog.constant';
 import { useAdminContentManager } from '@/hooks/use-admin-content-manager';
 import type { AdminCmsListResponse } from '@/types/admin-cms';
 import '@/styles/features/admin-cms.css';
 import type { AdminSessionProfile } from '@/types/auth';
+import type { PublicCmsKey } from '@/types/content';
 import { cn } from '@/utils';
 
 import { AdminCmsEntryEditor } from './admin-cms-entry-editor';
@@ -34,7 +35,7 @@ export function AdminContentView({
     setFormState,
     isRefreshing,
     isUploading,
-    isSaving,
+    savingStatus,
     actionError,
     rootError,
     handleSelectKey,
@@ -44,6 +45,23 @@ export function AdminContentView({
     handleSave,
     getError,
   } = useAdminContentManager({ profile, initialData });
+
+  const onSelectKey = useCallback(
+    (key: PublicCmsKey) => {
+      handleSelectKey(key);
+
+      if (typeof window !== 'undefined' && window.scrollY > 0) {
+        const prefersReducedMotion = window.matchMedia(
+          '(prefers-reduced-motion: reduce)',
+        ).matches;
+        window.scrollTo({
+          top: 0,
+          behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        });
+      }
+    },
+    [handleSelectKey],
+  );
 
   return (
     <section
@@ -56,16 +74,11 @@ export function AdminContentView({
         titleId="admin-content-title"
         actions={
           <div className="admin-inline-actions">
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
+            <AdminRefreshButton
               onClick={() => void handleRefresh()}
-              loading={isRefreshing}
-            >
-              <RefreshCw size={16} aria-hidden="true" />
-              <span>{ADMIN_CATALOG_COPY.CMS.REFRESH}</span>
-            </Button>
+              label={ADMIN_CATALOG_COPY.CMS.REFRESH}
+              isRefreshing={isRefreshing}
+            />
           </div>
         }
       />
@@ -80,21 +93,21 @@ export function AdminContentView({
         <AdminCmsKeyList
           entries={entries}
           activeKey={currentForm?.key}
-          onSelectKey={handleSelectKey}
+          onSelectKey={onSelectKey}
         />
 
         <AdminCmsEntryEditor
           activeEntry={activeEntry}
           form={currentForm}
           isUploading={isUploading}
-          isSaving={isSaving}
+          savingStatus={savingStatus}
           getError={getError}
           onChangeForm={setFormState}
           onMainImageUpload={(file) => void handleMainImageUpload(file)}
           onInstagramImageUpload={(idx, file) =>
             void handleInstagramImageUpload(idx, file)
           }
-          onSave={(status) => void handleSave(status)}
+          onSave={handleSave}
         />
       </div>
     </section>

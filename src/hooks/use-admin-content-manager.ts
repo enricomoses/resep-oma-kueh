@@ -2,6 +2,10 @@
 
 import { useMemo, useState } from 'react';
 
+import {
+  ADMIN_CATALOG_COPY,
+  ADMIN_MEDIA_LIMITS,
+} from '@/constants/admin-catalog.constant';
 import { extractAdminMutationError } from '@/lib/errors';
 import { notifyError, notifySuccess } from '@/lib/toast';
 import type {
@@ -49,6 +53,8 @@ export function useAdminContentManager({
   );
   const [actionError, setActionError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+  const [savingStatus, setSavingStatus] =
+    useState<AdminCmsContentStatus | null>(null);
 
   const currentForm =
     formState && formState.key === activeEntry?.key
@@ -81,6 +87,13 @@ export function useAdminContentManager({
   async function handleMainImageUpload(file: File | undefined) {
     if (!file || !currentForm) return;
     setActionError(null);
+    if (file.size > ADMIN_MEDIA_LIMITS.MAX_FILE_BYTES) {
+      setActionError(ADMIN_CATALOG_COPY.MEDIA.ERRORS.FILE_TOO_LARGE);
+      notifyError(ADMIN_CATALOG_COPY.MEDIA.ERRORS.FILE_TOO_LARGE, {
+        toastId: 'admin-cms-error',
+      });
+      return;
+    }
     try {
       const response = await uploadMutation.mutateAsync(file);
       setFormState({
@@ -108,6 +121,13 @@ export function useAdminContentManager({
   ) {
     if (!file || !currentForm) return;
     setActionError(null);
+    if (file.size > ADMIN_MEDIA_LIMITS.MAX_FILE_BYTES) {
+      setActionError(ADMIN_CATALOG_COPY.MEDIA.ERRORS.FILE_TOO_LARGE);
+      notifyError(ADMIN_CATALOG_COPY.MEDIA.ERRORS.FILE_TOO_LARGE, {
+        toastId: 'admin-cms-error',
+      });
+      return;
+    }
     try {
       const response = await uploadMutation.mutateAsync(file);
       const next = [...currentForm.instagramItems];
@@ -140,6 +160,7 @@ export function useAdminContentManager({
     if (!currentForm) return;
     setActionError(null);
     setFieldErrors({});
+    setSavingStatus(targetStatus);
 
     try {
       const response = await saveMutation.mutateAsync({
@@ -165,6 +186,8 @@ export function useAdminContentManager({
       setActionError(parsed.message);
       setFieldErrors(parsed.fields);
       notifyError(parsed.message, { toastId: 'admin-cms-error' });
+    } finally {
+      setSavingStatus(null);
     }
   }
 
@@ -179,7 +202,7 @@ export function useAdminContentManager({
     setFormState,
     isRefreshing: cmsQuery.isFetching,
     isUploading: uploadMutation.isPending,
-    isSaving: saveMutation.isPending,
+    savingStatus,
     actionError,
     rootError: fieldErrors.root?.[0] ?? null,
     handleSelectKey,

@@ -1,10 +1,7 @@
 'use client';
 
-import { Trash2, Upload } from 'lucide-react';
-import Image from 'next/image';
-
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { FileUpload } from '@/components/ui/file-upload';
 import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
 import type { CmsDraftFormState } from '@/types/admin-cms';
@@ -19,6 +16,7 @@ interface AdminCmsMediaFieldsProps {
   className?: string;
 }
 
+/** Single-image upload, alt text, and publication approval fieldset for CMS entries. */
 export function AdminCmsMediaFields({
   form,
   isUploading,
@@ -27,114 +25,71 @@ export function AdminCmsMediaFields({
   onUploadFile,
   className,
 }: AdminCmsMediaFieldsProps) {
+  const isHero = form.key === 'home.hero';
+
   return (
-    <Card tone="surface" className={cn('admin-subpanel', className)}>
-      <div className="admin-card-head">
-        <div>
-          <h4 className="admin-card-title">
-            Media Brand (Bucket: brand-assets)
-          </h4>
-          <p className="admin-section-subtitle">
-            {form.key === 'home.hero'
-              ? 'Wajib mengunggah dan menyetujui foto sebelum publikasi Hero.'
-              : 'Opsional; jika diisi saat publikasi wajib mencantumkan teks alt dan persetujuan.'}
-          </p>
-        </div>
-        {form.imagePath ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() =>
+    <div className={cn('admin-cms-media-section', className)}>
+      <FormField
+        id="cms-image-upload"
+        label={isHero ? 'Foto Hero' : 'Foto'}
+        required={isHero}
+        error={getError('image_path')}
+      >
+        {(fieldProps) => (
+          <FileUpload
+            {...fieldProps}
+            previewUrl={form.previewUrl}
+            previewAlt={
+              form.imageAlt || (isHero ? 'Foto hero beranda' : 'Foto konten')
+            }
+            isUploading={isUploading}
+            error={Boolean(getError('image_path'))}
+            onFileSelect={onUploadFile}
+            onRemove={
+              form.imagePath || form.previewUrl
+                ? () =>
+                    onChangeForm({
+                      ...form,
+                      imagePath: '',
+                      previewUrl: null,
+                      mediaApproved: false,
+                    })
+                : undefined
+            }
+          />
+        )}
+      </FormField>
+
+      <FormField
+        id="cms-image-alt"
+        label="Teks Alt"
+        error={getError('image_alt')}
+      >
+        {(fieldProps) => (
+          <Input
+            {...fieldProps}
+            value={form.imageAlt}
+            placeholder="Deskripsi singkat isi foto untuk aksesibilitas"
+            onChange={(e) =>
               onChangeForm({
                 ...form,
-                imagePath: '',
-                previewUrl: null,
-                mediaApproved: false,
+                imageAlt: e.target.value,
               })
             }
-          >
-            <Trash2 size={14} aria-hidden="true" />
-            Hapus Media
-          </Button>
-        ) : null}
-      </div>
-
-      {form.previewUrl ? (
-        <div className="relative h-44 w-full max-w-md overflow-hidden rounded-[var(--radius-sm)] border border-[var(--border-sand)]">
-          <Image
-            src={form.previewUrl}
-            alt={form.imageAlt || 'Pratinjau aset brand'}
-            fill
-            sizes="448px"
-            unoptimized
-            className="object-cover"
           />
-        </div>
-      ) : null}
+        )}
+      </FormField>
 
-      <div className="admin-form-grid admin-form-grid--two">
-        <FormField
-          id="cms-image-upload"
-          label="Unggah Foto Baru (JPG/PNG/WebP/AVIF <= 4 MiB)"
-          error={getError('image_path')}
-        >
-          {(fieldProps) => (
-            <div className="admin-inline-actions">
-              <input
-                {...fieldProps}
-                type="file"
-                accept="image/jpeg,image/png,image/webp,image/avif"
-                onChange={(e) => onUploadFile(e.target.files?.[0])}
-                disabled={isUploading}
-              />
-              {isUploading ? (
-                <span className="text-xs">
-                  <Upload
-                    size={14}
-                    aria-hidden="true"
-                    className="mr-1 inline"
-                  />
-                  Mengunggah...
-                </span>
-              ) : null}
-            </div>
-          )}
-        </FormField>
-
-        <FormField
-          id="cms-image-alt"
-          label="Teks Alt Foto"
-          error={getError('image_alt')}
-        >
-          {(fieldProps) => (
-            <Input
-              {...fieldProps}
-              value={form.imageAlt}
-              onChange={(e) =>
-                onChangeForm({
-                  ...form,
-                  imageAlt: e.target.value,
-                })
-              }
-            />
-          )}
-        </FormField>
-      </div>
-
-      <label className="admin-checkbox-label">
-        <input
-          type="checkbox"
-          checked={form.mediaApproved}
-          onChange={(e) =>
-            onChangeForm({
-              ...form,
-              mediaApproved: e.target.checked,
-            })
-          }
-        />
-        <span>Media disetujui Owner untuk dipublikasikan (media_approved)</span>
-      </label>
-    </Card>
+      <Checkbox
+        checked={form.mediaApproved}
+        onChange={(e) =>
+          onChangeForm({
+            ...form,
+            mediaApproved: e.target.checked,
+          })
+        }
+        label="Setujui foto untuk dipublikasikan"
+      />
+    </div>
   );
 }

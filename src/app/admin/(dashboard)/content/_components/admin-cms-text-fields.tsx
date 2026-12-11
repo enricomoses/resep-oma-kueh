@@ -44,7 +44,6 @@ export function AdminCmsTextFields({
           <FormField
             id="cms-instagram-url"
             label="Tautan Instagram Resmi"
-            helper="Harus berformat https://www.instagram.com/<handle>/"
             error={getError('instagram_url')}
             required
           >
@@ -66,7 +65,7 @@ export function AdminCmsTextFields({
         <div className="admin-form-grid">
           <FormField
             id="cms-hero-headline"
-            label="Headline Hero"
+            label="Headline"
             error={getError('headline')}
             required
           >
@@ -82,7 +81,7 @@ export function AdminCmsTextFields({
           </FormField>
           <FormField
             id="cms-hero-subcopy"
-            label="Subcopy Hero"
+            label="Subcopy"
             error={getError('subcopy')}
             required
           >
@@ -104,7 +103,7 @@ export function AdminCmsTextFields({
         <div className="admin-form-grid">
           <FormField
             id="cms-block-title"
-            label="Judul Bagian"
+            label="Judul"
             error={getError('title')}
             required
           >
@@ -120,7 +119,7 @@ export function AdminCmsTextFields({
           </FormField>
           <FormField
             id="cms-block-body"
-            label="Naskah Polos (Tanpa HTML)"
+            label="Isi Konten"
             error={getError('body')}
             required
           >

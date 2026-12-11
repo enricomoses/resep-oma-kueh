@@ -5,6 +5,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -141,6 +142,16 @@ describe('F20 admin CMS, FAQ, and testimonial views', () => {
     fireEvent.click(
       screen.getByRole('button', { name: ADMIN_CATALOG_COPY.CMS.SAVE_DRAFT }),
     );
+    expect(saveSpy).not.toHaveBeenCalled();
+
+    const confirmDialog = screen.getByRole('dialog');
+    expect(
+      within(confirmDialog).getByText('Yakin ingin menyimpan sebagai draf?'),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      within(confirmDialog).getByRole('button', { name: 'Ya, Simpan' }),
+    );
     await waitFor(() => expect(saveSpy).toHaveBeenCalled());
   });
 
@@ -161,8 +172,43 @@ describe('F20 admin CMS, FAQ, and testimonial views', () => {
       </ReactQueryProvider>,
     );
 
-    expect(screen.getByText('Bagaimana pesan?')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Arsipkan' }));
+    const faqTable = screen.getByRole('table');
+    expect(
+      within(faqTable)
+        .getAllByRole('columnheader')
+        .map((header) => header.textContent),
+    ).toEqual([
+      'Urutan',
+      'Pertanyaan',
+      'Jawaban',
+      'Kategori',
+      'Status',
+      'Aksi',
+    ]);
+    expect(within(faqTable).getByText('Bagaimana pesan?')).toBeInTheDocument();
+    expect(
+      within(faqTable).getByText('Melalui WhatsApp cabang.'),
+    ).toBeInTheDocument();
+
+    const detailBtn = within(faqTable).getByRole('button', {
+      name: 'Lihat Detail',
+    });
+    expect(detailBtn.textContent).toBe('');
+    fireEvent.click(detailBtn);
+    const detailDialog = screen.getByRole('dialog');
+    expect(within(detailDialog).getByText('Detail FAQ')).toBeInTheDocument();
+    expect(
+      within(detailDialog).getByText('Melalui WhatsApp cabang.'),
+    ).toBeInTheDocument();
+    fireEvent.click(
+      within(detailDialog).getAllByRole('button', { name: 'Tutup' })[0]!,
+    );
+
+    const archiveBtn = within(faqTable).getByRole('button', {
+      name: 'Arsipkan',
+    });
+    expect(archiveBtn.textContent).toBe('');
+    fireEvent.click(archiveBtn);
     expect(
       screen.getByText(ADMIN_CATALOG_COPY.FAQS.ARCHIVE_CONFIRM_TITLE),
     ).toBeInTheDocument();
@@ -190,10 +236,39 @@ describe('F20 admin CMS, FAQ, and testimonial views', () => {
         ADMIN_CATALOG_COPY.TESTIMONIALS.PREVIEW_PUBLIC_HIDDEN_NOTE,
       ),
     ).toBeInTheDocument();
-    expect(screen.getByText('Pelanggan Resep Oma')).toBeInTheDocument();
+    const testiTable = screen.getByRole('table');
     expect(
-      screen.getByText('Tanpa Rating', { selector: '.ui-badge' }),
+      within(testiTable)
+        .getAllByRole('columnheader')
+        .map((header) => header.textContent),
+    ).toEqual([
+      'Urutan',
+      'Pelanggan',
+      'Testimoni',
+      'Rating',
+      'Izin',
+      'Status',
+      'Aksi',
+    ]);
+    expect(
+      within(testiTable).getByText('Pelanggan Resep Oma'),
     ).toBeInTheDocument();
-    expect(screen.getByText('Belum Ada Izin')).toBeInTheDocument();
+    expect(
+      within(testiTable).getByText('Tanpa Rating', { selector: '.ui-badge' }),
+    ).toBeInTheDocument();
+    expect(within(testiTable).getByText('Belum Ada Izin')).toBeInTheDocument();
+
+    const detailBtn = within(testiTable).getByRole('button', {
+      name: 'Lihat Detail',
+    });
+    expect(detailBtn.textContent).toBe('');
+    fireEvent.click(detailBtn);
+    const detailDialog = screen.getByRole('dialog');
+    expect(
+      within(detailDialog).getByText('Detail Testimoni'),
+    ).toBeInTheDocument();
+    expect(
+      within(detailDialog).getByText('Referensi historis — menunggu izin'),
+    ).toBeInTheDocument();
   });
 });

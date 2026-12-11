@@ -12,6 +12,7 @@ import { AdminCmsInstagramItemCard } from './admin-cms-instagram-item-card';
 
 interface AdminCmsInstagramEditorProps {
   form: CmsDraftFormState;
+  isUploading: boolean;
   getError: (field: string) => string | undefined;
   onChangeForm: (next: CmsDraftFormState) => void;
   onUploadItemImage: (index: number, file: File | undefined) => void;
@@ -20,6 +21,7 @@ interface AdminCmsInstagramEditorProps {
 
 export function AdminCmsInstagramEditor({
   form,
+  isUploading,
   getError,
   onChangeForm,
   onUploadItemImage,
@@ -48,8 +50,8 @@ export function AdminCmsInstagramEditor({
         )}
       </FormField>
 
-      <div className="admin-card-head">
-        <h4 className="admin-card-title">
+      <div className="admin-cms-list-head">
+        <h4 className="admin-cms-list-title">
           Kartu Komunitas Terkurasi ({form.instagramItems.length})
         </h4>
         <Button
@@ -85,6 +87,7 @@ export function AdminCmsInstagramEditor({
           key={idx}
           index={idx}
           item={item}
+          isUploading={isUploading}
           getError={getError}
           onChange={(updated) => {
             const next = [...form.instagramItems];

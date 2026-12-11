@@ -1,7 +1,8 @@
 'use client';
 
-import { FileText, ShieldAlert } from 'lucide-react';
+import { useState } from 'react';
 
+import { ConfirmDialog } from '@/components/common/feedback/confirm-dialog';
 import { StatusIndicator } from '@/components/common/status/status-indicator';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -20,16 +21,24 @@ import { AdminCmsMediaFields } from './admin-cms-media-fields';
 import { AdminCmsTextFields } from './admin-cms-text-fields';
 import { AdminCmsValuesEditor } from './admin-cms-values-editor';
 
+function formatUpdatedAt(iso: string): string {
+  return new Intl.DateTimeFormat('id-ID', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: 'Asia/Jakarta',
+  }).format(new Date(iso));
+}
+
 interface AdminCmsEntryEditorProps {
   activeEntry: AdminCmsEntry | null;
   form: CmsDraftFormState | null;
   isUploading: boolean;
-  isSaving: boolean;
+  savingStatus: AdminCmsContentStatus | null;
   getError: (field: string) => string | undefined;
   onChangeForm: (next: CmsDraftFormState) => void;
   onMainImageUpload: (file: File | undefined) => void;
   onInstagramImageUpload: (index: number, file: File | undefined) => void;
-  onSave: (targetStatus: AdminCmsContentStatus) => void;
+  onSave: (targetStatus: AdminCmsContentStatus) => Promise<void>;
   className?: string;
 }
 
@@ -38,7 +47,7 @@ export function AdminCmsEntryEditor({
   activeEntry,
   form,
   isUploading,
-  isSaving,
+  savingStatus,
   getError,
   onChangeForm,
   onMainImageUpload,
@@ -46,7 +55,18 @@ export function AdminCmsEntryEditor({
   onSave,
   className,
 }: AdminCmsEntryEditorProps) {
+  const [confirmTarget, setConfirmTarget] =
+    useState<AdminCmsContentStatus | null>(null);
   const supportsSingleMedia = supportsCmsSingleMedia(form?.key);
+  const isBusy = savingStatus !== null;
+  const entryLabel = form ? CMS_KEY_LABELS[form.key] : '';
+
+  async function handleConfirmSave() {
+    if (!confirmTarget) return;
+    const target = confirmTarget;
+    await onSave(target);
+    setConfirmTarget(null);
+  }
 
   return (
     <Card tone="surface" className={cn('admin-cms-editor-card', className)}>
@@ -56,16 +76,11 @@ export function AdminCmsEntryEditor({
         <div className="admin-cms-editor-stack">
           <div className="admin-cms-editor-head">
             <div>
-              <h3 className="admin-cms-editor-title">
-                <FileText size={18} aria-hidden="true" />
-                <span>{CMS_KEY_LABELS[form.key]}</span>
-              </h3>
+              <h3 className="admin-cms-editor-title">{entryLabel}</h3>
               <p className="admin-cms-editor-meta">
-                Kunci: <code>{form.key}</code> ·{' '}
-                {activeEntry.isPersisted ? 'Tersimpan di DB' : 'Template Awal'}
                 {activeEntry.updatedAt
-                  ? ` · Diperbarui ${new Date(activeEntry.updatedAt).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' })} WIB`
-                  : ''}
+                  ? `Diperbarui ${formatUpdatedAt(activeEntry.updatedAt)} WIB`
+                  : 'Belum disimpan'}
               </p>
             </div>
             <StatusIndicator
@@ -113,6 +128,7 @@ export function AdminCmsEntryEditor({
           {form.key === 'community.instagram' ? (
             <AdminCmsInstagramEditor
               form={form}
+              isUploading={isUploading}
               getError={getError}
               onChangeForm={onChangeForm}
               onUploadItemImage={onInstagramImageUpload}
@@ -124,9 +140,10 @@ export function AdminCmsEntryEditor({
               type="button"
               variant="secondary"
               size="sm"
-              loading={isSaving}
+              loading={savingStatus === 'draft'}
+              disabled={isBusy && savingStatus !== 'draft'}
               loadingLabel="Menyimpan..."
-              onClick={() => onSave('draft')}
+              onClick={() => setConfirmTarget('draft')}
             >
               {ADMIN_CATALOG_COPY.CMS.SAVE_DRAFT}
             </Button>
@@ -134,14 +151,43 @@ export function AdminCmsEntryEditor({
               type="button"
               variant="primary"
               size="sm"
-              loading={isSaving}
+              loading={savingStatus === 'published'}
+              disabled={isBusy && savingStatus !== 'published'}
               loadingLabel="Mempublikasikan..."
-              onClick={() => onSave('published')}
+              onClick={() => setConfirmTarget('published')}
             >
-              <ShieldAlert size={16} aria-hidden="true" />
-              <span>{ADMIN_CATALOG_COPY.CMS.PUBLISH}</span>
+              {ADMIN_CATALOG_COPY.CMS.PUBLISH}
             </Button>
           </div>
+
+          <ConfirmDialog
+            open={confirmTarget !== null}
+            onOpenChange={(open) => {
+              if (!open && !isBusy) {
+                setConfirmTarget(null);
+              }
+            }}
+            title={
+              confirmTarget === 'published'
+                ? 'Yakin ingin mempublikasikan konten ini?'
+                : 'Yakin ingin menyimpan sebagai draf?'
+            }
+            description={
+              confirmTarget === 'published'
+                ? `Perubahan pada "${entryLabel}" akan langsung tampil di situs publik.`
+                : `Perubahan pada "${entryLabel}" akan disimpan sebagai draf dan tidak langsung tayang ke publik.`
+            }
+            confirmLabel={
+              confirmTarget === 'published' ? 'Ya, Publikasikan' : 'Ya, Simpan'
+            }
+            loadingLabel={
+              confirmTarget === 'published'
+                ? 'Mempublikasikan...'
+                : 'Menyimpan...'
+            }
+            isLoading={isBusy}
+            onConfirm={() => void handleConfirmSave()}
+          />
         </div>
       )}
     </Card>
