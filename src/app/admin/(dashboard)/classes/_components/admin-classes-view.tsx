@@ -1,7 +1,8 @@
 'use client';
 
-import { Plus, RefreshCw } from 'lucide-react';
+import { Plus } from 'lucide-react';
 
+import { AdminRefreshButton } from '@/app/admin/(dashboard)/_components/admin-refresh-button';
 import { AdminSectionHeader } from '@/app/admin/(dashboard)/_components/admin-section-header';
 import { ConfirmDialog } from '@/components/common/feedback/confirm-dialog';
 import { Button } from '@/components/ui/button';
@@ -53,16 +54,11 @@ export function AdminClassesView({
         }
         actions={
           <div className="admin-inline-actions">
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
+            <AdminRefreshButton
               onClick={mgr.handleRefreshAll}
-              disabled={mgr.isFetchingAny}
-            >
-              <RefreshCw size={16} aria-hidden="true" />
-              <span>{ADMIN_CATALOG_COPY.CLASSES.REFRESH}</span>
-            </Button>
+              label={ADMIN_CATALOG_COPY.CLASSES.REFRESH}
+              isRefreshing={mgr.isFetchingAny}
+            />
             {mgr.isOwner ? (
               <Button
                 type="button"

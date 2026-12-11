@@ -505,7 +505,8 @@ describe('F21 DOM AdminClassesView owner vs branch_admin behavior', () => {
     const priceOverrideInput = screen.getByLabelText(/Override Harga/i);
     expect(priceOverrideInput).toBeDisabled();
 
-    fireEvent.click(screen.getByRole('button', { name: /Buat Sesi Cabang/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Simpan' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ya, Simpan' }));
 
     await waitFor(() => {
       expect(mockCreateSession).toHaveBeenCalledTimes(1);

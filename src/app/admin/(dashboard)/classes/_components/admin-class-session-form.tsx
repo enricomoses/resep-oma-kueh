@@ -1,9 +1,15 @@
 'use client';
 
 import { CalendarClock } from 'lucide-react';
-import type { Dispatch, FormEvent, SetStateAction } from 'react';
+import {
+  type Dispatch,
+  type FormEvent,
+  type SetStateAction,
+  useState,
+} from 'react';
 
 import { AdminDialogActions } from '@/app/admin/(dashboard)/_components/admin-dialog-actions';
+import { ConfirmDialog } from '@/components/common/feedback/confirm-dialog';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog } from '@/components/ui/dialog';
 import { FormField } from '@/components/ui/form-field';
@@ -47,6 +53,18 @@ export function AdminClassSessionForm({
   onSubmit,
   className,
 }: AdminClassSessionFormProps) {
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
+  function handleFormSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setConfirmOpen(true);
+  }
+
+  function handleConfirmSave() {
+    setConfirmOpen(false);
+    onSubmit({ preventDefault: () => {} } as FormEvent<HTMLFormElement>);
+  }
+
   return (
     <Dialog
       open={open}
@@ -57,7 +75,7 @@ export function AdminClassSessionForm({
     >
       <form
         className={cn('admin-classes-modal-form', className)}
-        onSubmit={onSubmit}
+        onSubmit={handleFormSubmit}
         noValidate
       >
         <div className="admin-form-grid-2">
@@ -145,11 +163,30 @@ export function AdminClassSessionForm({
           className="admin-classes-modal-footer"
           size="sm"
           onCancel={() => onOpenChange(false)}
-          submitLabel={form.id ? 'Simpan Perubahan Sesi' : 'Buat Sesi Cabang'}
+          submitLabel="Simpan"
           submitIcon={<CalendarClock size={16} aria-hidden="true" />}
           isSaving={isBusy}
         />
       </form>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen && !isBusy) {
+            setConfirmOpen(false);
+          }
+        }}
+        title="Simpan sesi kelas?"
+        description={
+          form.id
+            ? 'Perubahan jadwal sesi kelas ini akan langsung disimpan.'
+            : 'Sesi kelas cabang baru akan disimpan ke jadwal.'
+        }
+        confirmLabel="Ya, Simpan"
+        loadingLabel="Menyimpan..."
+        isLoading={isBusy}
+        onConfirm={handleConfirmSave}
+      />
     </Dialog>
   );
 }

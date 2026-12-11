@@ -1,8 +1,14 @@
 'use client';
 
 import { CheckCircle2 } from 'lucide-react';
-import type { Dispatch, FormEvent, SetStateAction } from 'react';
+import {
+  type Dispatch,
+  type FormEvent,
+  type SetStateAction,
+  useState,
+} from 'react';
 
+import { ConfirmDialog } from '@/components/common/feedback/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { FormField } from '@/components/ui/form-field';
@@ -47,6 +53,18 @@ export function AdminClassProgramForm({
   onSubmit,
   className,
 }: AdminClassProgramFormProps) {
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
+  function handleFormSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setConfirmOpen(true);
+  }
+
+  function handleConfirmSave() {
+    setConfirmOpen(false);
+    onSubmit({ preventDefault: () => {} } as FormEvent<HTMLFormElement>);
+  }
+
   return (
     <Dialog
       open={open}
@@ -57,7 +75,7 @@ export function AdminClassProgramForm({
     >
       <form
         className={cn('admin-classes-modal-form', className)}
-        onSubmit={onSubmit}
+        onSubmit={handleFormSubmit}
         noValidate
       >
         <div className="admin-form-grid-2">
@@ -230,10 +248,29 @@ export function AdminClassProgramForm({
             disabled={isBusy}
           >
             <CheckCircle2 size={16} aria-hidden="true" />
-            <span>{form.id ? 'Simpan Perubahan Program' : 'Buat Program'}</span>
+            <span>Simpan</span>
           </Button>
         </div>
       </form>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen && !isBusy) {
+            setConfirmOpen(false);
+          }
+        }}
+        title="Simpan program kelas?"
+        description={
+          form.id
+            ? 'Perubahan pada program kelas ini akan langsung disimpan.'
+            : 'Program kelas baru akan disimpan ke sistem.'
+        }
+        confirmLabel="Ya, Simpan"
+        loadingLabel="Menyimpan..."
+        isLoading={isBusy}
+        onConfirm={handleConfirmSave}
+      />
     </Dialog>
   );
 }
