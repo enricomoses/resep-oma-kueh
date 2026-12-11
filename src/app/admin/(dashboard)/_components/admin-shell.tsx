@@ -2,10 +2,8 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { useState, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 
-import { Drawer } from '@/components/ui/drawer';
-import { ADMIN_CATALOG_COPY } from '@/constants/admin-catalog.constant';
 import { AUTH_COPY } from '@/constants/auth.constant';
 import { ROUTES } from '@/constants/routes.constant';
 import {
@@ -18,8 +16,7 @@ import type { AdminSessionProfile } from '@/types/auth';
 import { cn } from '@/utils';
 
 import { AdminDesktopSidebar } from './admin-desktop-sidebar';
-import { AdminIdentityBadges } from './admin-identity-badges';
-import { AdminSidebarNav } from './admin-sidebar-nav';
+import { AdminMobileSidebar } from './admin-mobile-sidebar';
 import { AdminTopbar } from './admin-topbar';
 
 const SIDEBAR_STORAGE_KEY = 'rok-admin-sidebar-collapsed';
@@ -89,6 +86,18 @@ export function AdminShell({
 
   const activeProfile = sessionQuery.data ?? initialProfile;
 
+  useEffect(() => {
+    if (!mobileNavOpen || typeof window.matchMedia !== 'function') return;
+    const desktopQuery = window.matchMedia('(min-width: 64rem)');
+    const handleViewportChange = (event: MediaQueryListEvent) => {
+      if (event.matches) setMobileNavOpen(false);
+    };
+    desktopQuery.addEventListener('change', handleViewportChange);
+    return () => {
+      desktopQuery.removeEventListener('change', handleViewportChange);
+    };
+  }, [mobileNavOpen]);
+
   function handleToggleSidebar() {
     writeSidebarCollapsed(!sidebarCollapsed);
   }
@@ -140,6 +149,7 @@ export function AdminShell({
 
       <div className="admin-workspace-body">
         <AdminTopbar
+          pathname={pathname}
           displayName={activeProfile.displayName}
           roleLabel={roleLabel}
           branchScope={branchScope}
@@ -152,28 +162,14 @@ export function AdminShell({
         <main className="admin-shell-main">{children}</main>
       </div>
 
-      <Drawer
+      <AdminMobileSidebar
         open={mobileNavOpen}
         onOpenChange={setMobileNavOpen}
-        title={ADMIN_CATALOG_COPY.SHELL.NAV_LABEL}
-        description={branchScope}
-      >
-        <div className="admin-drawer-content">
-          <AdminIdentityBadges
-            displayName={activeProfile.displayName}
-            email={activeProfile.email}
-            role={activeProfile.role}
-            roleLabel={roleLabel}
-            branchScope={branchScope}
-            showEmail
-          />
-          <AdminSidebarNav
-            role={activeProfile.role}
-            pathname={pathname}
-            onNavigate={() => setMobileNavOpen(false)}
-          />
-        </div>
-      </Drawer>
+        profile={activeProfile}
+        roleLabel={roleLabel}
+        branchScope={branchScope}
+        pathname={pathname}
+      />
     </div>
   );
 }

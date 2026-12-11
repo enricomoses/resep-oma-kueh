@@ -61,20 +61,47 @@ export function AdminWorkspaceSkeleton({
         <header className="admin-topbar" aria-hidden="true">
           <div className="admin-topbar-left">
             <Skeleton
-              width="5rem"
-              height="2.25rem"
-              radius="pill"
+              width="2.75rem"
+              height="2.75rem"
+              radius="sm"
               className="admin-mobile-menu-btn"
             />
+            <span className="admin-topbar-divider" />
             <div className="admin-topbar-title-wrap admin-skel-stack-sm">
-              <Skeleton width="11rem" height="1.125rem" />
-              <Skeleton width="15rem" height="0.75rem" />
+              <Skeleton width="9rem" height="1.125rem" />
+              <Skeleton
+                width="14rem"
+                height="0.75rem"
+                className="admin-topbar-meta"
+              />
             </div>
           </div>
 
           <div className="admin-shell-header-actions">
-            <Skeleton width="7.5rem" height="2.25rem" radius="pill" />
-            <Skeleton width="5.75rem" height="2.25rem" radius="pill" />
+            <Skeleton
+              width="2.75rem"
+              height="2.75rem"
+              radius="sm"
+              className="admin-skel-action-mobile"
+            />
+            <Skeleton
+              width="2.75rem"
+              height="2.75rem"
+              radius="sm"
+              className="admin-skel-action-mobile"
+            />
+            <Skeleton
+              width="8.5rem"
+              height="2.5rem"
+              radius="pill"
+              className="admin-skel-action-desktop"
+            />
+            <Skeleton
+              width="5.75rem"
+              height="2.5rem"
+              radius="pill"
+              className="admin-skel-action-desktop"
+            />
           </div>
         </header>
 

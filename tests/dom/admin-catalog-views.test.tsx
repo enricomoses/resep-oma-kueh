@@ -171,9 +171,13 @@ describe('AdminShell and role-scoped navigation', () => {
 
     const dialog = screen.getByRole('dialog');
     expect(dialog).toHaveProperty('open', true);
+    expect(dialog.className).toContain('ui-modal--drawer-left');
+    expect(dialog.className).toContain('admin-mobile-drawer');
     expect(
       within(dialog).getByRole('link', { name: /Kategori Menu/i }),
     ).toBeTruthy();
+    expect(within(dialog).getByText(OWNER_PROFILE.displayName)).toBeTruthy();
+    expect(within(dialog).getByText('owner@example.invalid')).toBeTruthy();
   });
 });
 
