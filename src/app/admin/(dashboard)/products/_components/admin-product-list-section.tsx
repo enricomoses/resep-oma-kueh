@@ -10,7 +10,7 @@ import type {
   AdminProductListResponse,
 } from '@/types/admin-catalog';
 
-import { AdminProductCard } from './admin-product-card';
+import { AdminProductRow } from './admin-product-row';
 
 interface AdminProductListSectionProps {
   productPage: AdminProductListResponse;
@@ -22,7 +22,7 @@ interface AdminProductListSectionProps {
 }
 
 /**
- * Renders the unified admin product directory panel with pagination footer.
+ * Renders the unified admin product directory table with pagination footer.
  */
 export function AdminProductListSection({
   productPage,
@@ -42,25 +42,43 @@ export function AdminProductListSection({
         />
       ) : (
         <>
-          <Card tone="surface" className="admin-prod-panel">
-            <div className="admin-prod-list-head" aria-hidden="true">
-              <span>Produk</span>
-              <span>Tipe</span>
-              <span>Status</span>
-              <span>Varian &amp; Urutan</span>
-              <span>Aksi</span>
+          <Card tone="surface" className="admin-table-panel">
+            <div
+              className="admin-table-scroll"
+              role="region"
+              aria-label="Tabel daftar produk"
+              tabIndex={0}
+            >
+              <table className="admin-table admin-prod-table">
+                <caption className="admin-sr-only">
+                  Daftar produk katalog
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col" className="admin-table-col-order">
+                      Urutan
+                    </th>
+                    <th scope="col">Produk</th>
+                    <th scope="col">Tipe</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Varian</th>
+                    <th scope="col" className="admin-table-th-actions">
+                      Aksi
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {productPage.items.map((product) => (
+                    <AdminProductRow
+                      key={product.id}
+                      product={product}
+                      onEdit={onEdit}
+                      onArchive={onArchive}
+                    />
+                  ))}
+                </tbody>
+              </table>
             </div>
-
-            <ul className="admin-prod-list">
-              {productPage.items.map((product) => (
-                <AdminProductCard
-                  key={product.id}
-                  product={product}
-                  onEdit={onEdit}
-                  onArchive={onArchive}
-                />
-              ))}
-            </ul>
           </Card>
 
           <Pagination
