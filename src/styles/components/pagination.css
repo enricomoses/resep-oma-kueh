@@ -1,0 +1,272 @@
+/* ==========================================================================
+   Unified Pagination Component (src/components/ui/pagination.tsx)
+   Responsive single-row desktop layout & two-row mobile layout using
+   container queries, styled with Resep Oma Kueh bakery design tokens.
+   ========================================================================== */
+
+@layer components {
+  .ui-pagination {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    color: var(--text-cocoa);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  /* Surface Variants */
+  .ui-pagination--panel {
+    padding: 0.875rem 1.25rem;
+    background: var(--surface-paper);
+    border-top: 1px solid var(--border-sand);
+    border-bottom-left-radius: var(--radius-card);
+    border-bottom-right-radius: var(--radius-card);
+  }
+
+  .ui-pagination--card {
+    padding: 0.875rem 1.25rem;
+    background: var(--surface-paper);
+    border: 1px solid var(--border-sand);
+    border-radius: var(--radius-card);
+    box-shadow: 0 1px 2px var(--shadow-warm);
+  }
+
+  .ui-pagination--plain {
+    padding-top: 1.25rem;
+  }
+
+  /* Meta Cluster: Entry Summary + Rows-per-Page Selector */
+  .ui-pagination-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+
+  .ui-pagination-summary {
+    margin: 0;
+    color: var(--text-cocoa);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ui-pagination-size {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .ui-pagination-size-label {
+    color: var(--text-cocoa);
+    white-space: nowrap;
+  }
+
+  .ui-pagination-size-select {
+    width: auto;
+    min-width: 4.5rem;
+  }
+
+  .ui-pagination-size-select .ui-dropdown-field-trigger {
+    min-height: 2.125rem;
+    padding: 0.25rem 0.625rem;
+    border-radius: var(--radius-sm);
+    border-color: var(--border-sand);
+    background: var(--surface-white);
+    color: var(--brand-deep);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    gap: 0.375rem;
+  }
+
+  .ui-pagination-size-select .ui-dropdown-field-trigger:hover:not(:disabled) {
+    border-color: var(--control-border);
+    background: var(--brand-cream);
+  }
+
+  .ui-pagination-size-select .ui-dropdown-menu {
+    min-width: 5.5rem;
+  }
+
+  /* Desktop Navigation: < Previous  [1] 2 3 ... 9  Next > */
+  .ui-pagination-desktop {
+    display: none;
+    align-items: center;
+    gap: 0.25rem;
+    flex-shrink: 0;
+  }
+
+  .ui-pagination-pages {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ui-pagination-nav-btn,
+  .ui-pagination-page-btn,
+  .ui-pagination-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--brand-deep);
+    font:
+      600 0.8125rem/1 var(--font-jakarta),
+      sans-serif;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition:
+      background-color var(--transition-fast),
+      border-color var(--transition-fast),
+      color var(--transition-fast),
+      box-shadow var(--transition-fast);
+  }
+
+  .ui-pagination-nav-btn {
+    gap: 0.25rem;
+    min-height: 2.125rem;
+    padding: 0 0.625rem;
+    white-space: nowrap;
+  }
+
+  .ui-pagination-nav-btn:hover:not(:disabled) {
+    background: var(--accent-rose);
+    border-color: var(--border-sand);
+  }
+
+  .ui-pagination-nav-btn:disabled {
+    color: var(--text-cocoa);
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .ui-pagination-page-btn {
+    min-width: 2.125rem;
+    min-height: 2.125rem;
+    padding: 0 0.5rem;
+  }
+
+  .ui-pagination-page-btn:hover:not(:disabled):not(.is-active) {
+    background: var(--accent-rose);
+    border-color: var(--border-sand);
+  }
+
+  .ui-pagination-page-btn.is-active {
+    background: var(--brand-burgundy);
+    border-color: var(--brand-burgundy);
+    color: var(--surface-white);
+    font-weight: 700;
+    box-shadow: 0 1px 2px var(--shadow-warm);
+    cursor: default;
+  }
+
+  .ui-pagination-page-btn:disabled:not(.is-active) {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .ui-pagination-ellipsis {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.75rem;
+    min-height: 2.125rem;
+    color: var(--text-cocoa);
+    opacity: 0.75;
+    user-select: none;
+  }
+
+  /* Mobile Navigation: [<<] [<]  Halaman 1 dari 9  [>] [>>] */
+  .ui-pagination-mobile {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .ui-pagination-mobile-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    flex-shrink: 0;
+  }
+
+  .ui-pagination-icon-btn {
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border-color: var(--border-sand);
+    background: var(--surface-white);
+    color: var(--brand-deep);
+  }
+
+  .ui-pagination-icon-btn:hover:not(:disabled) {
+    background: var(--accent-rose);
+    border-color: var(--control-border);
+  }
+
+  .ui-pagination-icon-btn:disabled {
+    background: var(--brand-cream);
+    border-color: var(--border-sand);
+    color: var(--text-cocoa);
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .ui-pagination-mobile-status {
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--brand-deep);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  /* Focus Rings */
+  .ui-pagination-nav-btn:focus-visible,
+  .ui-pagination-page-btn:focus-visible,
+  .ui-pagination-icon-btn:focus-visible {
+    outline: 2px solid var(--brand-burgundy);
+    outline-offset: 2px;
+  }
+
+  /* Container Query: Switch to single-row Desktop layout when >= 44rem (~704px) */
+  @container (min-width: 44rem) {
+    .ui-pagination {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .ui-pagination-meta {
+      justify-content: flex-start;
+      gap: 0.5rem 1.25rem;
+    }
+
+    .ui-pagination-desktop {
+      display: flex;
+    }
+
+    .ui-pagination-mobile {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ui-pagination-nav-btn,
+    .ui-pagination-page-btn,
+    .ui-pagination-icon-btn {
+      transition: none;
+    }
+  }
+}
