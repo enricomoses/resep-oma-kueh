@@ -13,7 +13,7 @@ import { requireAdminSession } from '@/features/auth/admin-guard.server';
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: `${ADMIN_CATALOG_COPY.CATEGORIES.TITLE} · Admin Resep Oma Kueh`,
+  title: ADMIN_CATALOG_COPY.CATEGORIES.TITLE,
   robots: { index: false, follow: false },
 };
 

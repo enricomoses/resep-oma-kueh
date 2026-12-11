@@ -21,7 +21,7 @@ interface AdminEditProductPageProps {
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: `${ADMIN_CATALOG_COPY.PRODUCT_EDITOR.EDIT_PAGE_TITLE} · Admin Resep Oma Kueh`,
+  title: ADMIN_CATALOG_COPY.PRODUCT_EDITOR.EDIT_PAGE_TITLE,
   robots: { index: false, follow: false },
 };
 

@@ -8,7 +8,7 @@ import '@/styles/layouts/admin-auth.css';
 export const metadata: Metadata = {
   title: {
     default: AUTH_COPY.ADMIN_META_TITLE,
-    template: '%s',
+    template: `%s | ${AUTH_COPY.ADMIN_META_TITLE}`,
   },
   robots: { index: false, follow: false },
 };

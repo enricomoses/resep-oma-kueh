@@ -12,7 +12,9 @@ import { requireAdminSession } from '@/features/auth/admin-guard.server';
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: AUTH_COPY.ADMIN_META_TITLE,
+  title: {
+    absolute: AUTH_COPY.ADMIN_META_TITLE,
+  },
   robots: { index: false, follow: false },
 };
 

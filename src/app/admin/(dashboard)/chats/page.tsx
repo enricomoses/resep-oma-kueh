@@ -14,7 +14,7 @@ import { AdminChatsView } from './_components/admin-chats-view';
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: 'Log & Evaluasi Chat AI · Admin Resep Oma Kueh',
+  title: 'Log & Evaluasi Chat AI',
   robots: { index: false, follow: false },
 };
 
