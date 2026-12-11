@@ -141,27 +141,29 @@ export function AdminAvailabilityView({
           title="Tidak ada penawaran SKU yang cocok dengan filter cabang saat ini."
         />
       ) : (
-        <Card tone="surface" className="admin-avail-panel">
-          <ul className="admin-avail-list">
-            {items.map((item) => {
-              const key = getAvailabilityOfferKey(item);
-              return (
-                <AdminAvailabilityOfferCard
-                  key={`${key}:${item.offerUpdatedAt ?? 'none'}:${item.variantUpdatedAt}`}
-                  offer={item}
-                  isOwner={isOwner}
-                  selected={selectedKeys.includes(key)}
-                  onToggleSelected={(checked) =>
-                    toggleSelectedKey(key, checked)
-                  }
-                  onSaveRow={handleSaveRow}
-                />
-              );
-            })}
-          </ul>
+        <>
+          <Card tone="surface" className="admin-avail-panel">
+            <ul className="admin-avail-list">
+              {items.map((item) => {
+                const key = getAvailabilityOfferKey(item);
+                return (
+                  <AdminAvailabilityOfferCard
+                    key={`${key}:${item.offerUpdatedAt ?? 'none'}:${item.variantUpdatedAt}`}
+                    offer={item}
+                    isOwner={isOwner}
+                    selected={selectedKeys.includes(key)}
+                    onToggleSelected={(checked) =>
+                      toggleSelectedKey(key, checked)
+                    }
+                    onSaveRow={handleSaveRow}
+                  />
+                );
+              })}
+            </ul>
+          </Card>
 
           <Pagination
-            variant="panel"
+            variant="plain"
             page={pagination.page}
             totalPages={pagination.totalPages}
             totalItems={pagination.totalCount}
@@ -172,7 +174,7 @@ export function AdminAvailabilityView({
             onPageChange={updatePage}
             onPageSizeChange={updatePageSize}
           />
-        </Card>
+        </>
       )}
     </section>
   );

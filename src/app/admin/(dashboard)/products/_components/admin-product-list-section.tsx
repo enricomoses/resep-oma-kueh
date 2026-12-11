@@ -41,28 +41,30 @@ export function AdminProductListSection({
           tone="cream"
         />
       ) : (
-        <Card tone="surface" className="admin-prod-panel">
-          <div className="admin-prod-list-head" aria-hidden="true">
-            <span>Produk</span>
-            <span>Tipe</span>
-            <span>Status</span>
-            <span>Varian &amp; Urutan</span>
-            <span>Aksi</span>
-          </div>
+        <>
+          <Card tone="surface" className="admin-prod-panel">
+            <div className="admin-prod-list-head" aria-hidden="true">
+              <span>Produk</span>
+              <span>Tipe</span>
+              <span>Status</span>
+              <span>Varian &amp; Urutan</span>
+              <span>Aksi</span>
+            </div>
 
-          <ul className="admin-prod-list">
-            {productPage.items.map((product) => (
-              <AdminProductCard
-                key={product.id}
-                product={product}
-                onEdit={onEdit}
-                onArchive={onArchive}
-              />
-            ))}
-          </ul>
+            <ul className="admin-prod-list">
+              {productPage.items.map((product) => (
+                <AdminProductCard
+                  key={product.id}
+                  product={product}
+                  onEdit={onEdit}
+                  onArchive={onArchive}
+                />
+              ))}
+            </ul>
+          </Card>
 
           <Pagination
-            variant="panel"
+            variant="plain"
             page={productPage.page}
             totalPages={productPage.totalPages}
             totalItems={productPage.total}
@@ -75,7 +77,7 @@ export function AdminProductListSection({
             onPageChange={onPageChange}
             onPageSizeChange={onPageSizeChange}
           />
-        </Card>
+        </>
       )}
     </>
   );

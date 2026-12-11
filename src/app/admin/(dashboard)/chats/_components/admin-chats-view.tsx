@@ -243,7 +243,7 @@ export function AdminChatsView({
           />
 
           <Pagination
-            variant="card"
+            variant="plain"
             page={pagination.page}
             totalPages={pagination.totalPages}
             totalItems={pagination.total}

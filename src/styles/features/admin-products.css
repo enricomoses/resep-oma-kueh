@@ -53,7 +53,7 @@
 
   /* Unified Product List Panel */
   .admin-prod-panel {
-    overflow: visible;
+    overflow: hidden;
     padding: 0;
     box-shadow: 0 1px 2px var(--shadow-warm);
   }
