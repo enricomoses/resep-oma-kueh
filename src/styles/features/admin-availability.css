@@ -73,12 +73,19 @@
   /* Bulk Action Bar (progressive disclosure when rows are selected) */
   .admin-avail-bulk-bar {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.875rem;
-    padding: 0.875rem 1.125rem;
+    padding: 0.875rem 1rem;
     border-radius: var(--radius-card);
     border: 1px solid var(--border-sand);
     background: var(--surface-paper);
     box-shadow: 0 1px 2px var(--shadow-warm);
+  }
+
+  @media (min-width: 36rem) {
+    .admin-avail-bulk-bar {
+      padding: 0.875rem 1.125rem;
+    }
   }
 
   .admin-avail-bulk-bar--active {
@@ -114,22 +121,30 @@
 
   .admin-avail-bulk-controls {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.75rem;
     align-items: end;
     padding-top: 0.75rem;
     border-top: 1px solid var(--sand-divider-subtle);
   }
 
+  .admin-avail-bulk-controls > .ui-button {
+    width: 100%;
+  }
+
   @media (min-width: 48rem) {
     .admin-avail-bulk-controls {
       grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    }
+
+    .admin-avail-bulk-controls > .ui-button {
+      width: auto;
     }
   }
 
   /* Unified SKU Panel */
   .admin-avail-panel {
-    overflow: hidden;
+    overflow: visible;
     padding: 0;
     box-shadow: 0 1px 2px var(--shadow-warm);
   }
@@ -143,9 +158,17 @@
 
   .admin-avail-row {
     display: grid;
-    gap: 0.875rem;
-    padding: 1.125rem 1.25rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
     transition: background-color var(--transition-fast);
+  }
+
+  @media (min-width: 36rem) {
+    .admin-avail-row {
+      gap: 0.875rem;
+      padding: 1.125rem 1.25rem;
+    }
   }
 
   .admin-avail-row + .admin-avail-row {
@@ -189,8 +212,12 @@
   .admin-avail-checkbox-wrap {
     display: inline-flex;
     align-items: center;
-    padding-top: 0.1875rem;
+    justify-content: center;
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+    margin: -0.375rem 0 -0.375rem -0.375rem;
     cursor: pointer;
+    flex-shrink: 0;
   }
 
   .admin-avail-identity {
@@ -376,29 +403,21 @@
     justify-content: flex-end;
   }
 
+  .admin-avail-save-col .ui-button {
+    width: 100%;
+  }
+
+  @media (min-width: 40rem) {
+    .admin-avail-save-col .ui-button {
+      width: auto;
+    }
+  }
+
   .admin-bulk-failure-list {
     margin: 0.5rem 0 0;
     padding-left: 1.25rem;
     display: grid;
     gap: 0.25rem;
-  }
-
-  .admin-avail-pagination {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    padding: 0.875rem 1.25rem;
-    background: var(--surface-paper);
-    border-top: 1px solid var(--border-sand);
-  }
-
-  .admin-avail-pagination-info {
-    margin: 0;
-    font-size: 0.8125rem;
-    font-variant-numeric: tabular-nums;
-    color: var(--text-cocoa);
   }
 
   @media (prefers-reduced-motion: reduce) {

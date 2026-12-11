@@ -52,6 +52,7 @@ export function useAdminProductsManager({
   const [statusFilter, setStatusFilter] = useState<'' | AdminCatalogStatus>('');
   const [categoryFilter, setCategoryFilter] = useState('');
   const [page, setPage] = useState(initialProducts.page);
+  const [pageSize, setPageSize] = useState(initialProducts.limit);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -71,14 +72,15 @@ export function useAdminProductsManager({
     status: statusFilter || undefined,
     categoryId: categoryFilter || undefined,
     page,
-    limit: initialProducts.limit,
+    limit: pageSize,
   };
 
   const isDefaultQuery =
     !debouncedQ &&
     !statusFilter &&
     !categoryFilter &&
-    page === initialProducts.page;
+    page === initialProducts.page &&
+    pageSize === initialProducts.limit;
 
   const productsQuery = useAdminProducts(
     profile,
@@ -335,8 +337,11 @@ export function useAdminProductsManager({
         openEditDialog(res.data);
       }
     },
-    onPrevPage: () => setPage((prev) => Math.max(1, prev - 1)),
-    onNextPage: () =>
-      setPage((prev) => Math.min(productPage.totalPages, prev + 1)),
+    onPageChange: (nextPage: number) =>
+      setPage(Math.min(Math.max(1, nextPage), productPage.totalPages)),
+    onPageSizeChange: (nextPageSize: number) => {
+      setPageSize(nextPageSize);
+      setPage(1);
+    },
   };
 }

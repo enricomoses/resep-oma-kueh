@@ -10,12 +10,13 @@ import { useState } from 'react';
 import { toast } from 'react-toastify';
 
 import { AdminHeaderActions } from '@/app/admin/(dashboard)/_components/admin-header-actions';
-import { AdminPaginationBar } from '@/app/admin/(dashboard)/_components/admin-pagination-bar';
 import { AdminSectionHeader } from '@/app/admin/(dashboard)/_components/admin-section-header';
 import { StatCard } from '@/components/common/cards/stat-card';
 import { ConfirmDialog } from '@/components/common/feedback/confirm-dialog';
 import { EmptyState } from '@/components/common/feedback/empty-state';
 import { Feedback } from '@/components/ui/feedback';
+import { Pagination } from '@/components/ui/pagination';
+import { ADMIN_PAGINATION_PAGE_SIZES } from '@/constants/pagination.constant';
 import {
   useAdminChatsQuery,
   useDeleteAdminChatMutation,
@@ -47,7 +48,9 @@ export function AdminChatsView({
   initialData,
   className,
 }: AdminChatsViewProps) {
+  const initialLimit = initialData?.pagination.limit ?? 15;
   const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(initialLimit);
   const [search, setSearch] = useState('');
   const [reviewStatus, setReviewStatus] = useState<
     'all' | AdminChatReviewStatus
@@ -63,6 +66,7 @@ export function AdminChatsView({
 
   const isDefaultQuery =
     page === 1 &&
+    limit === initialLimit &&
     search === '' &&
     reviewStatus === 'all' &&
     responseStatus === 'all' &&
@@ -72,7 +76,7 @@ export function AdminChatsView({
     profile,
     {
       page,
-      limit: 15,
+      limit,
       search,
       reviewStatus,
       responseStatus,
@@ -238,16 +242,22 @@ export function AdminChatsView({
             onSelectChat={setSelectedChatId}
           />
 
-          <AdminPaginationBar
+          <Pagination
+            variant="card"
             page={pagination.page}
             totalPages={pagination.totalPages}
             totalItems={pagination.total}
+            pageSize={pagination.limit}
+            pageSizeOptions={ADMIN_PAGINATION_PAGE_SIZES.CHATS}
             itemLabel="log chat"
             isDisabled={isFetching}
-            onPrev={() => setPage((p) => Math.max(1, p - 1))}
-            onNext={() =>
-              setPage((p) => Math.min(pagination.totalPages, p + 1))
+            onPageChange={(nextPage) =>
+              setPage(Math.min(Math.max(1, nextPage), pagination.totalPages))
             }
+            onPageSizeChange={(nextLimit) => {
+              setLimit(nextLimit);
+              setPage(1);
+            }}
           />
         </>
       )}

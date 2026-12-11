@@ -1,9 +1,10 @@
 import { Package } from 'lucide-react';
 
 import { EmptyState } from '@/components/common/feedback/empty-state';
-import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Pagination } from '@/components/ui/pagination';
 import { ADMIN_CATALOG_COPY } from '@/constants/admin-catalog.constant';
+import { ADMIN_PAGINATION_PAGE_SIZES } from '@/constants/pagination.constant';
 import type {
   AdminProductItem,
   AdminProductListResponse,
@@ -16,8 +17,8 @@ interface AdminProductListSectionProps {
   isFetching: boolean;
   onEdit: (product: AdminProductItem) => void;
   onArchive: (product: AdminProductItem) => void;
-  onPrevPage: () => void;
-  onNextPage: () => void;
+  onPageChange: (nextPage: number) => void;
+  onPageSizeChange: (nextPageSize: number) => void;
 }
 
 /**
@@ -28,8 +29,8 @@ export function AdminProductListSection({
   isFetching,
   onEdit,
   onArchive,
-  onPrevPage,
-  onNextPage,
+  onPageChange,
+  onPageSizeChange,
 }: AdminProductListSectionProps) {
   return (
     <>
@@ -60,34 +61,20 @@ export function AdminProductListSection({
             ))}
           </ul>
 
-          <div className="admin-prod-pagination">
-            <p className="admin-prod-pagination-info">
-              Halaman {productPage.page} dari {productPage.totalPages} · Total{' '}
-              {productPage.total} produk
-            </p>
-            <div className="admin-inline-actions">
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                disabled={productPage.page <= 1 || isFetching}
-                onClick={onPrevPage}
-              >
-                {ADMIN_CATALOG_COPY.PRODUCTS.PAGINATION_PREV}
-              </Button>
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                disabled={
-                  productPage.page >= productPage.totalPages || isFetching
-                }
-                onClick={onNextPage}
-              >
-                {ADMIN_CATALOG_COPY.PRODUCTS.PAGINATION_NEXT}
-              </Button>
-            </div>
-          </div>
+          <Pagination
+            variant="panel"
+            page={productPage.page}
+            totalPages={productPage.totalPages}
+            totalItems={productPage.total}
+            pageSize={productPage.limit}
+            pageSizeOptions={ADMIN_PAGINATION_PAGE_SIZES.PRODUCTS}
+            itemLabel="produk"
+            prevLabel={ADMIN_CATALOG_COPY.PRODUCTS.PAGINATION_PREV}
+            nextLabel={ADMIN_CATALOG_COPY.PRODUCTS.PAGINATION_NEXT}
+            isDisabled={isFetching}
+            onPageChange={onPageChange}
+            onPageSizeChange={onPageSizeChange}
+          />
         </Card>
       )}
     </>

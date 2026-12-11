@@ -99,8 +99,8 @@ export function AdminProductsView({
         isFetching={mgr.isFetching}
         onEdit={mgr.openEditDialog}
         onArchive={mgr.onRequestArchive}
-        onPrevPage={mgr.onPrevPage}
-        onNextPage={mgr.onNextPage}
+        onPageChange={mgr.onPageChange}
+        onPageSizeChange={mgr.onPageSizeChange}
       />
 
       <AdminProductDialog

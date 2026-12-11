@@ -2,10 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-import {
-  ADMIN_BRANCH_LIMITS,
-  ADMIN_CATALOG_LIMITS,
-} from '@/constants/admin-catalog.constant';
+import { ADMIN_CATALOG_LIMITS } from '@/constants/admin-catalog.constant';
 import { ApiClientError, extractAdminMutationError } from '@/lib/errors';
 import { notifyError, notifySuccess } from '@/lib/toast';
 import type {
@@ -53,6 +50,7 @@ export function useAdminAvailabilityManager({
     'all' | AdminOfferAvailabilityStatus
   >('all');
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(initialData.pagination.pageSize);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -82,7 +80,7 @@ export function useAdminAvailabilityManager({
     availabilityStatus: statusFilter === 'all' ? undefined : statusFilter,
     listed: listedFilter,
     page,
-    pageSize: ADMIN_BRANCH_LIMITS.AVAILABILITY_PAGE_SIZE,
+    pageSize,
   };
 
   const isDefaultQuery =
@@ -92,7 +90,8 @@ export function useAdminAvailabilityManager({
     !debouncedSearch &&
     statusFilter === 'all' &&
     listedFilter === 'all' &&
-    page === 1;
+    page === 1 &&
+    pageSize === initialData.pagination.pageSize;
 
   const availabilityQuery = useAdminAvailability(
     profile,
@@ -110,6 +109,17 @@ export function useAdminAvailabilityManager({
   const selectedItems = items.filter((item) =>
     selectedKeys.includes(getAvailabilityOfferKey(item)),
   );
+
+  function updatePage(nextPage: number) {
+    setPage(Math.min(Math.max(1, nextPage), pagination.totalPages));
+    setSelectedKeys([]);
+  }
+
+  function updatePageSize(nextPageSize: number) {
+    setPageSize(nextPageSize);
+    setPage(1);
+    setSelectedKeys([]);
+  }
 
   function updateSearch(value: string) {
     setSearchInput(value);
@@ -253,7 +263,8 @@ export function useAdminAvailabilityManager({
     bulkResult,
     bulkError,
     isBulkSubmitting: bulkMutation.isPending,
-    setPage,
+    updatePage,
+    updatePageSize,
     updateSearch,
     updateBranchFilter,
     updateListedFilter,

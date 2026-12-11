@@ -3,12 +3,13 @@
 import { PackageSearch } from 'lucide-react';
 
 import { AdminHeaderActions } from '@/app/admin/(dashboard)/_components/admin-header-actions';
-import { AdminPaginationBar } from '@/app/admin/(dashboard)/_components/admin-pagination-bar';
 import { AdminSectionHeader } from '@/app/admin/(dashboard)/_components/admin-section-header';
 import { EmptyState } from '@/components/common/feedback/empty-state';
 import { Card } from '@/components/ui/card';
 import { Feedback } from '@/components/ui/feedback';
+import { Pagination } from '@/components/ui/pagination';
 import { ADMIN_CATALOG_COPY } from '@/constants/admin-catalog.constant';
+import { ADMIN_PAGINATION_PAGE_SIZES } from '@/constants/pagination.constant';
 import {
   getAvailabilityOfferKey,
   useAdminAvailabilityManager,
@@ -57,7 +58,8 @@ export function AdminAvailabilityView({
     bulkResult,
     bulkError,
     isBulkSubmitting,
-    setPage,
+    updatePage,
+    updatePageSize,
     updateSearch,
     updateBranchFilter,
     updateListedFilter,
@@ -158,18 +160,18 @@ export function AdminAvailabilityView({
             })}
           </ul>
 
-          {pagination.totalPages > 1 ? (
-            <AdminPaginationBar
-              page={pagination.page}
-              totalPages={pagination.totalPages}
-              totalItems={pagination.totalCount}
-              itemLabel="SKU"
-              onPrev={() => setPage((prev) => Math.max(1, prev - 1))}
-              onNext={() =>
-                setPage((prev) => Math.min(pagination.totalPages, prev + 1))
-              }
-            />
-          ) : null}
+          <Pagination
+            variant="panel"
+            page={pagination.page}
+            totalPages={pagination.totalPages}
+            totalItems={pagination.totalCount}
+            pageSize={pagination.pageSize}
+            pageSizeOptions={ADMIN_PAGINATION_PAGE_SIZES.AVAILABILITY}
+            itemLabel="SKU"
+            isDisabled={isFetching}
+            onPageChange={updatePage}
+            onPageSizeChange={updatePageSize}
+          />
         </Card>
       )}
     </section>
