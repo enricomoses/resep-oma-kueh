@@ -1,39 +1,45 @@
 /* ==========================================================================
    Unified Pagination Component (src/components/ui/pagination.tsx)
-   Responsive single-row desktop layout & two-row mobile layout using
-   container queries, styled with Resep Oma Kueh bakery design tokens.
+   Uses a CSS Container Query on the outer <nav> so the inner layout switches
+   cleanly between single-row desktop (>= 46rem) and two-row mobile (< 46rem).
    ========================================================================== */
 
 @layer components {
   .ui-pagination {
     container-type: inline-size;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
+    display: block;
+    width: 100%;
     color: var(--text-cocoa);
     font-size: 0.8125rem;
     line-height: 1.4;
   }
 
+  .ui-pagination-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+  }
+
   /* Surface Variants */
-  .ui-pagination--panel {
-    padding: 0.875rem 1.25rem;
-    background: var(--surface-paper);
-    border-top: 1px solid var(--border-sand);
-    border-bottom-left-radius: var(--radius-card);
-    border-bottom-right-radius: var(--radius-card);
+  .ui-pagination--plain {
+    padding: 0.25rem 0;
   }
 
   .ui-pagination--card {
-    padding: 0.875rem 1.25rem;
+    padding: 0.75rem 1.125rem;
     background: var(--surface-paper);
     border: 1px solid var(--border-sand);
     border-radius: var(--radius-card);
     box-shadow: 0 1px 2px var(--shadow-warm);
   }
 
-  .ui-pagination--plain {
-    padding-top: 1.25rem;
+  .ui-pagination--panel {
+    padding: 0.875rem 1.25rem;
+    background: var(--surface-paper);
+    border-top: 1px solid var(--border-sand);
+    border-bottom-left-radius: calc(var(--radius-card) - 1px);
+    border-bottom-right-radius: calc(var(--radius-card) - 1px);
   }
 
   /* Meta Cluster: Entry Summary + Rows-per-Page Selector */
@@ -42,7 +48,8 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.5rem 1rem;
+    gap: 0.5rem 0.875rem;
+    min-width: 0;
   }
 
   .ui-pagination-summary {
@@ -50,6 +57,7 @@
     color: var(--text-cocoa);
     font-weight: 500;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 
   .ui-pagination-size {
@@ -66,7 +74,7 @@
 
   .ui-pagination-size-select {
     width: auto;
-    min-width: 4.5rem;
+    min-width: 4rem;
   }
 
   .ui-pagination-size-select .ui-dropdown-field-trigger {
@@ -84,14 +92,14 @@
 
   .ui-pagination-size-select .ui-dropdown-field-trigger:hover:not(:disabled) {
     border-color: var(--control-border);
-    background: var(--brand-cream);
+    background: var(--surface-paper);
   }
 
   .ui-pagination-size-select .ui-dropdown-menu {
-    min-width: 5.5rem;
+    min-width: 5.25rem;
   }
 
-  /* Desktop Navigation: < Previous  [1] 2 3 ... 9  Next > */
+  /* Desktop Navigation: < Sebelumnya  [1] 2 3 ... 11  Berikutnya > */
   .ui-pagination-desktop {
     display: none;
     align-items: center;
@@ -102,7 +110,7 @@
   .ui-pagination-pages {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: 0.1875rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -133,7 +141,7 @@
   .ui-pagination-nav-btn {
     gap: 0.25rem;
     min-height: 2.125rem;
-    padding: 0 0.625rem;
+    padding: 0 0.5rem;
     white-space: nowrap;
   }
 
@@ -177,7 +185,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 1.75rem;
+    min-width: 1.5rem;
     min-height: 2.125rem;
     color: var(--text-cocoa);
     opacity: 0.75;
@@ -200,8 +208,8 @@
   }
 
   .ui-pagination-icon-btn {
-    width: 2.5rem;
-    height: 2.5rem;
+    width: 2.25rem;
+    height: 2.25rem;
     padding: 0;
     border-color: var(--border-sand);
     background: var(--surface-white);
@@ -214,7 +222,7 @@
   }
 
   .ui-pagination-icon-btn:disabled {
-    background: var(--brand-cream);
+    background: var(--surface-paper);
     border-color: var(--border-sand);
     color: var(--text-cocoa);
     opacity: 0.45;
@@ -239,18 +247,20 @@
     outline-offset: 2px;
   }
 
-  /* Container Query: Switch to single-row Desktop layout when >= 44rem (~704px) */
-  @container (min-width: 44rem) {
-    .ui-pagination {
+  /* Container Query: Single-row Desktop layout when container >= 46rem (~736px) */
+  @container (min-width: 46rem) {
+    .ui-pagination-inner {
       flex-direction: row;
+      flex-wrap: nowrap;
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
     }
 
     .ui-pagination-meta {
+      flex-wrap: nowrap;
       justify-content: flex-start;
-      gap: 0.5rem 1.25rem;
+      gap: 1rem;
     }
 
     .ui-pagination-desktop {
