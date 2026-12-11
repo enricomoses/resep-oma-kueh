@@ -41,47 +41,93 @@ export function AdminAvailabilitySkeleton({
         </div>
       </div>
 
-      <Card tone="surface" className="admin-avail-panel">
-        <ul className="admin-avail-list">
-          {Array.from({ length: 4 }, (_, idx) => (
-            <li key={idx} className="admin-avail-row">
-              <div className="admin-avail-row-head">
-                <div className="admin-avail-title-group">
-                  <Skeleton width="1.125rem" height="1.125rem" radius="sm" />
-                  <div className="admin-avail-identity">
-                    <div className="admin-avail-name-line">
-                      <Skeleton width="15rem" height="1rem" />
-                      <Skeleton width="4.5rem" height="1.25rem" radius="pill" />
+      <Card tone="surface" className="admin-table-panel">
+        <div className="admin-table-scroll">
+          <table
+            className="admin-table admin-avail-table--owner"
+            aria-hidden="true"
+          >
+            <thead>
+              <tr>
+                <th className="admin-avail-col-check">
+                  <Skeleton width="1.0625rem" height="1.0625rem" radius="sm" />
+                </th>
+                <th>
+                  <Skeleton width="6.5rem" height="0.75rem" />
+                </th>
+                <th>
+                  <Skeleton width="3.5rem" height="0.75rem" />
+                </th>
+                <th className="admin-avail-col-listed">
+                  <Skeleton width="3rem" height="0.75rem" className="mx-auto" />
+                </th>
+                <th>
+                  <Skeleton width="3.5rem" height="0.75rem" />
+                </th>
+                <th>
+                  <Skeleton width="2.5rem" height="0.75rem" />
+                </th>
+                <th>
+                  <Skeleton width="5.5rem" height="0.75rem" />
+                </th>
+                <th>
+                  <Skeleton width="5rem" height="0.75rem" />
+                </th>
+                <th className="admin-table-th-actions">
+                  <Skeleton
+                    width="2.5rem"
+                    height="0.75rem"
+                    className="ml-auto"
+                  />
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {Array.from({ length: 5 }, (_, idx) => (
+                <tr key={idx}>
+                  <td className="admin-avail-cell-check">
+                    <Skeleton
+                      width="1.0625rem"
+                      height="1.0625rem"
+                      radius="sm"
+                    />
+                  </td>
+                  <td className="admin-table-cell-name">
+                    <Skeleton width="12.5rem" height="1rem" />
+                  </td>
+                  <td className="admin-table-cell-nowrap">
+                    <Skeleton width="4.25rem" height="0.8125rem" />
+                  </td>
+                  <td className="admin-avail-cell-listed">
+                    <Skeleton
+                      width="1.0625rem"
+                      height="1.0625rem"
+                      radius="sm"
+                      className="mx-auto"
+                    />
+                  </td>
+                  <td className="admin-table-cell-nowrap">
+                    <Skeleton width="9.75rem" height="2.25rem" radius="sm" />
+                  </td>
+                  <td className="admin-table-cell-nowrap">
+                    <Skeleton width="5.5rem" height="2.25rem" radius="sm" />
+                  </td>
+                  <td className="admin-table-cell-nowrap">
+                    <Skeleton width="7.5rem" height="2.25rem" radius="sm" />
+                  </td>
+                  <td className="admin-table-cell-nowrap">
+                    <Skeleton width="7.5rem" height="2.25rem" radius="sm" />
+                  </td>
+                  <td className="admin-table-cell-actions">
+                    <div className="admin-table-actions">
+                      <Skeleton width="2.25rem" height="2.25rem" radius="sm" />
                     </div>
-                    <Skeleton width="8.5rem" height="0.8125rem" />
-                  </div>
-                </div>
-
-                <div className="admin-avail-summary">
-                  <div className="admin-skel-inline-row">
-                    <Skeleton width="0.5rem" height="0.5rem" radius="circle" />
-                    <Skeleton width="5rem" height="0.8125rem" />
-                  </div>
-                  <Skeleton width="5.5rem" height="0.9375rem" />
-                </div>
-              </div>
-
-              <div className="admin-avail-controls admin-avail-controls--owner">
-                <div className="admin-avail-toggle-col">
-                  <Skeleton width="8.5rem" height="1rem" />
-                  <Skeleton width="6rem" height="0.75rem" />
-                </div>
-                <AdminFieldSkeleton labelWidth="6rem" labelHeight="0.75rem" />
-                <AdminFieldSkeleton labelWidth="5rem" labelHeight="0.75rem" />
-                <AdminFieldSkeleton labelWidth="6rem" labelHeight="0.75rem" />
-                <AdminFieldSkeleton labelWidth="6.5rem" labelHeight="0.75rem" />
-                <div className="admin-avail-save-col">
-                  <Skeleton width="7.25rem" height="2.25rem" radius="pill" />
-                </div>
-              </div>
-            </li>
-          ))}
-        </ul>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </Card>
     </AdminSkeletonFrame>
   );

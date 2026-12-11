@@ -5,15 +5,11 @@ import { PackageSearch } from 'lucide-react';
 import { AdminHeaderActions } from '@/app/admin/(dashboard)/_components/admin-header-actions';
 import { AdminSectionHeader } from '@/app/admin/(dashboard)/_components/admin-section-header';
 import { EmptyState } from '@/components/common/feedback/empty-state';
-import { Card } from '@/components/ui/card';
 import { Feedback } from '@/components/ui/feedback';
 import { Pagination } from '@/components/ui/pagination';
 import { ADMIN_CATALOG_COPY } from '@/constants/admin-catalog.constant';
 import { ADMIN_PAGINATION_PAGE_SIZES } from '@/constants/pagination.constant';
-import {
-  getAvailabilityOfferKey,
-  useAdminAvailabilityManager,
-} from '@/hooks/use-admin-availability-manager';
+import { useAdminAvailabilityManager } from '@/hooks/use-admin-availability-manager';
 import type { AdminAvailabilityListResponse } from '@/types/admin-catalog';
 import '@/styles/features/admin-availability.css';
 import type { AdminSessionProfile } from '@/types/auth';
@@ -21,7 +17,7 @@ import { cn } from '@/utils';
 
 import { AdminAvailabilityBulkCard } from './admin-availability-bulk-card';
 import { AdminAvailabilityFilters } from './admin-availability-filters';
-import { AdminAvailabilityOfferCard } from './admin-availability-offer-card';
+import { AdminAvailabilityTable } from './admin-availability-table';
 
 interface AdminAvailabilityViewProps {
   profile: AdminSessionProfile;
@@ -142,25 +138,14 @@ export function AdminAvailabilityView({
         />
       ) : (
         <>
-          <Card tone="surface" className="admin-avail-panel">
-            <ul className="admin-avail-list">
-              {items.map((item) => {
-                const key = getAvailabilityOfferKey(item);
-                return (
-                  <AdminAvailabilityOfferCard
-                    key={`${key}:${item.offerUpdatedAt ?? 'none'}:${item.variantUpdatedAt}`}
-                    offer={item}
-                    isOwner={isOwner}
-                    selected={selectedKeys.includes(key)}
-                    onToggleSelected={(checked) =>
-                      toggleSelectedKey(key, checked)
-                    }
-                    onSaveRow={handleSaveRow}
-                  />
-                );
-              })}
-            </ul>
-          </Card>
+          <AdminAvailabilityTable
+            items={items}
+            isOwner={isOwner}
+            selectedKeys={selectedKeys}
+            onToggleAllPage={toggleAllOnPage}
+            onToggleSelectedKey={toggleSelectedKey}
+            onSaveRow={handleSaveRow}
+          />
 
           <Pagination
             variant="plain"
