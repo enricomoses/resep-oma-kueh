@@ -9,6 +9,7 @@ import { AskOmaAssistantBubble } from './ask-oma-assistant-bubble';
 import { AskOmaErrorBubble } from './ask-oma-error-bubble';
 import { AskOmaQuickPrompts } from './ask-oma-quick-prompts';
 import { AskOmaRecommendations } from './ask-oma-recommendations';
+import { AskOmaTypingBubble } from './ask-oma-typing-bubble';
 
 interface AskOmaMessagesProps {
   messages: readonly ChatUiMessage[];
@@ -89,11 +90,7 @@ export function AskOmaMessages({
         ),
       )}
 
-      {isSending ? (
-        <p className="chat-status-banner" role="status">
-          {CHAT_COPY.SENDING_CTA}
-        </p>
-      ) : null}
+      {isSending ? <AskOmaTypingBubble /> : null}
 
       {errorState ? (
         <AskOmaErrorBubble

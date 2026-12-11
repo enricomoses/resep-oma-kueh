@@ -188,6 +188,14 @@ describe('F22 AskOmaWidget DOM, keyboard/IME, abort/generation lock, branch chan
     expect(
       screen.getByRole('button', { name: CHAT_COPY.STOP_CTA }),
     ).toBeEnabled();
+
+    const typingStatus = screen.getByRole('status');
+    expect(typingStatus).toHaveTextContent(CHAT_COPY.SENDING_CTA);
+    const typingRow = typingStatus.closest('.chat-typing-row');
+    expect(typingRow).not.toBeNull();
+    expect(typingRow?.querySelector('.chat-oma-avatar')).toBeInTheDocument();
+    expect(typingRow?.querySelectorAll('.chat-typing-dot')).toHaveLength(3);
+
     fireEvent.keyDown(textarea, { key: 'Enter', shiftKey: false });
     expect(mockSendChat).toHaveBeenCalledTimes(1);
 
@@ -198,6 +206,7 @@ describe('F22 AskOmaWidget DOM, keyboard/IME, abort/generation lock, branch chan
     expect(
       await screen.findByText(/Coffee Chiffon seharga Rp 18.000/i),
     ).toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: /Coffee Chiffon/i }),
     ).toHaveAttribute('href', '/menu/coffee-chiffon?branch=surabaya');

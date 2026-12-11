@@ -101,6 +101,11 @@
     .chat-fallback-chip {
       transition: none;
     }
+
+    .chat-typing-dot {
+      animation: none;
+      opacity: 0.72;
+    }
   }
 
   .chat-panel-header {
@@ -204,6 +209,56 @@
     min-width: 0;
     max-width: none;
     background: var(--brand-cream);
+  }
+
+  .chat-bubble--typing {
+    flex: 0 0 auto;
+    width: fit-content;
+    padding: 0.875rem 1.0625rem;
+  }
+
+  .chat-typing-indicator {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.125rem;
+  }
+
+  .chat-typing-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .chat-typing-dot {
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: 999px;
+    background: var(--brand-burgundy);
+    will-change: transform, opacity;
+    animation: chat-typing-dot 1.3s cubic-bezier(0.45, 0.05, 0.55, 0.95)
+      infinite;
+  }
+
+  .chat-typing-dot:nth-child(2) {
+    animation-delay: 0.16s;
+  }
+
+  .chat-typing-dot:nth-child(3) {
+    animation-delay: 0.32s;
+  }
+
+  @keyframes chat-typing-dot {
+    0%,
+    60%,
+    100% {
+      transform: translateY(0) scale(0.88);
+      opacity: 0.36;
+    }
+
+    30% {
+      transform: translateY(-0.25rem) scale(1);
+      opacity: 1;
+    }
   }
 
   .chat-bubble--user {
