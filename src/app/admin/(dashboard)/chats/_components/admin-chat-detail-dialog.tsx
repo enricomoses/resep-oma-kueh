@@ -3,6 +3,7 @@
 import { RefreshCw, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
+import { ConfirmDialog } from '@/components/common/feedback/confirm-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
@@ -56,6 +57,7 @@ function AdminChatDetailBody({
     chat.reviewStatus,
   );
   const [reviewNote, setReviewNote] = useState(chat.reviewNote ?? '');
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const isDirty =
     reviewStatus !== chat.reviewStatus ||
@@ -132,10 +134,7 @@ function AdminChatDetailBody({
         onSubmit={(event) => {
           event.preventDefault();
           if (!isDirty || isSaving) return;
-          void onSaveReview(chat.id, {
-            reviewStatus,
-            reviewNote: reviewNote.trim() || null,
-          });
+          setConfirmOpen(true);
         }}
       >
         <div className="admin-chat-eval-header">
@@ -218,11 +217,32 @@ function AdminChatDetailBody({
               loading={isSaving}
               loadingLabel="Menyimpan…"
             >
-              Simpan Evaluasi
+              Simpan
             </Button>
           </div>
         </div>
       </form>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen && !isSaving) {
+            setConfirmOpen(false);
+          }
+        }}
+        title="Simpan evaluasi chat?"
+        description="Status dan catatan evaluasi internal untuk percakapan ini akan disimpan."
+        confirmLabel="Ya, Simpan"
+        loadingLabel="Menyimpan…"
+        isLoading={isSaving}
+        onConfirm={() => {
+          setConfirmOpen(false);
+          void onSaveReview(chat.id, {
+            reviewStatus,
+            reviewNote: reviewNote.trim() || null,
+          });
+        }}
+      />
     </div>
   );
 }

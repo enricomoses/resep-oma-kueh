@@ -147,7 +147,7 @@ describe('AdminChatsView DOM behavior', () => {
 
     // Evaluation form is not inline in the table before opening detail
     expect(
-      screen.queryByRole('button', { name: 'Simpan Evaluasi' }),
+      screen.queryByRole('button', { name: 'Simpan' }),
     ).not.toBeInTheDocument();
 
     // Open detail modal
@@ -175,7 +175,8 @@ describe('AdminChatsView DOM behavior', () => {
     );
     fireEvent.change(noteInput, { target: { value: 'Sudah akurat' } });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Simpan Evaluasi' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Simpan' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ya, Simpan' }));
 
     await waitFor(() => {
       expect(mockUpdateReview).toHaveBeenCalledWith(FULL_CHAT_ITEM.id, {
