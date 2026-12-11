@@ -33,7 +33,7 @@ export function MenuPagination({
 
   return (
     <Pagination
-      variant="card"
+      variant="plain"
       page={page}
       totalPages={totalPages}
       totalItems={totalItems}
