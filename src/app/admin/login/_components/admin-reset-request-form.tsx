@@ -54,13 +54,14 @@ export function AdminResetRequestForm({
           type="submit"
           loading={isSubmitting}
           loadingLabel={AUTH_COPY.SUBMITTING_RESET_REQUEST}
+          className="admin-auth-submit"
         >
           {AUTH_COPY.SUBMIT_RESET_REQUEST}
         </Button>
 
         <button
           type="button"
-          className="ui-link admin-auth-mode-toggle"
+          className="admin-auth-mode-toggle"
           onClick={onSwitchToLogin}
         >
           {AUTH_COPY.BACK_TO_LOGIN}

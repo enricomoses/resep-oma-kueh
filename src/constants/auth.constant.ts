@@ -24,32 +24,27 @@ export const AUTH_COPY = {
   LOGIN_META_TITLE: 'Login',
   RESET_META_TITLE: 'Atur Ulang Kata Sandi',
   ADMIN_META_TITLE: 'Admin Resep Oma Kueh',
-  LOGIN_HEADING: 'Portal Admin Resep Oma Kueh',
-  LOGIN_SUBTITLE:
-    'Masuk dengan email dan kata sandi admin yang telah didaftarkan.',
-  NO_PUBLIC_SIGNUP_NOTE:
-    'Akun admin dibuat oleh pemilik toko melalui maintenance internal. Pendaftaran publik tidak tersedia.',
-  EMAIL_LABEL: 'Email admin',
-  EMAIL_PLACEHOLDER: 'admin@contoh.invalid',
+  LOGIN_HEADING: 'Masuk Admin',
+  EMAIL_LABEL: 'Email',
+  EMAIL_PLACEHOLDER: 'nama@resepomakueh.com',
   PASSWORD_LABEL: 'Kata sandi',
   PASSWORD_CONFIRM_LABEL: 'Konfirmasi kata sandi baru',
   NEW_PASSWORD_LABEL: 'Kata sandi baru',
   NEW_PASSWORD_HELPER: 'Minimal 8 karakter.',
-  SUBMIT_LOGIN: 'Masuk ke Dasbor',
+  SUBMIT_LOGIN: 'Masuk',
   SUBMITTING_LOGIN: 'Memeriksa sesi…',
   FORGOT_PASSWORD_TOGGLE: 'Lupa kata sandi?',
-  BACK_TO_LOGIN: 'Kembali ke form masuk',
-  RESET_REQUEST_HEADING: 'Minta Tautan Atur Ulang Kata Sandi',
+  BACK_TO_LOGIN: 'Kembali ke halaman masuk',
+  RESET_REQUEST_HEADING: 'Atur Ulang Kata Sandi',
   RESET_REQUEST_SUBTITLE:
-    'Masukkan email admin terdaftar. Jika akun valid, tautan pemulihan akan dikirim ke email Anda.',
+    'Masukkan email terdaftar untuk menerima tautan pemulihan.',
   SUBMIT_RESET_REQUEST: 'Kirim Tautan Pemulihan',
   SUBMITTING_RESET_REQUEST: 'Mengirim permintaan…',
   GENERIC_RESET_RESPONSE:
     'Jika email tersebut terdaftar sebagai admin aktif, tautan pemulihan kata sandi telah dikirim.',
-  RESET_PAGE_HEADING: 'Atur Ulang Kata Sandi Admin',
-  RESET_PAGE_SUBTITLE:
-    'Masukkan kata sandi baru untuk menyelesaikan pemulihan akses admin Anda.',
-  SUBMIT_UPDATE_PASSWORD: 'Simpan Kata Sandi Baru',
+  RESET_PAGE_HEADING: 'Kata Sandi Baru',
+  RESET_PAGE_SUBTITLE: 'Buat kata sandi baru untuk akun admin Anda.',
+  SUBMIT_UPDATE_PASSWORD: 'Simpan',
   SUBMITTING_UPDATE_PASSWORD: 'Menyimpan kata sandi…',
   UPDATE_PASSWORD_SUCCESS:
     'Kata sandi admin berhasil diperbarui. Anda dapat melanjutkan ke dasbor.',
@@ -100,8 +95,6 @@ export const AUTH_COPY = {
     'Sesi pemulihan kata sandi tidak valid atau telah kedaluwarsa.',
   SHELL: {
     HEADING: 'Dasbor Admin Resep Oma Kueh',
-    SUBTITLE:
-      'Sesi server dan peran admin telah terverifikasi. Modul CRUD bisnis diaktifkan pada tahap F16–F20.',
     ROLE_OWNER: 'Owner',
     ROLE_BRANCH_ADMIN: 'Admin Cabang',
     BRANCH_ALL: 'Semua cabang (Surabaya & Bintaro)',

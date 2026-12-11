@@ -1,7 +1,5 @@
 'use client';
 
-import { KeyRound, LockKeyhole, ShieldAlert } from 'lucide-react';
-
 import { AdminAuthShell } from '@/app/admin/_components/admin-auth-shell';
 import { Feedback } from '@/components/ui/feedback';
 import { AUTH_COPY } from '@/constants/auth.constant';
@@ -44,25 +42,12 @@ export function AdminLoginView({
     <AdminAuthShell
       backHref={ROUTES.HOME}
       backLabel={AUTH_COPY.SHELL.BACK_TO_STOREFRONT}
-      icon={
-        mode === 'login' ? <LockKeyhole size={22} /> : <KeyRound size={22} />
-      }
       title={
         mode === 'login'
           ? AUTH_COPY.LOGIN_HEADING
           : AUTH_COPY.RESET_REQUEST_HEADING
       }
-      subtitle={
-        mode === 'login'
-          ? AUTH_COPY.LOGIN_SUBTITLE
-          : AUTH_COPY.RESET_REQUEST_SUBTITLE
-      }
-      footer={
-        <p className="admin-auth-notice">
-          <ShieldAlert size={16} aria-hidden="true" />
-          <span>{AUTH_COPY.NO_PUBLIC_SIGNUP_NOTE}</span>
-        </p>
-      }
+      subtitle={mode === 'reset' ? AUTH_COPY.RESET_REQUEST_SUBTITLE : undefined}
       className={className}
     >
       {bannerInfo && mode === 'login' ? (

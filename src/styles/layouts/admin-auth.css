@@ -5,96 +5,151 @@
 @layer components {
   .admin-root-main {
     flex: 1 0 auto;
+    min-height: 0;
   }
 
   .admin-auth-page {
-    padding-block: clamp(2rem, 5vw, 4rem);
+    height: 100svh;
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    padding: clamp(0.875rem, 2vh, 1.5rem) var(--gutter);
+    background:
+      radial-gradient(
+        ellipse 68% 48% at 50% 0%,
+        rgba(233, 214, 187, 0.34),
+        transparent 72%
+      ),
+      var(--brand-cream);
+  }
+
+  .admin-auth-topbar {
+    width: min(var(--content-width), 100%);
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+  }
+
+  .admin-auth-back-link {
+    min-height: 2.25rem;
+  }
+
+  .admin-auth-center {
+    min-height: 0;
+    display: grid;
+    place-items: center;
+    padding-bottom: clamp(0.5rem, 2.5vh, 1.75rem);
   }
 
   .admin-auth-container {
-    max-width: 34rem;
-    display: grid;
-    gap: 1rem;
-  }
-
-  .admin-auth-top-link {
-    display: flex;
-    align-items: center;
+    width: min(25.5rem, 100%);
   }
 
   .admin-auth-card {
     display: grid;
-    gap: 1.25rem;
-    padding: clamp(1.25rem, 3vw, 2rem);
+    gap: clamp(1rem, 2vh, 1.375rem);
+    padding: clamp(1.375rem, 3vh, 2.125rem) clamp(1.375rem, 3.5vw, 2.125rem);
+    border: 1px solid var(--border-sand);
+    border-radius: 1.25rem;
+    background: var(--surface-white);
+    box-shadow:
+      0 20px 44px -26px rgba(101, 14, 32, 0.16),
+      0 2px 6px rgba(101, 14, 32, 0.04);
   }
 
   .admin-auth-header {
     display: flex;
-    align-items: flex-start;
-    gap: 0.875rem;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.625rem;
   }
 
-  .admin-auth-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    border-radius: 9999px;
-    background-color: var(--accent-rose);
-    color: var(--brand-deep);
+  .admin-auth-logo {
+    width: auto;
+    height: clamp(3.75rem, 8vh, 4.75rem);
+    object-fit: contain;
+  }
+
+  .admin-auth-heading-group {
+    display: grid;
+    gap: 0.25rem;
   }
 
   .admin-auth-title {
     font-family: var(--font-fraunces), serif;
-    font-size: clamp(1.375rem, 2.5vw, 1.75rem);
-    font-weight: 600;
-    line-height: 1.2;
+    font-size: clamp(1.375rem, 2.2vw, 1.625rem);
+    font-weight: 500;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
     color: var(--brand-deep);
+    text-wrap: balance;
   }
 
   .admin-auth-subtitle {
-    margin-top: 0.25rem;
-    font-size: 0.9375rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
     color: var(--text-cocoa);
+    text-wrap: balance;
+  }
+
+  .admin-auth-card .ui-feedback {
+    padding: 0.6875rem 0.875rem;
+    gap: 0.625rem;
+    border-radius: var(--radius-md);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+
+  .admin-auth-card .ui-feedback-title {
+    font-size: 0.875rem;
+    line-height: 1.35;
   }
 
   .admin-auth-form,
   .admin-auth-invalid-block {
     display: grid;
-    gap: 1rem;
+    gap: clamp(0.75rem, 1.6vh, 1rem);
   }
 
   .admin-auth-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
+    display: grid;
+    justify-items: center;
     gap: 0.75rem;
     padding-top: 0.25rem;
   }
 
-  .admin-auth-mode-toggle {
-    background: transparent;
-    border: 0;
-    padding: 0;
-    font: inherit;
-    font-size: 0.9375rem;
-    color: var(--brand-burgundy);
+  .admin-auth-submit {
+    width: 100%;
   }
 
-  .admin-auth-notice {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.5rem;
-    padding-top: 0.75rem;
-    border-top: 1px solid var(--border-sand);
-    font-size: 0.8125rem;
+  .admin-auth-mode-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.25rem;
+    background: transparent;
+    border: 0;
+    padding: 0.25rem 0.5rem;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
     color: var(--text-cocoa);
+    text-decoration: none;
+    transition: color var(--transition-fast);
+  }
+
+  .admin-auth-mode-toggle:hover {
+    color: var(--brand-burgundy);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
   }
 
   .admin-auth-identity-note {
-    font-size: 0.9375rem;
+    font-size: 0.875rem;
     color: var(--text-cocoa);
+    text-align: center;
   }
 }

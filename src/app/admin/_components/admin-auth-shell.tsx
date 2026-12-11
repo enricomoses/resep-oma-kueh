@@ -1,16 +1,16 @@
-import { ArrowLeft } from 'lucide-react';
+import Image from 'next/image';
 import type { ReactNode } from 'react';
 
-import { ActionLink } from '@/components/ui/action-link';
+import { BackLink } from '@/components/common/layout/back-link';
 import { Card } from '@/components/ui/card';
+import { APP } from '@/constants';
 import { cn } from '@/utils';
 
 interface AdminAuthShellProps {
   backHref: string;
   backLabel: string;
-  icon: ReactNode;
   title: string;
-  subtitle: string;
+  subtitle?: string;
   children: ReactNode;
   footer?: ReactNode;
   className?: string;
@@ -19,7 +19,6 @@ interface AdminAuthShellProps {
 export function AdminAuthShell({
   backHref,
   backLabel,
-  icon,
   title,
   subtitle,
   children,
@@ -28,28 +27,38 @@ export function AdminAuthShell({
 }: AdminAuthShellProps) {
   return (
     <section className={cn('admin-auth-page', className)}>
-      <div className="content-container admin-auth-container">
-        <div className="admin-auth-top-link">
-          <ActionLink href={backHref} variant="text">
-            <ArrowLeft size={16} aria-hidden="true" />
-            {backLabel}
-          </ActionLink>
+      <div className="admin-auth-topbar">
+        <BackLink
+          href={backHref}
+          label={backLabel}
+          className="admin-auth-back-link"
+        />
+      </div>
+
+      <div className="admin-auth-center">
+        <div className="admin-auth-container">
+          <Card className="admin-auth-card" tone="surface">
+            <header className="admin-auth-header">
+              <Image
+                src="/images/logo.png"
+                alt={APP.NAME}
+                width={64}
+                height={82}
+                priority
+                className="admin-auth-logo"
+              />
+              <div className="admin-auth-heading-group">
+                <h1 className="admin-auth-title">{title}</h1>
+                {subtitle ? (
+                  <p className="admin-auth-subtitle">{subtitle}</p>
+                ) : null}
+              </div>
+            </header>
+
+            {children}
+            {footer ?? null}
+          </Card>
         </div>
-
-        <Card className="admin-auth-card" tone="surface">
-          <header className="admin-auth-header">
-            <span className="admin-auth-icon" aria-hidden="true">
-              {icon}
-            </span>
-            <div>
-              <h1 className="admin-auth-title">{title}</h1>
-              <p className="admin-auth-subtitle">{subtitle}</p>
-            </div>
-          </header>
-
-          {children}
-          {footer ?? null}
-        </Card>
       </div>
     </section>
   );

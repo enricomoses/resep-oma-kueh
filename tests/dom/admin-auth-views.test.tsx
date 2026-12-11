@@ -16,6 +16,7 @@ import { ADMIN_CATALOG_COPY } from '@/constants/admin-catalog.constant';
 import { AUTH_COPY } from '@/constants/auth.constant';
 import { QUERY_KEYS } from '@/constants/query-keys.constant';
 import { ROUTES } from '@/constants/routes.constant';
+import { UI_COPY } from '@/constants/ui.constant';
 import { ApiClientError } from '@/lib/errors';
 import { ToastProvider } from '@/providers/toast-provider';
 import { authService } from '@/services/auth.service';
@@ -86,7 +87,6 @@ describe('AdminLoginView', () => {
     expect(
       screen.getByText(AUTH_COPY.LOGIN_ERROR_BANNERS.profile_missing.title),
     ).toBeTruthy();
-    expect(screen.getByText(AUTH_COPY.NO_PUBLIC_SIGNUP_NOTE)).toBeTruthy();
     expect(screen.queryByRole('link', { name: /daftar/i })).toBeNull();
 
     rerender(
@@ -141,7 +141,7 @@ describe('AdminLoginView', () => {
     fireEvent.click(
       screen.getByRole('button', { name: AUTH_COPY.FORGOT_PASSWORD_TOGGLE }),
     );
-    fireEvent.input(screen.getByLabelText(/Email admin/i), {
+    fireEvent.input(screen.getByLabelText(/Email/i), {
       target: { value: 'owner@example.invalid' },
     });
     fireEvent.click(
@@ -155,10 +155,10 @@ describe('AdminLoginView', () => {
     fireEvent.click(
       screen.getByRole('button', { name: AUTH_COPY.BACK_TO_LOGIN }),
     );
-    fireEvent.input(screen.getByLabelText(/Email admin/i), {
+    fireEvent.input(screen.getByLabelText(/Email/i), {
       target: { value: 'owner@example.invalid' },
     });
-    fireEvent.input(screen.getByLabelText(/Kata sandi/i), {
+    fireEvent.input(screen.getByLabelText(/^Kata sandi/i), {
       target: { value: 'synthetic-password-123' },
     });
     fireEvent.click(
@@ -199,10 +199,10 @@ describe('AdminLoginView', () => {
       </QueryClientProvider>,
     );
 
-    fireEvent.input(screen.getByLabelText(/Email admin/i), {
+    fireEvent.input(screen.getByLabelText(/Email/i), {
       target: { value: 'noprofile@example.invalid' },
     });
-    fireEvent.input(screen.getByLabelText(/Kata sandi/i), {
+    fireEvent.input(screen.getByLabelText(/^Kata sandi/i), {
       target: { value: 'synthetic-password-123' },
     });
     fireEvent.click(
@@ -212,6 +212,38 @@ describe('AdminLoginView', () => {
     await waitFor(() => {
       expect(screen.getByText(AUTH_COPY.ERROR_PROFILE_FORBIDDEN)).toBeTruthy();
     });
+  });
+
+  it('toggles password visibility with accessible controls without submitting the form', () => {
+    const client = createTestClient();
+    const loginSpy = vi.spyOn(authService, 'login');
+
+    render(
+      <QueryClientProvider client={client}>
+        <AdminLoginView nextPath={ROUTES.ADMIN} />
+      </QueryClientProvider>,
+    );
+
+    const passwordInput = screen.getByLabelText(
+      /^Kata sandi/i,
+    ) as HTMLInputElement;
+    const toggleButton = screen.getByRole('button', {
+      name: UI_COPY.SHOW_PASSWORD,
+    });
+
+    expect(passwordInput.type).toBe('password');
+    expect(toggleButton.getAttribute('aria-pressed')).toBe('false');
+    expect(toggleButton.getAttribute('aria-controls')).toBe(passwordInput.id);
+
+    fireEvent.click(toggleButton);
+    expect(passwordInput.type).toBe('text');
+    expect(toggleButton.getAttribute('aria-pressed')).toBe('true');
+    expect(toggleButton.getAttribute('aria-label')).toBe(UI_COPY.HIDE_PASSWORD);
+
+    fireEvent.click(toggleButton);
+    expect(passwordInput.type).toBe('password');
+    expect(toggleButton.getAttribute('aria-pressed')).toBe('false');
+    expect(loginSpy).not.toHaveBeenCalled();
   });
 });
 
@@ -258,6 +290,7 @@ describe('AdminResetPasswordView', () => {
     fireEvent.click(
       screen.getByRole('button', { name: AUTH_COPY.SUBMIT_UPDATE_PASSWORD }),
     );
+    fireEvent.click(screen.getByRole('button', { name: 'Ya, Simpan' }));
 
     await waitFor(() => {
       expect(
@@ -272,6 +305,7 @@ describe('AdminResetPasswordView', () => {
     fireEvent.click(
       screen.getByRole('button', { name: AUTH_COPY.SUBMIT_UPDATE_PASSWORD }),
     );
+    fireEvent.click(screen.getByRole('button', { name: 'Ya, Simpan' }));
 
     await waitFor(() => {
       expect(updateSpy).toHaveBeenCalledWith({

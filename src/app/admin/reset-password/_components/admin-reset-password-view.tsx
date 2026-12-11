@@ -1,7 +1,6 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { KeyRound } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -89,7 +88,6 @@ export function AdminResetPasswordView({
     <AdminAuthShell
       backHref={ROUTES.ADMIN_LOGIN}
       backLabel={AUTH_COPY.BACK_TO_LOGIN}
-      icon={<KeyRound size={22} />}
       title={AUTH_COPY.RESET_PAGE_HEADING}
       subtitle={AUTH_COPY.RESET_PAGE_SUBTITLE}
       className={className}

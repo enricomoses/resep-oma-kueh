@@ -18,8 +18,15 @@ test.describe('F15 Admin Auth, Password Reset, and Guarded Routes', () => {
     await expect(
       page.getByRole('heading', { name: AUTH_COPY.LOGIN_HEADING }),
     ).toBeVisible();
-    await expect(page.getByText(AUTH_COPY.NO_PUBLIC_SIGNUP_NOTE)).toBeVisible();
     await expect(page.getByRole('link', { name: /daftar/i })).toHaveCount(0);
+
+    // Login viewport must stay locked to h-screen without vertical scrolling
+    const verticalOverflow = await page.evaluate(
+      () =>
+        document.documentElement.scrollHeight >
+        document.documentElement.clientHeight,
+    );
+    expect(verticalOverflow).toBe(false);
 
     // Noindex metadata must be emitted for admin routes
     const robotsMeta = page.locator('meta[name="robots"]').first();
@@ -77,8 +84,8 @@ test.describe('F15 Admin Auth, Password Reset, and Guarded Routes', () => {
       });
     });
 
-    await page.getByLabel(/Email admin/i).fill('noprofile@example.invalid');
-    await page.getByLabel(/Kata sandi/i).fill('synthetic-password-123');
+    await page.getByLabel(/Email/i).fill('noprofile@example.invalid');
+    await page.getByLabel(/^Kata sandi/i).fill('synthetic-password-123');
     await page.getByRole('button', { name: AUTH_COPY.SUBMIT_LOGIN }).click();
     await expect(
       page.getByText(AUTH_COPY.ERROR_PROFILE_FORBIDDEN),
@@ -103,7 +110,7 @@ test.describe('F15 Admin Auth, Password Reset, and Guarded Routes', () => {
     await page
       .getByRole('button', { name: AUTH_COPY.FORGOT_PASSWORD_TOGGLE })
       .click();
-    await page.getByLabel(/Email admin/i).fill('unknown@example.invalid');
+    await page.getByLabel(/Email/i).fill('unknown@example.invalid');
     await page
       .getByRole('button', { name: AUTH_COPY.SUBMIT_RESET_REQUEST })
       .click();

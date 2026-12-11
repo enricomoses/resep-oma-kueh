@@ -5,6 +5,7 @@ import type { UseFormReturn } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import { AUTH_COPY } from '@/constants/auth.constant';
 import type { LoginRequest } from '@/types/auth';
 import { cn } from '@/utils';
@@ -56,9 +57,8 @@ export function AdminLoginForm({
         required
       >
         {(fieldProps) => (
-          <Input
+          <PasswordInput
             {...fieldProps}
-            type="password"
             autoComplete="current-password"
             {...form.register('password')}
           />
@@ -70,13 +70,14 @@ export function AdminLoginForm({
           type="submit"
           loading={isSubmitting}
           loadingLabel={AUTH_COPY.SUBMITTING_LOGIN}
+          className="admin-auth-submit"
         >
           {AUTH_COPY.SUBMIT_LOGIN}
         </Button>
 
         <button
           type="button"
-          className="ui-link admin-auth-mode-toggle"
+          className="admin-auth-mode-toggle"
           onClick={onSwitchToReset}
         >
           {AUTH_COPY.FORGOT_PASSWORD_TOGGLE}
