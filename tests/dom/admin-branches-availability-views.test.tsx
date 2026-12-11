@@ -292,16 +292,18 @@ describe('F18 Admin Locations & Availability DOM Views', () => {
       screen.getByText(ADMIN_CATALOG_COPY.LOCATIONS.BINTARO_UNRESOLVED_NOTE),
     ).toBeTruthy();
 
-    // Change WhatsApp -> preview shows normalized wa.me URL & save requires reverification check
+    // Change WhatsApp -> save requires reverification check without noisy preview box
     const waInput = screen.getByLabelText(/Nomor WhatsApp Cabang/i);
     fireEvent.change(waInput, { target: { value: '0819-1122-3344' } });
     expect(
-      screen.getByRole('link', { name: 'https://wa.me/6281911223344' }),
-    ).toBeTruthy();
+      screen.queryByRole('link', { name: 'https://wa.me/6281911223344' }),
+    ).toBeNull();
 
-    fireEvent.click(
-      screen.getByRole('button', { name: /Simpan Pengaturan Cabang/i }),
-    );
+    const saveButtons = screen.getAllByRole('button', { name: 'Simpan' });
+    const saveProfileBtn = saveButtons[0]!;
+    const saveHoursBtn = saveButtons[1]!;
+
+    fireEvent.click(saveProfileBtn);
     expect(
       (
         await screen.findAllByText(
@@ -314,9 +316,9 @@ describe('F18 Admin Locations & Availability DOM Views', () => {
     fireEvent.click(
       screen.getByLabelText(ADMIN_CATALOG_COPY.LOCATIONS.WA_REVERIFY_LABEL),
     );
-    fireEvent.click(
-      screen.getByRole('button', { name: /Simpan Pengaturan Cabang/i }),
-    );
+    fireEvent.click(saveProfileBtn);
+    expect(updateBranchMock).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Ya, Simpan' }));
 
     await waitFor(() => expect(updateBranchMock).toHaveBeenCalledTimes(1));
     expect(invalidateSpy).toHaveBeenCalledWith({
@@ -333,9 +335,7 @@ describe('F18 Admin Locations & Availability DOM Views', () => {
     fireEvent.change(screen.getByLabelText('Tutup (Senin)'), {
       target: { value: '02:00' },
     });
-    fireEvent.click(
-      screen.getByRole('button', { name: /Simpan Jam Mingguan/i }),
-    );
+    fireEvent.click(saveHoursBtn);
     expect(
       (
         await screen.findAllByText(
@@ -396,6 +396,22 @@ describe('F18 Admin Locations & Availability DOM Views', () => {
     expect(screen.queryByLabelText(/Harga Dasar/i)).toBeNull();
     expect(screen.queryByLabelText(/Override Cabang/i)).toBeNull();
 
+    const staffTable = screen.getByRole('table');
+    expect(
+      within(staffTable)
+        .getAllByRole('columnheader')
+        .map((header) => header.textContent),
+    ).toEqual([
+      '',
+      'Produk & Varian',
+      'Cabang',
+      'Tampil',
+      'Status',
+      'Stok',
+      'Harga',
+      'Aksi',
+    ]);
+
     // Select all visible SKUs and submit bulk
     fireEvent.click(
       screen.getByRole('button', { name: /Pilih Semua di Halaman/i }),
@@ -429,12 +445,32 @@ describe('F18 Admin Locations & Availability DOM Views', () => {
       </QueryClientProvider>,
     );
 
+    const ownerTable = screen.getByRole('table');
+    expect(
+      within(ownerTable)
+        .getAllByRole('columnheader')
+        .map((header) => header.textContent),
+    ).toEqual([
+      '',
+      'Produk & Varian',
+      'Cabang',
+      'Tampil',
+      'Status',
+      'Stok',
+      'Harga Dasar (Rp)',
+      'Override (Rp)',
+      'Aksi',
+    ]);
+
     const baseInputs = screen.getAllByLabelText(/Harga Dasar \(Rp\)/i);
     expect(baseInputs.length).toBe(2);
     fireEvent.change(baseInputs[0]!, { target: { value: '135000' } });
-    fireEvent.click(
-      screen.getAllByRole('button', { name: /Simpan Baris/i })[0]!,
-    );
+    const firstSaveBtn = screen.getAllByRole('button', {
+      name: 'Simpan',
+    })[0]!;
+    expect(firstSaveBtn.textContent).toBe('');
+    fireEvent.click(firstSaveBtn);
+    fireEvent.click(screen.getByRole('button', { name: 'Ya, Simpan' }));
 
     expect(
       await screen.findByText(

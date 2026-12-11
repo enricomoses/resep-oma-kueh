@@ -1,6 +1,8 @@
 'use client';
 
+import { Checkbox } from '@/components/ui/checkbox';
 import { ADMIN_CATALOG_COPY } from '@/constants/admin-catalog.constant';
+import { cn } from '@/utils';
 
 interface AdminBranchFulfillmentBoxProps {
   allowPickup: boolean;
@@ -10,9 +12,10 @@ interface AdminBranchFulfillmentBoxProps {
   onAllowPickupChange: (checked: boolean) => void;
   onAllowDeliveryChange: (checked: boolean) => void;
   onFulfillmentReviewedChange: (checked: boolean) => void;
+  className?: string;
 }
 
-/** Fulfillment mode switches (pickup/delivery) with mandatory owner production review check. */
+/** Fulfillment mode switches (pickup/delivery) with conditional owner production review check. */
 export function AdminBranchFulfillmentBox({
   allowPickup,
   allowDelivery,
@@ -21,48 +24,39 @@ export function AdminBranchFulfillmentBox({
   onAllowPickupChange,
   onAllowDeliveryChange,
   onFulfillmentReviewedChange,
+  className,
 }: AdminBranchFulfillmentBoxProps) {
   return (
-    <div className="admin-fulfillment-box">
-      <p className="admin-row-title">Pengaturan Fulfillment</p>
-      <p className="admin-section-subtitle">
-        {ADMIN_CATALOG_COPY.LOCATIONS.FULFILLMENT_SAFETY_NOTE}
-      </p>
+    <div className={cn('admin-loc-fulfillment', className)}>
+      <div className="admin-loc-fulfillment-options">
+        <Checkbox
+          className="admin-loc-toggle-option"
+          checked={allowPickup}
+          onChange={(event) => onAllowPickupChange(event.target.checked)}
+          label="Izinkan Pickup Cabang"
+        />
 
-      <div className="admin-inline-actions">
-        <label className="admin-checkbox-label">
-          <input
-            type="checkbox"
-            checked={allowPickup}
-            onChange={(event) => onAllowPickupChange(event.target.checked)}
-          />
-          <span>Izinkan Pickup Cabang</span>
-        </label>
-
-        <label className="admin-checkbox-label">
-          <input
-            type="checkbox"
-            checked={allowDelivery}
-            onChange={(event) => onAllowDeliveryChange(event.target.checked)}
-          />
-          <span>Izinkan Delivery Cabang</span>
-        </label>
+        <Checkbox
+          className="admin-loc-toggle-option"
+          checked={allowDelivery}
+          onChange={(event) => onAllowDeliveryChange(event.target.checked)}
+          label="Izinkan Delivery Cabang"
+        />
       </div>
 
       {allowPickup || allowDelivery ? (
-        <div className="admin-confirm-box">
-          <label className="admin-checkbox-label">
-            <input
-              type="checkbox"
-              checked={fulfillmentReviewed}
-              onChange={(event) =>
-                onFulfillmentReviewedChange(event.target.checked)
-              }
-            />
-            <span>{ADMIN_CATALOG_COPY.LOCATIONS.FULFILLMENT_REVIEW_LABEL}</span>
-          </label>
+        <div className="admin-loc-confirm-strip">
+          <Checkbox
+            checked={fulfillmentReviewed}
+            onChange={(event) =>
+              onFulfillmentReviewedChange(event.target.checked)
+            }
+            label={ADMIN_CATALOG_COPY.LOCATIONS.FULFILLMENT_REVIEW_LABEL}
+          />
           {reviewError ? (
-            <p className="admin-field-error">{reviewError}</p>
+            <p className="admin-field-error" role="alert">
+              {reviewError}
+            </p>
           ) : null}
         </div>
       ) : null}

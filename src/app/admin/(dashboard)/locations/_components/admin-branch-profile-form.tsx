@@ -1,9 +1,8 @@
 'use client';
 
-import { MapPin } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 
-import { AdminSectionHeader } from '@/app/admin/(dashboard)/_components/admin-section-header';
+import { ConfirmDialog } from '@/components/common/feedback/confirm-dialog';
 import { StatusIndicator } from '@/components/common/status/status-indicator';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -18,7 +17,6 @@ import type {
 } from '@/types/admin-catalog';
 import { cn } from '@/utils';
 import {
-  buildWhatsappTargetUrl,
   isAllowedMapsUrl,
   normalizeWhatsappDigits,
 } from '@/utils/admin-branches';
@@ -36,7 +34,7 @@ interface AdminBranchProfileFormProps {
   className?: string;
 }
 
-/** Form card for editing branch profile, address, WhatsApp routing, and fulfillment settings. */
+/** Form card for editing branch profile, contact routing, and fulfillment settings. */
 export function AdminBranchProfileForm({
   branch,
   isPending,
@@ -60,9 +58,10 @@ export function AdminBranchProfileForm({
   );
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [formError, setFormError] = useState<string | null>(null);
+  const [pendingPayload, setPendingPayload] =
+    useState<UpdateAdminBranchInput | null>(null);
 
   const normalizedWa = normalizeWhatsappDigits(whatsappNumber);
-  const waTargetPreview = buildWhatsappTargetUrl(whatsappNumber);
   const whatsappChanged =
     normalizedWa !== null && normalizedWa !== branch.whatsappNumber;
   const enablesFulfillment =
@@ -130,196 +129,220 @@ export function AdminBranchProfileForm({
       return;
     }
 
-    await onSave(parsed.data);
+    setPendingPayload(parsed.data);
+  }
+
+  async function handleConfirmSave() {
+    if (!pendingPayload) return;
+    const payload = pendingPayload;
+    await onSave(payload);
+    setPendingPayload(null);
   }
 
   return (
-    <Card tone="surface" className={cn('admin-locations-panel', className)}>
-      <AdminSectionHeader
-        headingAs="h3"
-        titleClassName="admin-loc-panel-title"
-        title={
-          <>
-            <MapPin size={18} aria-hidden="true" />
-            <span>Profil &amp; Pengaturan {branch.name}</span>
-          </>
-        }
-        description={
-          <>
-            Kode cabang permanen: <code>{branch.code}</code>
-          </>
-        }
-        actions={
-          <StatusIndicator
-            tone={branch.readiness.hasConfirmedAddress ? 'success' : 'accent'}
-            label={
-              branch.readiness.hasConfirmedAddress
-                ? 'Alamat Terkonfirmasi'
-                : 'Alamat Belum Ditetapkan'
-            }
-          />
-        }
-      />
+    <Card tone="surface" className={cn('admin-loc-profile-card', className)}>
+      <header className="admin-loc-card-header">
+        <div className="admin-loc-card-heading">
+          <h3 className="admin-loc-card-title">Profil Cabang {branch.name}</h3>
+          <code className="admin-loc-code">{branch.code}</code>
+        </div>
+        <StatusIndicator
+          tone={branch.readiness.hasConfirmedAddress ? 'success' : 'accent'}
+          label={
+            branch.readiness.hasConfirmedAddress
+              ? 'Alamat Terkonfirmasi'
+              : 'Alamat Belum Ditetapkan'
+          }
+        />
+      </header>
 
-      {formError ? <Feedback tone="error" title={formError} announce /> : null}
-      {serverError ? (
-        <Feedback tone="error" title={serverError} announce />
+      {formError || serverError ? (
+        <div className="admin-loc-card-alerts">
+          {formError ? (
+            <Feedback tone="error" title={formError} announce />
+          ) : null}
+          {serverError ? (
+            <Feedback tone="error" title={serverError} announce />
+          ) : null}
+        </div>
       ) : null}
 
       <form
         onSubmit={(event) => void handleSubmit(event)}
-        className="admin-location-form"
+        className="admin-loc-profile-form"
       >
-        <div className="admin-loc-form-group">
-          <h4 className="admin-loc-group-label">Identitas &amp; Lokasi</h4>
-          <div className="admin-loc-grid-2">
+        <div className="admin-loc-form-row">
+          <h4 className="admin-loc-row-label">Informasi Cabang</h4>
+          <div className="admin-loc-row-fields">
+            <div className="admin-loc-identity-grid">
+              <FormField
+                id={`branch-name-${branch.id}`}
+                label="Nama Cabang"
+                required
+                error={mergedFieldErrors.name?.[0]}
+              >
+                {(fieldProps) => (
+                  <Input
+                    {...fieldProps}
+                    value={name}
+                    onChange={(event) => setName(event.target.value)}
+                  />
+                )}
+              </FormField>
+
+              <FormField
+                id={`branch-city-${branch.id}`}
+                label="Kota"
+                required
+                error={mergedFieldErrors.city?.[0]}
+              >
+                {(fieldProps) => (
+                  <Input
+                    {...fieldProps}
+                    value={city}
+                    onChange={(event) => setCity(event.target.value)}
+                  />
+                )}
+              </FormField>
+
+              <FormField
+                id={`branch-sort-${branch.id}`}
+                label="Urutan"
+                error={mergedFieldErrors.sortOrder?.[0]}
+              >
+                {(fieldProps) => (
+                  <Input
+                    {...fieldProps}
+                    type="number"
+                    min={0}
+                    max={10000}
+                    className="admin-loc-sort-input"
+                    value={sortOrder}
+                    onChange={(event) => setSortOrder(event.target.value)}
+                  />
+                )}
+              </FormField>
+            </div>
+
             <FormField
-              id={`branch-name-${branch.id}`}
-              label="Nama Cabang"
-              required
-              error={mergedFieldErrors.name?.[0]}
+              id={`branch-address-${branch.id}`}
+              label="Alamat Cabang"
+              error={mergedFieldErrors.address?.[0]}
             >
               {(fieldProps) => (
-                <Input
+                <Textarea
                   {...fieldProps}
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
+                  rows={2}
+                  placeholder={
+                    branch.code === 'bintaro'
+                      ? 'Belum ditetapkan'
+                      : 'Masukkan alamat lengkap cabang'
+                  }
+                  value={address}
+                  onChange={(event) => setAddress(event.target.value)}
                 />
               )}
             </FormField>
 
             <FormField
-              id={`branch-city-${branch.id}`}
-              label="Kota"
-              required
-              error={mergedFieldErrors.city?.[0]}
+              id={`branch-desc-${branch.id}`}
+              label="Deskripsi Cabang"
+              error={mergedFieldErrors.description?.[0]}
             >
               {(fieldProps) => (
-                <Input
+                <Textarea
                   {...fieldProps}
-                  value={city}
-                  onChange={(event) => setCity(event.target.value)}
+                  rows={2}
+                  placeholder="Deskripsi singkat cabang (opsional)"
+                  value={description}
+                  onChange={(event) => setDescription(event.target.value)}
                 />
               )}
             </FormField>
           </div>
+        </div>
 
-          <FormField
-            id={`branch-address-${branch.id}`}
-            label="Alamat Cabang"
-            helper={
-              branch.code === 'bintaro'
-                ? 'Biarkan kosong hingga alamat Bintaro resmi dikonfirmasi Owner.'
-                : 'Alamat Surabaya resmi telah dikonfirmasi.'
-            }
-            error={mergedFieldErrors.address?.[0]}
-          >
-            {(fieldProps) => (
-              <Textarea
-                {...fieldProps}
-                rows={2}
-                value={address}
-                onChange={(event) => setAddress(event.target.value)}
+        <div className="admin-loc-form-row">
+          <h4 className="admin-loc-row-label">Kontak &amp; Peta</h4>
+          <div className="admin-loc-row-fields">
+            <div className="admin-loc-contact-grid">
+              <AdminBranchWhatsappField
+                branchId={branch.id}
+                whatsappNumber={whatsappNumber}
+                whatsappChanged={whatsappChanged}
+                confirmWhatsappChange={confirmWhatsappChange}
+                whatsappError={mergedFieldErrors.whatsappNumber?.[0]}
+                confirmError={mergedFieldErrors.confirmWhatsappChange?.[0]}
+                onWhatsappChange={(value) => {
+                  setWhatsappNumber(value);
+                  setConfirmWhatsappChange(false);
+                }}
+                onConfirmChange={setConfirmWhatsappChange}
               />
-            )}
-          </FormField>
 
-          <div className="admin-loc-grid-2">
-            <FormField
-              id={`branch-maps-${branch.id}`}
-              label="Tautan Google Maps (HTTPS)"
-              helper="Hanya domain resmi Google Maps HTTPS (maps.google.com, www.google.com/maps, maps.app.goo.gl)."
-              error={mergedFieldErrors.mapsUrl?.[0]}
-            >
-              {(fieldProps) => (
-                <Input
-                  {...fieldProps}
-                  type="url"
-                  placeholder="https://maps.google.com/?q=..."
-                  value={mapsUrl}
-                  onChange={(event) => setMapsUrl(event.target.value)}
-                />
-              )}
-            </FormField>
-
-            <FormField
-              id={`branch-sort-${branch.id}`}
-              label="Urutan Tampil"
-              error={mergedFieldErrors.sortOrder?.[0]}
-            >
-              {(fieldProps) => (
-                <Input
-                  {...fieldProps}
-                  type="number"
-                  min={0}
-                  max={10000}
-                  value={sortOrder}
-                  onChange={(event) => setSortOrder(event.target.value)}
-                />
-              )}
-            </FormField>
+              <FormField
+                id={`branch-maps-${branch.id}`}
+                label="Tautan Google Maps"
+                error={mergedFieldErrors.mapsUrl?.[0]}
+              >
+                {(fieldProps) => (
+                  <Input
+                    {...fieldProps}
+                    type="url"
+                    placeholder="https://maps.google.com/?q=..."
+                    value={mapsUrl}
+                    onChange={(event) => setMapsUrl(event.target.value)}
+                  />
+                )}
+              </FormField>
+            </div>
           </div>
-
-          <FormField
-            id={`branch-desc-${branch.id}`}
-            label="Deskripsi Cabang"
-            error={mergedFieldErrors.description?.[0]}
-          >
-            {(fieldProps) => (
-              <Textarea
-                {...fieldProps}
-                rows={2}
-                value={description}
-                onChange={(event) => setDescription(event.target.value)}
-              />
-            )}
-          </FormField>
         </div>
 
-        <div className="admin-loc-form-group">
-          <h4 className="admin-loc-group-label">Routing WhatsApp</h4>
-          <AdminBranchWhatsappField
-            branchId={branch.id}
-            whatsappNumber={whatsappNumber}
-            waTargetPreview={waTargetPreview}
-            whatsappChanged={whatsappChanged}
-            confirmWhatsappChange={confirmWhatsappChange}
-            whatsappError={mergedFieldErrors.whatsappNumber?.[0]}
-            confirmError={mergedFieldErrors.confirmWhatsappChange?.[0]}
-            onWhatsappChange={(value) => {
-              setWhatsappNumber(value);
-              setConfirmWhatsappChange(false);
-            }}
-            onConfirmChange={setConfirmWhatsappChange}
-          />
+        <div className="admin-loc-form-row">
+          <h4 className="admin-loc-row-label">Layanan Fulfillment</h4>
+          <div className="admin-loc-row-fields">
+            <AdminBranchFulfillmentBox
+              allowPickup={allowPickup}
+              allowDelivery={allowDelivery}
+              fulfillmentReviewed={fulfillmentReviewed}
+              reviewError={
+                mergedFieldErrors.fulfillmentReviewedForProduction?.[0]
+              }
+              onAllowPickupChange={setAllowPickup}
+              onAllowDeliveryChange={setAllowDelivery}
+              onFulfillmentReviewedChange={setFulfillmentReviewed}
+            />
+          </div>
         </div>
 
-        <div className="admin-loc-form-group">
-          <AdminBranchFulfillmentBox
-            allowPickup={allowPickup}
-            allowDelivery={allowDelivery}
-            fulfillmentReviewed={fulfillmentReviewed}
-            reviewError={
-              mergedFieldErrors.fulfillmentReviewedForProduction?.[0]
-            }
-            onAllowPickupChange={setAllowPickup}
-            onAllowDeliveryChange={setAllowDelivery}
-            onFulfillmentReviewedChange={setFulfillmentReviewed}
-          />
-        </div>
-
-        <div className="admin-loc-form-footer">
+        <div className="admin-loc-card-footer">
           <Button
             type="submit"
             variant="primary"
             size="sm"
             loading={isPending}
-            loadingLabel="Menyimpan pengaturan cabang..."
+            loadingLabel="Menyimpan..."
           >
-            <span>Simpan Pengaturan Cabang</span>
+            <span>Simpan</span>
           </Button>
         </div>
       </form>
+
+      <ConfirmDialog
+        open={pendingPayload !== null}
+        onOpenChange={(open) => {
+          if (!open && !isPending) {
+            setPendingPayload(null);
+          }
+        }}
+        title="Simpan pengaturan cabang?"
+        description={`Perubahan profil cabang ${branch.name} akan langsung diterapkan.`}
+        confirmLabel="Ya, Simpan"
+        loadingLabel="Menyimpan..."
+        isLoading={isPending}
+        onConfirm={() => void handleConfirmSave()}
+      />
     </Card>
   );
 }

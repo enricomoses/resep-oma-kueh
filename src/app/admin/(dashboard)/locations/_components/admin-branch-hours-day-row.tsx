@@ -2,10 +2,7 @@
 
 import { RotateCcw } from 'lucide-react';
 
-import { StatusIndicator } from '@/components/common/status/status-indicator';
-import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/utils';
 
@@ -21,35 +18,92 @@ interface AdminBranchHoursDayRowProps {
   branchId: string;
   label: string;
   day: BranchHourDayDraft;
-  preview: string;
   dayError?: string;
   onUpdate: (patch: Partial<BranchHourDayDraft>) => void;
   className?: string;
 }
 
+/** Single day row in the weekly operating hours schedule table. */
 export function AdminBranchHoursDayRow({
   branchId,
   label,
   day,
-  preview,
   dayError,
   onUpdate,
   className,
 }: AdminBranchHoursDayRowProps) {
-  const previewTone = day.isClosed
-    ? 'neutral'
-    : day.opensAt.trim() && day.closesAt.trim()
-      ? 'success'
-      : 'accent';
+  const errorId = dayError
+    ? `hour-error-${branchId}-${day.dayOfWeek}`
+    : undefined;
+  const hasSchedule =
+    day.isClosed || day.opensAt.trim() !== '' || day.closesAt.trim() !== '';
 
   return (
-    <li className={cn('admin-hours-row', className)}>
-      <div className="admin-hours-day-header">
+    <tr
+      className={cn(
+        'admin-hours-tr',
+        day.isClosed && 'admin-hours-tr--closed',
+        className,
+      )}
+    >
+      <th scope="row" className="admin-hours-cell-day">
         <span className="admin-hours-day-name">{label}</span>
-        <StatusIndicator tone={previewTone} label={preview} />
-      </div>
+      </th>
 
-      <div className="admin-hours-controls">
+      <td className="admin-hours-cell-time">
+        <div className="admin-hours-time-range">
+          <Input
+            id={`hour-open-${branchId}-${day.dayOfWeek}`}
+            sizeVariant="compact"
+            type="text"
+            inputMode="numeric"
+            placeholder="09:00"
+            aria-label={`Buka (${label})`}
+            aria-invalid={dayError ? true : undefined}
+            aria-describedby={errorId}
+            className="admin-hours-time-input"
+            value={day.opensAt}
+            disabled={day.isClosed}
+            onChange={(event) => onUpdate({ opensAt: event.target.value })}
+          />
+          <span className="admin-hours-time-sep" aria-hidden="true">
+            –
+          </span>
+          <Input
+            id={`hour-close-${branchId}-${day.dayOfWeek}`}
+            sizeVariant="compact"
+            type="text"
+            inputMode="numeric"
+            placeholder="17:00"
+            aria-label={`Tutup (${label})`}
+            aria-invalid={dayError ? true : undefined}
+            aria-describedby={errorId}
+            className="admin-hours-time-input"
+            value={day.closesAt}
+            disabled={day.isClosed}
+            onChange={(event) => onUpdate({ closesAt: event.target.value })}
+          />
+        </div>
+        {dayError ? (
+          <p id={errorId} className="admin-hours-row-error" role="alert">
+            {dayError}
+          </p>
+        ) : null}
+      </td>
+
+      <td className="admin-hours-cell-note">
+        <Input
+          id={`hour-note-${branchId}-${day.dayOfWeek}`}
+          sizeVariant="compact"
+          type="text"
+          placeholder="Catatan opsional"
+          aria-label={`Catatan (${label})`}
+          value={day.note}
+          onChange={(event) => onUpdate({ note: event.target.value })}
+        />
+      </td>
+
+      <td className="admin-hours-cell-closed">
         <Checkbox
           label="Tutup"
           checked={day.isClosed}
@@ -62,64 +116,15 @@ export function AdminBranchHoursDayRow({
             });
           }}
         />
+      </td>
 
-        <FormField
-          id={`hour-open-${branchId}-${day.dayOfWeek}`}
-          label={`Buka (${label})`}
-          error={dayError}
-        >
-          {(fieldProps) => (
-            <Input
-              {...fieldProps}
-              sizeVariant="compact"
-              type="text"
-              inputMode="numeric"
-              placeholder="09:00"
-              value={day.opensAt}
-              disabled={day.isClosed}
-              onChange={(event) => onUpdate({ opensAt: event.target.value })}
-            />
-          )}
-        </FormField>
-
-        <FormField
-          id={`hour-close-${branchId}-${day.dayOfWeek}`}
-          label={`Tutup (${label})`}
-        >
-          {(fieldProps) => (
-            <Input
-              {...fieldProps}
-              sizeVariant="compact"
-              type="text"
-              inputMode="numeric"
-              placeholder="17:00"
-              value={day.closesAt}
-              disabled={day.isClosed}
-              onChange={(event) => onUpdate({ closesAt: event.target.value })}
-            />
-          )}
-        </FormField>
-
-        <FormField
-          id={`hour-note-${branchId}-${day.dayOfWeek}`}
-          label={`Catatan (${label})`}
-        >
-          {(fieldProps) => (
-            <Input
-              {...fieldProps}
-              sizeVariant="compact"
-              type="text"
-              placeholder="Opsional, mis. Jam pickup"
-              value={day.note}
-              onChange={(event) => onUpdate({ note: event.target.value })}
-            />
-          )}
-        </FormField>
-
-        <Button
+      <td className="admin-hours-cell-action">
+        <button
           type="button"
-          variant="ghost"
-          size="sm"
+          className="admin-hours-reset-btn"
+          disabled={!hasSchedule}
+          aria-label={`Kosongkan jam ${label}`}
+          title="Kosongkan jam"
           onClick={() =>
             onUpdate({
               isClosed: false,
@@ -128,10 +133,9 @@ export function AdminBranchHoursDayRow({
             })
           }
         >
-          <RotateCcw size={14} aria-hidden="true" />
-          <span>Belum Konfirmasi</span>
-        </Button>
-      </div>
-    </li>
+          <RotateCcw size={15} aria-hidden="true" />
+        </button>
+      </td>
+    </tr>
   );
 }

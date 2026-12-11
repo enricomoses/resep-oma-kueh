@@ -47,65 +47,107 @@ export function AdminLocationsSkeleton({
       </div>
 
       <div className="admin-locations-stack">
-        <Card tone="surface" className="admin-locations-panel">
-          <div className="admin-section-header">
-            <div className="admin-skel-header-copy">
-              <Skeleton width="13rem" height="1.125rem" />
-              <Skeleton width="10rem" height="0.875rem" />
+        <Card tone="surface" className="admin-loc-profile-card">
+          <div className="admin-loc-card-header">
+            <div className="admin-loc-card-heading">
+              <Skeleton width="12rem" height="1.25rem" />
+              <Skeleton width="4.5rem" height="1.375rem" radius="sm" />
             </div>
             <Skeleton width="8.5rem" height="0.875rem" />
           </div>
 
-          <div className="admin-location-form">
-            <div className="admin-loc-form-group">
-              <Skeleton width="8rem" height="0.75rem" />
-              <div className="admin-loc-grid-2">
-                <AdminFieldSkeleton labelWidth="6rem" inputHeight="3rem" />
-                <AdminFieldSkeleton labelWidth="4rem" inputHeight="3rem" />
-              </div>
-              <Skeleton width="100%" height="4.5rem" radius="md" />
-            </div>
-
-            <div className="admin-loc-form-group">
-              <Skeleton width="8rem" height="0.75rem" />
-              <Skeleton width="100%" height="3rem" radius="md" />
-              <div className="admin-wa-preview-box">
-                <Skeleton width="15rem" height="0.875rem" />
+          <div className="admin-loc-profile-form">
+            <div className="admin-loc-form-row">
+              <Skeleton width="7.5rem" height="0.9375rem" />
+              <div className="admin-loc-row-fields">
+                <div className="admin-loc-identity-grid">
+                  <AdminFieldSkeleton labelWidth="6rem" inputHeight="3rem" />
+                  <AdminFieldSkeleton labelWidth="3.5rem" inputHeight="3rem" />
+                  <AdminFieldSkeleton labelWidth="3.5rem" inputHeight="3rem" />
+                </div>
+                <Skeleton width="100%" height="4.5rem" radius="md" />
+                <Skeleton width="100%" height="4.5rem" radius="md" />
               </div>
             </div>
 
-            <div className="admin-loc-form-footer">
+            <div className="admin-loc-form-row">
+              <Skeleton width="6.5rem" height="0.9375rem" />
+              <div className="admin-loc-row-fields">
+                <div className="admin-loc-contact-grid">
+                  <AdminFieldSkeleton labelWidth="9rem" inputHeight="3rem" />
+                  <AdminFieldSkeleton labelWidth="8rem" inputHeight="3rem" />
+                </div>
+              </div>
+            </div>
+
+            <div className="admin-loc-form-row">
+              <Skeleton width="8rem" height="0.9375rem" />
+              <div className="admin-loc-row-fields">
+                <div className="admin-loc-fulfillment-options">
+                  <Skeleton width="100%" height="2.75rem" radius="md" />
+                  <Skeleton width="100%" height="2.75rem" radius="md" />
+                </div>
+              </div>
+            </div>
+
+            <div className="admin-loc-card-footer">
               <Skeleton width="12.5rem" height="2.5rem" radius="pill" />
             </div>
           </div>
         </Card>
 
-        <Card tone="surface" className="admin-locations-panel">
-          <div className="admin-section-header">
-            <div className="admin-skel-header-copy">
-              <Skeleton width="15rem" height="1.125rem" />
-              <Skeleton width="min(26rem, 90%)" height="0.875rem" />
-            </div>
-            <Skeleton width="8rem" height="0.875rem" />
+        <Card tone="surface" className="admin-loc-hours-card">
+          <div className="admin-loc-card-header">
+            <Skeleton width="13rem" height="1.25rem" />
+            <Skeleton width="7.5rem" height="0.875rem" />
           </div>
 
-          <ul className="admin-hours-list">
-            {Array.from({ length: 7 }, (_, dayIdx) => (
-              <li key={dayIdx} className="admin-hours-row">
-                <div className="admin-hours-day-header">
-                  <Skeleton width="4.5rem" height="0.9375rem" />
-                  <Skeleton width="6.5rem" height="0.8125rem" />
-                </div>
-                <div className="admin-hours-controls">
-                  <Skeleton width="4rem" height="1.25rem" />
-                  <Skeleton width="100%" height="2.5rem" radius="md" />
-                  <Skeleton width="100%" height="2.5rem" radius="md" />
-                  <Skeleton width="100%" height="2.5rem" radius="md" />
-                  <Skeleton width="8.5rem" height="2.25rem" radius="pill" />
-                </div>
-              </li>
-            ))}
-          </ul>
+          <table className="admin-hours-table" aria-hidden="true">
+            <thead>
+              <tr>
+                <th className="admin-hours-col-day">
+                  <Skeleton width="2.5rem" height="0.75rem" />
+                </th>
+                <th className="admin-hours-col-time">
+                  <Skeleton width="7rem" height="0.75rem" />
+                </th>
+                <th className="admin-hours-col-note">
+                  <Skeleton width="4rem" height="0.75rem" />
+                </th>
+                <th className="admin-hours-col-closed">
+                  <Skeleton width="3rem" height="0.75rem" />
+                </th>
+                <th className="admin-hours-col-action" />
+              </tr>
+            </thead>
+            <tbody>
+              {Array.from({ length: 7 }, (_, dayIdx) => (
+                <tr key={dayIdx} className="admin-hours-tr">
+                  <th scope="row" className="admin-hours-cell-day">
+                    <Skeleton width="4rem" height="0.875rem" />
+                  </th>
+                  <td className="admin-hours-cell-time">
+                    <div className="admin-hours-time-range">
+                      <Skeleton width="5.5rem" height="2.375rem" radius="md" />
+                      <Skeleton width="5.5rem" height="2.375rem" radius="md" />
+                    </div>
+                  </td>
+                  <td className="admin-hours-cell-note">
+                    <Skeleton width="100%" height="2.375rem" radius="md" />
+                  </td>
+                  <td className="admin-hours-cell-closed">
+                    <Skeleton width="4rem" height="1.25rem" />
+                  </td>
+                  <td className="admin-hours-cell-action" />
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          <div className="admin-loc-card-footer admin-loc-card-footer--split">
+            <Skeleton width="12rem" height="0.875rem" />
+            <Skeleton width="10.5rem" height="2.5rem" radius="pill" />
+          </div>
         </Card>
       </div>
     </AdminSkeletonFrame>

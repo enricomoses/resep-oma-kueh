@@ -1,9 +1,8 @@
 'use client';
 
-import { Clock } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 
-import { AdminSectionHeader } from '@/app/admin/(dashboard)/_components/admin-section-header';
+import { ConfirmDialog } from '@/components/common/feedback/confirm-dialog';
 import { StatusIndicator } from '@/components/common/status/status-indicator';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -47,19 +46,6 @@ function buildInitialDays(branch: AdminBranchItem): DayDraft[] {
   });
 }
 
-function resolveDayPreview(day: DayDraft): string {
-  if (day.isClosed) {
-    return 'Tutup';
-  }
-  if (!day.opensAt.trim() && !day.closesAt.trim()) {
-    return 'Sesuai konfirmasi';
-  }
-  if (day.opensAt.trim() && day.closesAt.trim()) {
-    return `${day.opensAt.trim()} – ${day.closesAt.trim()}`;
-  }
-  return 'Belum lengkap';
-}
-
 export function AdminBranchHoursEditor({
   branch,
   isPending,
@@ -70,6 +56,8 @@ export function AdminBranchHoursEditor({
   const [days, setDays] = useState<DayDraft[]>(() => buildInitialDays(branch));
   const [validationError, setValidationError] = useState<string | null>(null);
   const [dayErrors, setDayErrors] = useState<Record<number, string>>({});
+  const [pendingPayload, setPendingPayload] =
+    useState<ReplaceBranchHoursInput | null>(null);
 
   function updateDay(dayOfWeek: number, patch: Partial<DayDraft>) {
     setDays((prev) =>
@@ -141,71 +129,113 @@ export function AdminBranchHoursEditor({
       return;
     }
 
-    await onSaveHours(parsed.data);
+    setPendingPayload(parsed.data);
+  }
+
+  async function handleConfirmSave() {
+    if (!pendingPayload) return;
+    const payload = pendingPayload;
+    await onSaveHours(payload);
+    setPendingPayload(null);
   }
 
   return (
-    <Card tone="surface" className={cn('admin-locations-panel', className)}>
-      <AdminSectionHeader
-        headingAs="h3"
-        titleClassName="admin-loc-panel-title"
-        title={
-          <>
-            <Clock size={18} aria-hidden="true" />
-            <span>Jam Operasional Mingguan ({branch.name})</span>
-          </>
-        }
-        description={ADMIN_CATALOG_COPY.LOCATIONS.UNKNOWN_HOURS_HINT}
-        actions={
-          <StatusIndicator
-            tone={branch.readiness.hasVerifiedHours ? 'success' : 'neutral'}
-            label={
-              branch.readiness.hasVerifiedHours
-                ? 'Sebagian/Semua Hari Terisi'
-                : 'Belum Dikonfirmasi'
-            }
-          />
-        }
-      />
+    <Card tone="surface" className={cn('admin-loc-hours-card', className)}>
+      <header className="admin-loc-card-header">
+        <div className="admin-loc-card-heading">
+          <h3 className="admin-loc-card-title">
+            Jam Operasional {branch.name}
+          </h3>
+        </div>
+        <StatusIndicator
+          tone={branch.readiness.hasVerifiedHours ? 'success' : 'neutral'}
+          label={
+            branch.readiness.hasVerifiedHours
+              ? 'Terjadwal'
+              : 'Belum Dikonfirmasi'
+          }
+        />
+      </header>
 
-      {validationError ? (
-        <Feedback tone="error" title={validationError} announce />
-      ) : null}
-
-      {serverError ? (
-        <Feedback tone="error" title={serverError} announce />
+      {validationError || serverError ? (
+        <div className="admin-loc-card-alerts">
+          {validationError ? (
+            <Feedback tone="error" title={validationError} announce />
+          ) : null}
+          {serverError ? (
+            <Feedback tone="error" title={serverError} announce />
+          ) : null}
+        </div>
       ) : null}
 
       <form
         onSubmit={(event) => void handleSubmit(event)}
-        className="admin-hours-form"
+        className="admin-loc-hours-form"
       >
-        <ul className="admin-hours-list">
-          {days.map((day) => (
-            <AdminBranchHoursDayRow
-              key={day.dayOfWeek}
-              branchId={branch.id}
-              label={ADMIN_DAY_OF_WEEK_LABELS[day.dayOfWeek] ?? ''}
-              day={day}
-              preview={resolveDayPreview(day)}
-              dayError={dayErrors[day.dayOfWeek]}
-              onUpdate={(patch) => updateDay(day.dayOfWeek, patch)}
-            />
-          ))}
-        </ul>
+        <table className="admin-hours-table">
+          <thead>
+            <tr>
+              <th scope="col" className="admin-hours-col-day">
+                Hari
+              </th>
+              <th scope="col" className="admin-hours-col-time">
+                Jam Buka – Tutup
+              </th>
+              <th scope="col" className="admin-hours-col-note">
+                Catatan
+              </th>
+              <th scope="col" className="admin-hours-col-closed">
+                Status
+              </th>
+              <th scope="col" className="admin-hours-col-action">
+                <span className="sr-only">Aksi</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {days.map((day) => (
+              <AdminBranchHoursDayRow
+                key={day.dayOfWeek}
+                branchId={branch.id}
+                label={ADMIN_DAY_OF_WEEK_LABELS[day.dayOfWeek] ?? ''}
+                day={day}
+                dayError={dayErrors[day.dayOfWeek]}
+                onUpdate={(patch) => updateDay(day.dayOfWeek, patch)}
+              />
+            ))}
+          </tbody>
+        </table>
 
-        <div className="admin-loc-form-footer">
+        <div className="admin-loc-card-footer admin-loc-card-footer--split">
+          <p className="admin-hours-footer-note">
+            Kosong = tampil &ldquo;Sesuai konfirmasi&rdquo;
+          </p>
           <Button
             type="submit"
             variant="primary"
             size="sm"
             loading={isPending}
-            loadingLabel="Menyimpan jam operasional..."
+            loadingLabel="Menyimpan..."
           >
-            <span>Simpan Jam Mingguan</span>
+            <span>Simpan</span>
           </Button>
         </div>
       </form>
+
+      <ConfirmDialog
+        open={pendingPayload !== null}
+        onOpenChange={(open) => {
+          if (!open && !isPending) {
+            setPendingPayload(null);
+          }
+        }}
+        title="Simpan jam operasional?"
+        description={`Jadwal operasional 7 hari cabang ${branch.name} akan langsung diperbarui.`}
+        confirmLabel="Ya, Simpan"
+        loadingLabel="Menyimpan..."
+        isLoading={isPending}
+        onConfirm={() => void handleConfirmSave()}
+      />
     </Card>
   );
 }
