@@ -52,24 +52,24 @@ const manifest = JSON.parse(
 const projectRef = 'a'.repeat(20);
 const plan = referencePlan(
   manifest,
-  { branches: [], contacts: null, has_demo: false },
+  { branches: [], contacts: null, has_unreviewed_published: false },
   projectRef,
 );
 assert.ok(
   referenceSnapshotSchema.safeParse({
     branches: [],
     contacts: null,
-    has_demo: false,
+    has_unreviewed_published: false,
   }).success,
   'valid empty reviewed target snapshot is accepted',
 );
 assert.ok(
   !referenceSnapshotSchema.safeParse({ branches: [], contacts: null }).success,
-  'missing DEMO audit result blocks reference apply',
+  'missing unreviewed-data audit result blocks reference apply',
 );
 assert.throws(
   () => referencePlan(manifest, { branches: [], contacts: null }, projectRef),
-  'missing DEMO verdict is never treated as production-safe',
+  'missing review audit verdict is never treated as production-safe',
 );
 assert.equal(
   plan.changes.length,
@@ -79,7 +79,7 @@ assert.equal(
 assert.throws(() =>
   referencePlan(
     manifest,
-    { branches: [], contacts: null, has_demo: true },
+    { branches: [], contacts: null, has_unreviewed_published: true },
     projectRef,
   ),
 );
@@ -116,7 +116,7 @@ validateApply({
 });
 assert.ok(
   !/delete|truncate|reset|seed\.sql/i.test(referenceSql(plan)),
-  'reviewed reference SQL cannot reset/delete/apply DEMO seed',
+  'reviewed reference SQL cannot reset/delete/apply seed.sql',
 );
 const offline = spawnSync(process.execPath, ['scripts/seed-reference.mjs'], {
   encoding: 'utf8',
@@ -153,7 +153,7 @@ const changes = {
       kind: 'update',
       field: 'name',
       before: { updated_at: timestamp },
-      after: 'DEMO $$ maintenance test',
+      after: 'Maintenance $$ probe',
     },
     {
       table: 'branches',
@@ -161,13 +161,13 @@ const changes = {
       kind: 'update',
       field: 'city',
       before: { updated_at: timestamp },
-      after: 'DEMO city test',
+      after: 'Maintenance city probe',
     },
   ],
 };
 const updateSql = referenceSql(changes, ['branches.name', 'branches.city']);
 const updated = sql(
-  `begin; ${updateSql} select name='DEMO $$ maintenance test' and city='DEMO city test' from public.branches where code='surabaya'; rollback;`,
+  `begin; ${updateSql} select name='Maintenance $$ probe' and city='Maintenance city probe' from public.branches where code='surabaya'; rollback;`,
 );
 assert.equal(
   updated,
@@ -204,5 +204,5 @@ for (const script of [
   );
 }
 console.log(
-  'PASS: real CLI generator failure preserved previous UTF-8 types, success atomic rename; offline reference target/digest/field/DEMO guards. Remote reads/apply NOT RUN.',
+  'PASS: real CLI generator failure preserved previous UTF-8 types, success atomic rename; offline reference target/digest/field/review guards. Remote reads/apply NOT RUN.',
 );

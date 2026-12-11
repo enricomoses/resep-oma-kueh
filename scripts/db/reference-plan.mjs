@@ -19,7 +19,7 @@ export const reviewedSchema = z.strictObject({
   }),
 });
 export const referenceSnapshotSchema = z.strictObject({
-  has_demo: z.boolean(),
+  has_unreviewed_published: z.boolean(),
   branches: z
     .array(
       z.strictObject({
@@ -41,9 +41,9 @@ export const referenceSnapshotSchema = z.strictObject({
     .nullable(),
 });
 export function referencePlan(manifest, current, projectRef) {
-  if (current.has_demo !== false)
+  if (current.has_unreviewed_published !== false)
     throw new Error(
-      'Target contains DEMO/pending published data; production reference apply is blocked.',
+      'Target contains unreviewed published data; production reference apply is blocked.',
     );
   const changes = [];
   for (const row of manifest.branches) {

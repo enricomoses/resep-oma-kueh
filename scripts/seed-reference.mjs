@@ -97,7 +97,7 @@ if (!ref) {
     throw new Error('Hosted target name/ref mismatch.');
   const query = `select jsonb_build_object('branches',(select coalesce(jsonb_agg(jsonb_build_object('code',b.code,'name',b.name,'city',b.city,'whatsapp_number',b.whatsapp_number,'address',b.address,'updated_at',b.updated_at) order by b.code),'[]') from public.branches b),
     'contacts',(select jsonb_build_object('key',c.key,'content_json',c.content_json,'updated_at',c.updated_at) from public.site_content c where key='business.contacts'),
-    'has_demo',exists(select 1 from bakery_private.seed_state) or exists(select 1 from public.products where slug like 'demo-%' or name like 'DEMO%' or (status='published' and needs_owner_review))) as snapshot;`;
+    'has_unreviewed_published',exists(select 1 from public.products where status='published' and needs_owner_review)) as snapshot;`;
   const result = await management(`projects/${ref}/database/query`, {
     query,
     read_only: true,

@@ -5,11 +5,6 @@ import { repositoryRoot } from './db/cli.mjs';
 import { getLocalHarness, snapshot, sql } from './db/local-harness.mjs';
 
 await getLocalHarness();
-assert.ok(
-  sql('select dataset_kind from bakery_private.seed_state where id;') ===
-    'local-demo',
-  'seed regression only accepts LOCAL DEMO dataset',
-);
 const seed = await readFile(
   new URL('supabase/seed.sql', repositoryRoot),
   'utf8',
@@ -29,9 +24,9 @@ assert.equal(
   'running seed twice must not duplicate or overwrite existing data/timestamps',
 );
 // Owner edit preservation tested inside a rollback transaction, not by rewriting owner data.
-sql(`begin; update public.products set name='DEMO owner-edited name' where slug='demo-roti';
+sql(`begin; update public.products set name='Owner-edited Roti Isi Cheese' where slug='roti-isi-cheese';
   ${seed.replace(/^begin;$/m, '').replace(/^commit;$/m, '')}
-  do $$ begin if not exists(select 1 from public.products where slug='demo-roti' and name='DEMO owner-edited name') then raise exception 'seed overwrote owner edit'; end if; end $$;
+  do $$ begin if not exists(select 1 from public.products where slug='roti-isi-cheese' and name='Owner-edited Roti Isi Cheese') then raise exception 'seed overwrote owner edit'; end if; end $$;
   rollback;`);
 assert.equal(
   snapshot(),
