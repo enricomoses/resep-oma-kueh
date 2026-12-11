@@ -15,22 +15,26 @@ export interface ModalSurfaceProps {
   onOpenChange: (open: boolean) => void;
   title: string;
   description?: string;
+  headerLeading?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
   initialFocusRef?: RefObject<HTMLElement | null>;
   className?: string;
   kind: 'dialog' | 'drawer';
+  side?: 'right' | 'left';
 }
 export function ModalSurface({
   open,
   onOpenChange,
   title,
   description,
+  headerLeading,
   children,
   footer,
   initialFocusRef,
   className,
   kind,
+  side = 'right',
 }: ModalSurfaceProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -42,6 +46,7 @@ export function ModalSurface({
       className={cn(
         'ui-modal',
         kind === 'drawer' && 'ui-modal--drawer',
+        kind === 'drawer' && side === 'left' && 'ui-modal--drawer-left',
         className,
       )}
       aria-labelledby={titleId}
@@ -67,15 +72,18 @@ export function ModalSurface({
     >
       <div className="ui-modal-inner">
         <header className="ui-modal-header">
-          <div>
-            <h2 id={titleId} className="ui-modal-title">
-              {title}
-            </h2>
-            {description ? (
-              <p id={descriptionId} className="ui-modal-description">
-                {description}
-              </p>
-            ) : null}
+          <div className="ui-modal-header-main">
+            {headerLeading ?? null}
+            <div className="ui-modal-header-copy">
+              <h2 id={titleId} className="ui-modal-title">
+                {title}
+              </h2>
+              {description ? (
+                <p id={descriptionId} className="ui-modal-description">
+                  {description}
+                </p>
+              ) : null}
+            </div>
           </div>
           <Button
             variant="ghost"

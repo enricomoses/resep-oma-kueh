@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import {
   Barlow_Condensed,
   Fraunces,
@@ -40,6 +40,12 @@ const publicEnv = getPublicEnvironment();
 const isNoIndex = isNoIndexDeployment({
   siteUrl: publicEnv.NEXT_PUBLIC_SITE_URL,
 });
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(publicEnv.NEXT_PUBLIC_SITE_URL),
