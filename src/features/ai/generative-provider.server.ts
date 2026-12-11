@@ -123,7 +123,10 @@ export function createGeminiChatAgent(options: {
   apiKey: string;
   model: string;
 }): GenerativeChatAgent {
-  const ai = new GoogleGenAI({ apiKey: options.apiKey });
+  const ai = new GoogleGenAI({
+    apiKey: options.apiKey,
+    apiVersion: 'v1beta',
+  });
   const thinkingConfig = buildThinkingConfigForModel(options.model);
 
   return {

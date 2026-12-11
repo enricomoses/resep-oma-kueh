@@ -395,9 +395,19 @@ export async function answerAskOmaChatWithMeta(
       err instanceof Error
         ? err.name.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32)
         : 'UnknownError';
-    const diagnosticReason = rawStatus
+    const safeDetail =
+      err instanceof Error
+        ? err.message
+            .replace(/AIza[0-9A-Za-z_-]{10,}/g, '[redacted]')
+            .replace(/https?:\/\/\S+/g, '[url]')
+            .replace(/\s+/g, ' ')
+            .trim()
+            .slice(0, 160)
+        : '';
+    const prefix = rawStatus
       ? `genai_http_${rawStatus}_${safeName}`
       : `genai_${safeName}`;
+    const diagnosticReason = safeDetail ? `${prefix}: ${safeDetail}` : prefix;
     throw new ChatUpstreamError(CHAT_COPY.OUTAGE_MESSAGE, diagnosticReason);
   } finally {
     await lease?.release();
