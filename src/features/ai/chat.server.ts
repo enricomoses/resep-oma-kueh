@@ -282,6 +282,7 @@ export async function answerAskOmaChatWithMeta(
       createGeminiChatAgent({
         apiKey: env.GOOGLE_GEN_AI_API_KEY ?? '',
         model: activeModel,
+        fallbackModels: CHAT_DEFAULTS.FALLBACK_MODELS,
       });
 
     const agentResult = await agent.run({
@@ -316,6 +317,8 @@ export async function answerAskOmaChatWithMeta(
       allowedPriceValues: allowedPrices,
     });
 
+    const resolvedModelName = agentResult.modelUsed ?? activeModel;
+
     if (!verification.ok) {
       if (verification.reason === 'unsafe_claim') {
         throw new ChatUpstreamError();
@@ -343,7 +346,7 @@ export async function answerAskOmaChatWithMeta(
           mode: 'google_genai',
           toolCallsCount: agentResult.toolResults.length,
           toolsUsed,
-          modelName: activeModel,
+          modelName: resolvedModelName,
         },
       };
     }
@@ -367,7 +370,7 @@ export async function answerAskOmaChatWithMeta(
         mode: 'google_genai',
         toolCallsCount: agentResult.toolResults.length,
         toolsUsed,
-        modelName: activeModel,
+        modelName: resolvedModelName,
       },
     };
   } catch (err) {

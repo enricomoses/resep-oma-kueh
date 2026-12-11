@@ -128,7 +128,7 @@ function makeEnv(
   return parseEnvironment(serverEnvironmentSchema, {
     APP_ENV: 'test',
     GOOGLE_GEN_AI_API_KEY: 'synthetic-gemini-api-key',
-    GOOGLE_GEN_AI_CHAT_MODEL: 'gemini-3.8-flash',
+    GOOGLE_GEN_AI_CHAT_MODEL: 'gemini-3.5-flash',
     ...overrides,
   });
 }
@@ -174,7 +174,7 @@ describe('Google GenAI Native Function Calling Agent & Orchestration', () => {
 
     const agent = createGeminiChatAgent({
       apiKey: 'synthetic-gemini-api-key',
-      model: 'gemini-3.8-flash',
+      model: 'gemini-3.5-flash',
     });
 
     const { answerAskOmaChatWithMeta } =
@@ -192,6 +192,7 @@ describe('Google GenAI Native Function Calling Agent & Orchestration', () => {
     );
 
     expect(result.meta.mode).toBe('google_genai');
+    expect(result.meta.modelName).toBe('gemini-3.5-flash');
     expect(result.meta.toolCallsCount).toBe(2);
     expect(result.data.operation).toBe('multi_tool');
     expect(result.data.answer).toContain('Chiffon Series');
@@ -200,10 +201,115 @@ describe('Google GenAI Native Function Calling Agent & Orchestration', () => {
     ).toBe(true);
     expect(result.data.items.some((i) => i.href === '/about')).toBe(true);
 
-    // Verify ThinkingLevel.MINIMAL was passed for token efficiency
+    // Verify ThinkingLevel.MINIMAL was passed for token efficiency on gemini-3.5-flash
     expect(mockGenerateContent).toHaveBeenCalledTimes(2);
     const firstCallConfig = mockGenerateContent.mock.calls[0]?.[0]?.config;
     expect(firstCallConfig?.thinkingConfig?.thinkingLevel).toBe('MINIMAL');
+  });
+
+  it('uses ThinkingLevel.LOW for gemini-3.8-flash and falls back on unsupported thinkingLevel or 503 overload', async () => {
+    // 1. gemini-3.8-flash selects LOW directly (avoiding 400 MINIMAL rejection)
+    mockGenerateContent.mockResolvedValueOnce({
+      functionCalls: [],
+      text: 'Halo! Saya Ask Oma, ada yang bisa dibantu?',
+    });
+
+    const agent38 = createGeminiChatAgent({
+      apiKey: 'synthetic-gemini-api-key',
+      model: 'gemini-3.8-flash',
+      fallbackModels: ['gemini-3.5-flash-lite'],
+    });
+    const res38 = await agent38.run({
+      message: 'haii??',
+      history: [
+        { role: 'assistant', text: 'Ignored leading model turn' },
+        { role: 'user', text: 'Pesan gagal sebelumnya' },
+      ],
+      branchContext: {
+        hasBranch: true,
+        branchName: 'Surabaya',
+        branchCode: 'surabaya',
+      },
+      executeTool: vi.fn(),
+    });
+
+    expect(res38.answer).toContain('Ask Oma');
+    expect(res38.modelUsed).toBe('gemini-3.8-flash');
+    const call38 = mockGenerateContent.mock.calls[0]?.[0];
+    expect(call38?.config?.thinkingConfig?.thinkingLevel).toBe('LOW');
+    // Leading model turn stripped and consecutive user turns merged into 1 user turn
+    expect(call38?.contents).toHaveLength(1);
+    expect(call38?.contents?.[0]?.role).toBe('user');
+    expect(call38?.contents?.[0]?.parts?.[0]?.text).toContain(
+      'Pesan gagal sebelumnya\nhaii??',
+    );
+
+    // 2. If a future model rejects MINIMAL with 400, automatically retries with LOW
+    mockGenerateContent.mockReset();
+    const invalidThinkingErr = Object.assign(
+      new Error('Thinking level MINIMAL is not supported for this model.'),
+      { status: 400 },
+    );
+    mockGenerateContent
+      .mockRejectedValueOnce(invalidThinkingErr)
+      .mockResolvedValueOnce({
+        functionCalls: [],
+        text: 'Halo dari retry LOW!',
+      });
+
+    const agentRetry = createGeminiChatAgent({
+      apiKey: 'synthetic-gemini-api-key',
+      model: 'gemini-3.6-flash',
+    });
+    const retryRes = await agentRetry.run({
+      message: 'halo',
+      history: [],
+      branchContext: { hasBranch: false, branchName: null, branchCode: null },
+      executeTool: vi.fn(),
+    });
+    expect(retryRes.answer).toBe('Halo dari retry LOW!');
+    expect(mockGenerateContent).toHaveBeenCalledTimes(2);
+    expect(
+      mockGenerateContent.mock.calls[0]?.[0]?.config?.thinkingConfig
+        ?.thinkingLevel,
+    ).toBe('MINIMAL');
+    expect(
+      mockGenerateContent.mock.calls[1]?.[0]?.config?.thinkingConfig
+        ?.thinkingLevel,
+    ).toBe('LOW');
+
+    // 3. On transient 503 UNAVAILABLE, seamlessly degrades to fallback model
+    mockGenerateContent.mockReset();
+    const unavailableErr = Object.assign(
+      new Error('This model is currently experiencing high demand.'),
+      { status: 503 },
+    );
+    mockGenerateContent
+      .mockRejectedValueOnce(unavailableErr)
+      .mockResolvedValueOnce({
+        functionCalls: [],
+        text: 'Halo dari model cadangan!',
+      });
+
+    const agentFallback = createGeminiChatAgent({
+      apiKey: 'synthetic-gemini-api-key',
+      model: 'gemini-3.5-flash',
+      fallbackModels: ['gemini-3.5-flash-lite'],
+    });
+    const fallbackRes = await agentFallback.run({
+      message: 'halo',
+      history: [],
+      branchContext: { hasBranch: false, branchName: null, branchCode: null },
+      executeTool: vi.fn(),
+    });
+    expect(fallbackRes.answer).toBe('Halo dari model cadangan!');
+    expect(fallbackRes.modelUsed).toBe('gemini-3.5-flash-lite');
+    expect(mockGenerateContent.mock.calls[0]?.[0]?.model).toBe(
+      'gemini-3.5-flash',
+    );
+    expect(mockGenerateContent.mock.calls[1]?.[0]?.model).toBe(
+      'gemini-3.5-flash-lite',
+    );
   });
 
   it('answers general site questions directly in 1 LLM call with 0 DB tool calls', async () => {

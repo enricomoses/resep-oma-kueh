@@ -34,6 +34,7 @@ interface GenerativeAgentRunParams {
 interface GenerativeAgentRunResult {
   answer: string;
   toolResults: ChatToolExecutionResult[];
+  modelUsed?: string;
 }
 
 export interface GenerativeChatAgent {
@@ -81,23 +82,33 @@ function buildInitialContents(
     -CHAT_LIMITS.MAX_HISTORY_ENTRIES,
   );
 
+  const appendTurn = (role: 'user' | 'model', text: string) => {
+    const last = contents[contents.length - 1];
+    if (last && last.role === role && last.parts?.[0]?.text) {
+      last.parts = [{ text: `${last.parts[0].text}\n${text}` }];
+      return;
+    }
+    contents.push({
+      role,
+      parts: [{ text }],
+    });
+  };
+
   for (const entry of boundedHistory) {
     const safeText = sanitizeChatDisplayText(entry.text, 500);
     if (!safeText) continue;
-    contents.push({
-      role: entry.role === 'assistant' ? 'model' : 'user',
-      parts: [{ text: safeText }],
-    });
+    const role = entry.role === 'assistant' ? 'model' : 'user';
+    if (contents.length === 0 && role === 'model') {
+      continue;
+    }
+    appendTurn(role, safeText);
   }
 
-  contents.push({
-    role: 'user',
-    parts: [
-      {
-        text: sanitizeChatDisplayText(message, CHAT_LIMITS.MAX_MESSAGE_LENGTH),
-      },
-    ],
-  });
+  const sanitizedMessage = sanitizeChatDisplayText(
+    message,
+    CHAT_LIMITS.MAX_MESSAGE_LENGTH,
+  );
+  appendTurn('user', sanitizedMessage);
 
   return contents;
 }
@@ -110,44 +121,169 @@ function withTurnTimeout(signal?: AbortSignal): AbortSignal {
 function buildThinkingConfigForModel(
   model: string,
 ): ThinkingConfig | undefined {
-  if (/^gemini-(?:3|4)/i.test(model)) {
-    return { thinkingLevel: ThinkingLevel.MINIMAL };
-  }
   if (/^gemini-2\.5/i.test(model)) {
     return { thinkingBudget: 0 };
+  }
+  if (/^gemini-(?:3\.[789]|4)/i.test(model) || /-pro(?:$|[-.])/i.test(model)) {
+    return { thinkingLevel: ThinkingLevel.LOW };
+  }
+  if (/^gemini-3/i.test(model)) {
+    return { thinkingLevel: ThinkingLevel.MINIMAL };
   }
   return undefined;
 }
 
-export function createGeminiChatAgent(options: {
-  apiKey: string;
-  model: string;
-}): GenerativeChatAgent {
-  const ai = new GoogleGenAI({
-    apiKey: options.apiKey,
-    apiVersion: 'v1beta',
-  });
-  const thinkingConfig = buildThinkingConfigForModel(options.model);
+function readErrorStatus(err: unknown): number | null {
+  if (
+    typeof err === 'object' &&
+    err !== null &&
+    'status' in err &&
+    typeof (err as { status?: unknown }).status === 'number'
+  ) {
+    return (err as { status: number }).status;
+  }
+  return null;
+}
 
-  return {
-    async run(params) {
-      const systemInstruction = buildSystemInstruction(params.branchContext);
-      const contents = buildInitialContents(params.history, params.message);
-      const collectedResults: ChatToolExecutionResult[] = [];
+function isThinkingLevelUnsupportedError(err: unknown): boolean {
+  const status = readErrorStatus(err);
+  if (status !== 400) return false;
+  const message = err instanceof Error ? err.message : String(err ?? '');
+  return /thinking\s*level|thinking_level|thinkingConfig/i.test(message);
+}
 
-      for (let round = 0; round < CHAT_LIMITS.MAX_TOOL_ROUNDS; round += 1) {
-        const response = await ai.models.generateContent({
-          model: options.model,
-          contents,
+function isFallbackEligibleError(
+  err: unknown,
+  parentSignal?: AbortSignal,
+): boolean {
+  if (parentSignal?.aborted) {
+    return false;
+  }
+  const status = readErrorStatus(err);
+  if (
+    status === 404 ||
+    status === 500 ||
+    status === 502 ||
+    status === 503 ||
+    status === 504
+  ) {
+    return true;
+  }
+  if (
+    err instanceof Error &&
+    (err.name === 'TimeoutError' || err.name === 'AbortError')
+  ) {
+    return true;
+  }
+  return false;
+}
+
+async function generateContentWithResilience(params: {
+  ai: GoogleGenAI;
+  models: readonly string[];
+  contents: Content[];
+  systemInstruction: string;
+  includeTools: boolean;
+  signal?: AbortSignal;
+}) {
+  let lastError: unknown;
+
+  for (let index = 0; index < params.models.length; index += 1) {
+    const model = params.models[index];
+    if (!model) continue;
+
+    const thinkingAttempts: Array<ThinkingConfig | undefined> = [];
+    const primaryThinking = buildThinkingConfigForModel(model);
+    thinkingAttempts.push(primaryThinking);
+    if (primaryThinking?.thinkingLevel === ThinkingLevel.MINIMAL) {
+      thinkingAttempts.push({ thinkingLevel: ThinkingLevel.LOW });
+      thinkingAttempts.push(undefined);
+    } else if (primaryThinking !== undefined) {
+      thinkingAttempts.push(undefined);
+    }
+
+    let modelError: unknown = null;
+    for (let t = 0; t < thinkingAttempts.length; t += 1) {
+      const thinkingConfig = thinkingAttempts[t];
+      try {
+        const response = await params.ai.models.generateContent({
+          model,
+          contents: params.contents,
           config: {
-            systemInstruction,
-            tools: [{ functionDeclarations: CHAT_FUNCTION_DECLARATIONS }],
+            systemInstruction: params.systemInstruction,
+            ...(params.includeTools
+              ? {
+                  tools: [{ functionDeclarations: CHAT_FUNCTION_DECLARATIONS }],
+                }
+              : {}),
             temperature: 0.25,
             maxOutputTokens: CHAT_LIMITS.GENERATIVE_MAX_OUTPUT_TOKENS,
             ...(thinkingConfig ? { thinkingConfig } : {}),
             abortSignal: withTurnTimeout(params.signal),
           },
         });
+        return { response, modelUsed: model };
+      } catch (err) {
+        modelError = err;
+        if (
+          isThinkingLevelUnsupportedError(err) &&
+          t + 1 < thinkingAttempts.length
+        ) {
+          continue;
+        }
+        break;
+      }
+    }
+
+    lastError = modelError;
+    const hasMoreModels = index + 1 < params.models.length;
+    if (hasMoreModels && isFallbackEligibleError(modelError, params.signal)) {
+      continue;
+    }
+    throw modelError;
+  }
+
+  throw lastError ?? new Error('NO_AVAILABLE_GEMINI_MODEL');
+}
+
+export function createGeminiChatAgent(options: {
+  apiKey: string;
+  model: string;
+  fallbackModels?: readonly string[];
+}): GenerativeChatAgent {
+  const ai = new GoogleGenAI({
+    apiKey: options.apiKey,
+    apiVersion: 'v1beta',
+  });
+  const candidateModels = [
+    options.model,
+    ...(options.fallbackModels ?? []),
+  ].filter(
+    (model, index, list) => Boolean(model) && list.indexOf(model) === index,
+  );
+
+  return {
+    async run(params) {
+      const systemInstruction = buildSystemInstruction(params.branchContext);
+      const contents = buildInitialContents(params.history, params.message);
+      const collectedResults: ChatToolExecutionResult[] = [];
+      let activeModel = candidateModels[0] ?? options.model;
+
+      const buildOrderedModels = () => [
+        activeModel,
+        ...candidateModels.filter((model) => model !== activeModel),
+      ];
+
+      for (let round = 0; round < CHAT_LIMITS.MAX_TOOL_ROUNDS; round += 1) {
+        const { response, modelUsed } = await generateContentWithResilience({
+          ai,
+          models: buildOrderedModels(),
+          contents,
+          systemInstruction,
+          includeTools: true,
+          signal: params.signal,
+        });
+        activeModel = modelUsed;
 
         const functionCalls = response.functionCalls ?? [];
         if (functionCalls.length === 0) {
@@ -158,6 +294,7 @@ export function createGeminiChatAgent(options: {
           return {
             answer: text,
             toolResults: collectedResults,
+            modelUsed: activeModel,
           };
         }
 
@@ -202,17 +339,16 @@ export function createGeminiChatAgent(options: {
       }
 
       // Final synthesis turn without tool declarations after reaching max tool rounds.
-      const finalResponse = await ai.models.generateContent({
-        model: options.model,
-        contents,
-        config: {
+      const { response: finalResponse, modelUsed } =
+        await generateContentWithResilience({
+          ai,
+          models: buildOrderedModels(),
+          contents,
           systemInstruction,
-          temperature: 0.25,
-          maxOutputTokens: CHAT_LIMITS.GENERATIVE_MAX_OUTPUT_TOKENS,
-          ...(thinkingConfig ? { thinkingConfig } : {}),
-          abortSignal: withTurnTimeout(params.signal),
-        },
-      });
+          includeTools: false,
+          signal: params.signal,
+        });
+      activeModel = modelUsed;
 
       const finalText = (finalResponse.text ?? '').trim();
       if (!finalText) {
@@ -222,6 +358,7 @@ export function createGeminiChatAgent(options: {
       return {
         answer: finalText,
         toolResults: collectedResults,
+        modelUsed: activeModel,
       };
     },
   };
