@@ -10,9 +10,16 @@
   /* Public Preview Panel */
   .admin-testi-preview-card {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.875rem;
-    padding: 1.25rem 1.375rem;
+    padding: 1rem;
     box-shadow: 0 1px 2px var(--shadow-warm);
+  }
+
+  @media (min-width: 36rem) {
+    .admin-testi-preview-card {
+      padding: 1.25rem 1.375rem;
+    }
   }
 
   .admin-testi-preview-head {
@@ -58,9 +65,16 @@
   .admin-testi-row {
     display: flex;
     flex-direction: column;
-    gap: 0.875rem;
-    padding: 1.125rem 1.25rem;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
     transition: background-color var(--transition-fast);
+  }
+
+  @media (min-width: 36rem) {
+    .admin-testi-row {
+      gap: 0.875rem;
+      padding: 1.125rem 1.25rem;
+    }
   }
 
   .admin-testi-row + .admin-testi-row {

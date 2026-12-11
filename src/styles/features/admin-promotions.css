@@ -10,9 +10,17 @@
   /* Shipping Banner Panel & Promotion Form Card */
   .admin-promo-card {
     display: grid;
-    gap: 1.125rem;
-    padding: 1.375rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    padding: 1rem;
     box-shadow: 0 1px 2px var(--shadow-warm);
+  }
+
+  @media (min-width: 36rem) {
+    .admin-promo-card {
+      gap: 1.125rem;
+      padding: 1.375rem;
+    }
   }
 
   .admin-promo-card-head {
@@ -121,9 +129,17 @@
 
   .admin-promo-row {
     display: grid;
-    gap: 0.875rem;
-    padding: 1.125rem 1.25rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
     transition: background-color var(--transition-fast);
+  }
+
+  @media (min-width: 36rem) {
+    .admin-promo-row {
+      gap: 0.875rem;
+      padding: 1.125rem 1.25rem;
+    }
   }
 
   .admin-promo-row + .admin-promo-row {

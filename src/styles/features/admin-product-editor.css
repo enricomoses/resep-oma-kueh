@@ -20,7 +20,12 @@
 
   .admin-editor-back-link {
     width: fit-content;
-    margin-left: -0.5rem;
+  }
+
+  @media (min-width: 36rem) {
+    .admin-editor-back-link {
+      margin-left: -0.5rem;
+    }
   }
 
   .admin-editor-title-row {
@@ -77,8 +82,14 @@
   }
 
   .admin-editor-create-card {
-    padding: 1.375rem;
+    padding: 1rem;
     box-shadow: 0 1px 2px var(--shadow-warm);
+  }
+
+  @media (min-width: 36rem) {
+    .admin-editor-create-card {
+      padding: 1.375rem;
+    }
   }
 
   .admin-editor-form-group {
@@ -129,8 +140,14 @@
   }
 
   .admin-editor-item-card {
-    padding: 1.25rem 1.375rem;
+    padding: 1rem;
     box-shadow: 0 1px 2px var(--shadow-warm);
+  }
+
+  @media (min-width: 36rem) {
+    .admin-editor-item-card {
+      padding: 1.25rem 1.375rem;
+    }
   }
 
   .admin-editor-subgroup,
@@ -266,11 +283,18 @@
 
   .admin-editor-savebar {
     position: sticky;
-    bottom: 0.75rem;
+    bottom: max(0.5rem, env(safe-area-inset-bottom));
     z-index: 10;
-    padding: 0.875rem 1.25rem;
+    padding: 0.75rem 1rem;
     box-shadow: 0 -4px 20px -8px rgba(101, 14, 32, 0.16);
     border-color: var(--border-sand);
+  }
+
+  @media (min-width: 36rem) {
+    .admin-editor-savebar {
+      bottom: 0.75rem;
+      padding: 0.875rem 1.25rem;
+    }
   }
 
   .admin-checkbox-align {

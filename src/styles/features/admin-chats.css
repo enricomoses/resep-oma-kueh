@@ -11,17 +11,38 @@
 
   .admin-chats-stats-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: 0.875rem;
+    min-width: 0;
+  }
+
+  @media (min-width: 36rem) {
+    .admin-chats-stats-grid {
+      gap: 1rem;
+    }
   }
 
   .admin-chats-filter-bar {
     display: grid;
-    grid-template-columns: minmax(14rem, 1.4fr) repeat(3, minmax(9.5rem, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.75rem;
     align-items: center;
-    padding: 0.875rem 1rem;
+    padding: 0.75rem 0.875rem;
     box-shadow: 0 1px 2px var(--shadow-warm);
+    min-width: 0;
+  }
+
+  @media (min-width: 36rem) {
+    .admin-chats-filter-bar {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      padding: 0.875rem 1rem;
+    }
+  }
+
+  @media (min-width: 68rem) {
+    .admin-chats-filter-bar {
+      grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+    }
   }
 
   .admin-chats-search-wrap {
@@ -160,7 +181,13 @@
 
   /* Detail & Evaluation Dialog */
   .admin-chat-detail-dialog {
-    width: min(50rem, calc(100% - 2rem));
+    width: min(50rem, calc(100% - 1rem));
+  }
+
+  @media (min-width: 36rem) {
+    .admin-chat-detail-dialog {
+      width: min(50rem, calc(100% - 2rem));
+    }
   }
 
   .admin-chat-detail {
@@ -368,12 +395,6 @@
     gap: 1rem;
   }
 
-  @media (max-width: 56.25rem) {
-    .admin-chats-filter-bar {
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-
   @media (max-width: 44rem) {
     .admin-chats-table,
     .admin-chats-table tbody,
@@ -388,7 +409,7 @@
     }
 
     .admin-chats-table-row {
-      padding: 1rem;
+      padding: 0.875rem 1rem;
     }
 
     .admin-chats-table tbody td {
@@ -419,6 +440,10 @@
       text-align: left;
     }
 
+    .admin-chats-detail-trigger {
+      width: 100%;
+    }
+
     .admin-chat-eval-footer {
       flex-direction: column-reverse;
       align-items: stretch;
@@ -426,12 +451,6 @@
 
     .admin-chat-eval-actions {
       justify-content: flex-end;
-    }
-  }
-
-  @media (max-width: 35rem) {
-    .admin-chats-filter-bar {
-      grid-template-columns: 1fr;
     }
   }
 
