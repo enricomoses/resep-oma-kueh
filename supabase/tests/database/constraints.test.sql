@@ -65,7 +65,7 @@ select throws_ok($$update branch_variant_offers set stock_quantity = 0,availabil
 select lives_ok($$update branch_variant_offers set stock_quantity = 0,availability_status = 'sold_out' where variant_id = pg_temp.id('cheese-sku')$$,'sold-out listing remains publishable');
 select throws_ok($$select pg_temp.validate('delete from branch_variant_offers where variant_id = pg_temp.id(''cheese-sku'')')$$,'23514','product_not_publish_ready','removing only offer from published product rejected');
 select throws_ok($$select pg_temp.validate('update products set needs_owner_review = true where id = pg_temp.id(''cheese'')')$$,'23514','product_not_publish_ready','public product cannot regain pending review');
-select throws_ok($$select pg_temp.validate('update product_images set is_approved = false where product_id = pg_temp.id(''cheese'')')$$,'23514','product_not_publish_ready','last approved image cannot disappear while published');
+select lives_ok($$select pg_temp.validate('delete from product_images where product_id = pg_temp.id(''cheese'')')$$,'published product may remain published without product_images');
 select throws_ok($$delete from branches where id = pg_temp.id('branch')$$,'23503',null,'business FK restricts branch deletion');
 select ok((select updated_at > created_at from products where id = pg_temp.id('cheese')),'updated_at changes automatically');
 

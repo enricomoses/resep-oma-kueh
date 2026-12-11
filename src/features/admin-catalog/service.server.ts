@@ -143,9 +143,6 @@ function evaluateAdminProductReadiness(row: RawAdminProductWithRelations) {
   if (!hasActiveBranchOffer) {
     missingReasons.push('Minimal 1 varian aktif ditawarkan di cabang aktif');
   }
-  if (approvedImageCount === 0) {
-    missingReasons.push('Minimal 1 foto produk disetujui dengan alt text');
-  }
 
   return {
     hasPublishedCategory,

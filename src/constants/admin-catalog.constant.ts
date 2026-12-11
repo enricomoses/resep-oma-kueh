@@ -336,7 +336,7 @@ export const ADMIN_CATALOG_COPY = {
       STALE_CONFLICT:
         'Produk ini telah diubah oleh sesi lain. Muat ulang data sebelum menyimpan kembali.',
       PUBLISH_NOT_READY:
-        'Produk belum memenuhi syarat publikasi (review selesai, >=1 kategori terpublikasi, >=1 varian aktif ditawarkan cabang aktif, dan >=1 foto disetujui).',
+        'Produk belum memenuhi syarat publikasi (review selesai, >=1 kategori terpublikasi, dan >=1 varian aktif ditawarkan cabang aktif).',
       PRICE_NOT_ON_PRODUCT:
         'Data produk inti tidak menerima harga langsung; harga diatur pada varian SKU.',
     },
@@ -583,7 +583,7 @@ export const ADMIN_CATALOG_COPY = {
     EMPTY_PROGRAMS: 'Belum ada program kelas terdaftar.',
     EMPTY_SESSIONS: 'Belum ada sesi kelas untuk filter ini.',
     PHOTO_CONSENT_RELEASE_GATE:
-      'Release gate foto & jadwal kelas: publikasi program wajib menggunakan foto asli dengan persetujuan peserta/wali (atau placeholder DEMO terlabeli saat lokal) serta review Owner selesai — poster historis Juni/Juli tidak boleh diubah menjadi tanggal baru palsu.',
+      'Release gate foto & jadwal kelas: publikasi program wajib menggunakan foto asli dengan persetujuan peserta/wali serta review Owner selesai — poster historis tidak boleh diubah menjadi tanggal baru palsu.',
     CAPACITY_MANUAL_NOTE:
       'Kapasitas dan sisa kuota (seats_left) bersifat perkiraan manual sampai dikonfirmasi via WhatsApp; tidak ada pemotongan kuota otomatis.',
     STAFF_PRICE_LOCK_NOTE:

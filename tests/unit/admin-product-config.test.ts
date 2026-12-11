@@ -287,6 +287,19 @@ describe('validateProductConfiguration', () => {
     expect(errors).toEqual({});
   });
 
+  it('accepts published product configuration without photos (photos optional until uploaded in Admin)', () => {
+    const base = createValidBaseInput();
+    base.images = [];
+    const errors = validateProductConfiguration(base, {
+      productId: PROD_ID,
+      categoriesById,
+      dietaryTagsById,
+      componentVariantsById,
+      requireApprovedBucketWhenApproved: true,
+    });
+    expect(errors).toEqual({});
+  });
+
   it('rejects duplicate SKU, duplicate primary category, multiple default variants, and missing dietary evidence', () => {
     const base = createValidBaseInput();
     base.product.productType = 'variants';

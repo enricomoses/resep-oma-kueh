@@ -275,7 +275,7 @@ const skuSchema = z
   .max(80)
   .regex(/^[A-Z0-9]+([_-][A-Z0-9]+)*$/, {
     message:
-      'SKU harus huruf kapital/angka dengan pemisah strip atau garis bawah (contoh: DEMO-F04-6).',
+      'SKU harus huruf kapital/angka dengan pemisah strip atau garis bawah (contoh: ROK-CHF-CHEESE-SLICE).',
   });
 
 export const adminConfigCategorySchema = z.strictObject({

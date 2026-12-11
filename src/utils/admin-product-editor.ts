@@ -400,11 +400,9 @@ export function validateProductConfiguration(
     );
   }
 
-  // 4. Images validation
+  // 4. Images validation (photos are optional when publishing; when provided and approved, alt text & public bucket rules still apply)
   let primaryImageCount = 0;
-  let hasApprovedImage = false;
   const variantIds = new Set(input.variants.map((v) => v.id));
-  const activeVariantIds = new Set(activeVariants.map((v) => v.id));
 
   input.images.forEach((img, iIdx) => {
     if (img.isPrimary) {
@@ -448,13 +446,6 @@ export function validateProductConfiguration(
           'Foto berstatus disetujui harus berada pada bucket product-images.',
         );
       }
-
-      if (
-        alt.length >= ADMIN_MEDIA_LIMITS.ALT_TEXT_MIN &&
-        (!img.variantId || activeVariantIds.has(img.variantId))
-      ) {
-        hasApprovedImage = true;
-      }
     }
   });
 
@@ -487,13 +478,6 @@ export function validateProductConfiguration(
         errors,
         'variants',
         'Minimal 1 varian SKU berstatus aktif diperlukan untuk publikasi.',
-      );
-    }
-    if (!hasApprovedImage) {
-      addFieldError(
-        errors,
-        'images',
-        'Minimal 1 foto disetujui dengan teks alt wajib tersedia sebelum publikasi.',
       );
     }
   }
