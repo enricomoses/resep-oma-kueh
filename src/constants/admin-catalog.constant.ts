@@ -191,7 +191,7 @@ export const ADMIN_CATALOG_COPY = {
     UPCOMING_BADGE: 'Tahap berikutnya',
     FORBIDDEN_TITLE: 'Akses terbatas untuk Owner',
     FORBIDDEN_DESC:
-      'Akun admin cabang tidak memiliki izin mengelola kategori atau katalog produk global. Gunakan modul izin cabang pada tahap berikutnya.',
+      'Akun admin cabang tidak memiliki izin mengelola kategori atau katalog produk global. Gunakan modul ketersediaan cabang atau jadwal kelas.',
     BACK_TO_OVERVIEW: 'Kembali ke Ringkasan',
   },
   OVERVIEW: {
@@ -199,7 +199,7 @@ export const ADMIN_CATALOG_COPY = {
     SUBTITLE_OWNER:
       'Data langsung dari basis data untuk memantau kategori, draf produk, serta kesiapan rilis publik.',
     SUBTITLE_STAFF:
-      'Ringkasan izin operasional untuk cabang Anda. Modul ketersediaan dan jadwal kelas cabang tersedia pada tahap F18 & F21.',
+      'Ringkasan izin operasional, ketersediaan SKU, dan jadwal kelas untuk cabang Anda.',
     REFRESH: 'Muat ulang ringkasan',
     ERROR_LOAD: 'Gagal memuat ringkasan data admin.',
     CARDS: {
@@ -218,8 +218,6 @@ export const ADMIN_CATALOG_COPY = {
     QUICK_ACTIONS_TITLE: 'Akses Cepat Modul Aktif',
     MANAGE_CATEGORIES: 'Kelola Kategori',
     MANAGE_PRODUCTS: 'Kelola Produk & Draf',
-    SCOPE_NOTE_OWNER:
-      'Konfigurasi SKU harga varian, foto produk, klaim diet/alergen, dan opsi paket penuh akan dibuka pada tahap F17.',
     SCOPE_NOTE_STAFF:
       'Perubahan harga dasar/override, kategori, dan katalog global hanya dapat dilakukan oleh Owner.',
   },
@@ -241,8 +239,8 @@ export const ADMIN_CATALOG_COPY = {
     SORT_LABEL: 'Urutan Tampil',
     STATUS_LABEL: 'Status',
     DESC_LABEL: 'Deskripsi Singkat',
-    SAVE_CREATE: 'Simpan Kategori',
-    SAVE_EDIT: 'Simpan Perubahan',
+    SAVE_CREATE: 'Simpan',
+    SAVE_EDIT: 'Simpan',
     CANCEL: 'Batal',
     EDIT_BTN: 'Ubah',
     PUBLISH_BTN: 'Publikasikan',
@@ -277,7 +275,7 @@ export const ADMIN_CATALOG_COPY = {
   PRODUCTS: {
     TITLE: 'Produk & Draf Inti',
     SUBTITLE:
-      'Kelola data inti produk, filter status/kategori, urutan katalog, dan arsip lunak. Harga hanya diatur pada SKU/varian (F17).',
+      'Kelola data inti produk, filter status/kategori, urutan katalog, dan arsip lunak. Harga hanya diatur pada SKU/varian.',
     ADD_BUTTON: 'Tambah Produk Draf',
     REFRESH: 'Muat ulang',
     SEARCH_LABEL: 'Cari produk',
@@ -289,8 +287,6 @@ export const ADMIN_CATALOG_COPY = {
     EMPTY: 'Tidak ada produk yang sesuai filter.',
     FORM_CREATE_TITLE: 'Buat Produk Inti (Draf)',
     FORM_EDIT_TITLE: 'Ubah Data Inti Produk',
-    NO_PRICE_NOTICE:
-      'Baris produk inti tidak menyimpan harga (harga berada di SKU varian). Pengaturan varian, foto, kategori relasi, dan opsi paket menunggu modul F17.',
     PUBLISH_READY_LABEL: 'Syarat Publikasi',
     PUBLISH_READY_OK: 'Lengkap — siap berstatus terpublikasi.',
     PUBLISH_READY_MISSING: 'Belum siap dipublikasikan:',
@@ -314,8 +310,8 @@ export const ADMIN_CATALOG_COPY = {
     FEATURED_CHECKBOX: 'Tampilkan sebagai produk unggulan (Featured)',
     BEST_SELLER_CHECKBOX: 'Tandai Best Seller',
     NEW_CHECKBOX: 'Tandai Produk Baru',
-    SAVE_CREATE: 'Simpan Produk Draf',
-    SAVE_EDIT: 'Simpan Perubahan',
+    SAVE_CREATE: 'Simpan',
+    SAVE_EDIT: 'Simpan',
     CANCEL: 'Batal',
     EDIT_BTN: 'Ubah Inti',
     ARCHIVE_BTN: 'Arsipkan',
@@ -349,8 +345,8 @@ export const ADMIN_CATALOG_COPY = {
     OPEN_EDITOR_BTN: 'Editor Lengkap',
     CREATE_STEP_DESC:
       'Langkah 1 membuat draf inti produk tanpa harga langsung. Setelah tersimpan, lanjutkan konfigurasi SKU, foto Storage, kategori, paket, dan klaim diet/alergen dalam satu simpan atomik.',
-    SAVE_DRAFT_BTN: 'Simpan Konfigurasi Draf',
-    SAVE_PUBLISH_BTN: 'Simpan & Publikasikan',
+    SAVE_DRAFT_BTN: 'Simpan',
+    SAVE_PUBLISH_BTN: 'Publikasikan',
     CONCURRENCY_CONFLICT_ACTION: 'Muat Ulang Data Terbaru',
     PREVIEW_HEADING: 'Pratinjau Kartu Katalog Publik',
     PREVIEW_SUBTITLE:
@@ -421,15 +417,10 @@ export const ADMIN_CATALOG_COPY = {
       'Surabaya memiliki alamat terkonfirmasi dan email resmi resepoma.kueh2@gmail.com.',
     BINTARO_UNRESOLVED_NOTE:
       'Alamat cabang Bintaro belum ditetapkan (unresolved) — jangan mengisi alamat karangan; biarkan kosong hingga terkonfirmasi resmi.',
-    FULFILLMENT_SAFETY_NOTE:
-      'Pickup dan delivery tetap nonaktif secara default sampai cabang siap produksi dan ditinjau eksplisit oleh Owner.',
-    WA_PREVIEW_PREFIX: 'Target tautan WhatsApp terverifikasi:',
     WA_REVERIFY_LABEL:
-      'Saya sudah memverifikasi ulang nomor WhatsApp tujuan dan tautan https://wa.me/ di atas benar.',
+      'Saya sudah memverifikasi ulang nomor WhatsApp tujuan cabang ini benar.',
     FULFILLMENT_REVIEW_LABEL:
       'Saya telah meninjau kesiapan operasional cabang ini dan menyetujui pengaktifan pickup/delivery untuk produksi.',
-    UNKNOWN_HOURS_HINT:
-      'Kosongkan jam buka & tutup jika belum dikonfirmasi (akan tampil sebagai "Sesuai konfirmasi", bukan 24 jam).',
     ERRORS: {
       OWNER_ONLY: 'Hanya Owner yang dapat mengubah data cabang dan jam buka.',
       INVALID_WHATSAPP:
@@ -509,8 +500,8 @@ export const ADMIN_CATALOG_COPY = {
     SUBTITLE:
       'Editor terstruktur berbasis skema untuk beranda, Tentang Oma, B2B/Custom, komunitas Instagram, catatan footer, dan kebijakan hukum (Owner only).',
     REFRESH: 'Muat ulang konten',
-    SAVE_DRAFT: 'Simpan sebagai Draf',
-    PUBLISH: 'Publikasikan Konten',
+    SAVE_DRAFT: 'Simpan',
+    PUBLISH: 'Publikasikan',
     OWNER_SIGNOFF_GATE:
       'Release gate kebijakan & klaim: publikasi "legal.privacy", "legal.ordering_policy", dan naskah tentang dapur/alami membutuhkan persetujuan eksplisit Owner sebelum rilis produksi.',
     NO_NATURAL_UNIVERSAL_NOTE:

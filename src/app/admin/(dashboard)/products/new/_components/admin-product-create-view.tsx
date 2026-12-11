@@ -1,9 +1,7 @@
 'use client';
 
-import { ArrowLeft } from 'lucide-react';
-
 import { AdminSectionHeader } from '@/app/admin/(dashboard)/_components/admin-section-header';
-import { ActionLink } from '@/components/ui/action-link';
+import { BackLink } from '@/components/common/layout/back-link';
 import { ADMIN_CATALOG_COPY } from '@/constants/admin-catalog.constant';
 import { ROUTES } from '@/constants/routes.constant';
 import { useAdminProductCreate } from '@/hooks/use-admin-product-create';
@@ -35,10 +33,10 @@ export function AdminProductCreateView({
     <section className={cn('admin-section', className)}>
       <AdminSectionHeader
         leading={
-          <ActionLink href={ROUTES.ADMIN_PRODUCTS} variant="ghost" size="sm">
-            <ArrowLeft size={15} aria-hidden="true" />
-            <span>{ADMIN_CATALOG_COPY.PRODUCT_EDITOR.BACK_TO_PRODUCTS}</span>
-          </ActionLink>
+          <BackLink
+            href={ROUTES.ADMIN_PRODUCTS}
+            label={ADMIN_CATALOG_COPY.PRODUCT_EDITOR.BACK_TO_PRODUCTS}
+          />
         }
         title={ADMIN_CATALOG_COPY.PRODUCT_EDITOR.CREATE_PAGE_TITLE}
         description={ADMIN_CATALOG_COPY.PRODUCT_EDITOR.CREATE_STEP_DESC}

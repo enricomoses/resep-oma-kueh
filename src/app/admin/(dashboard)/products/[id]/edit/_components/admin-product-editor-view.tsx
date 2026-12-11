@@ -1,5 +1,8 @@
 'use client';
 
+import { type FormEvent, useState } from 'react';
+
+import { ConfirmDialog } from '@/components/common/feedback/confirm-dialog';
 import { useAdminProductEditorManager } from '@/hooks/use-admin-product-editor-manager';
 import type { AdminProductEditorAggregate } from '@/types/admin-catalog';
 import '@/styles/features/admin-product-editor.css';
@@ -52,12 +55,31 @@ export function AdminProductEditorView({
     updateImages,
     submitConfiguration,
     handleReloadLatest,
-    handleFormSubmit,
   } = useAdminProductEditorManager({
     profile,
     productId,
     initialAggregate,
   });
+
+  const [confirmMode, setConfirmMode] = useState<'save' | 'published' | null>(
+    null,
+  );
+
+  function handleRequestSave(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setConfirmMode('save');
+  }
+
+  async function handleConfirmSubmit() {
+    if (!confirmMode) return;
+    const mode = confirmMode;
+    setConfirmMode(null);
+    if (mode === 'published') {
+      await submitConfiguration('published');
+    } else {
+      await submitConfiguration();
+    }
+  }
 
   return (
     <section className={cn('admin-section', className)}>
@@ -79,7 +101,7 @@ export function AdminProductEditorView({
 
       <div className="admin-editor-layout">
         <form
-          onSubmit={handleFormSubmit}
+          onSubmit={handleRequestSave}
           className="admin-editor-main"
           noValidate
         >
@@ -135,7 +157,7 @@ export function AdminProductEditorView({
 
           <AdminProductEditorSavebar
             isSaving={isSaving}
-            onSaveAndPublish={() => void submitConfiguration('published')}
+            onSaveAndPublish={() => setConfirmMode('published')}
           />
         </form>
 
@@ -144,6 +166,33 @@ export function AdminProductEditorView({
           previewImageUrl={livePreviewDto.previewImageUrl}
         />
       </div>
+
+      <ConfirmDialog
+        open={confirmMode !== null}
+        onOpenChange={(open) => {
+          if (!open && !isSaving) {
+            setConfirmMode(null);
+          }
+        }}
+        title={
+          confirmMode === 'published'
+            ? 'Publikasikan produk ini?'
+            : 'Simpan perubahan produk?'
+        }
+        description={
+          confirmMode === 'published'
+            ? `Konfigurasi "${aggregate.product.name}" akan disimpan dan dipublikasikan ke katalog.`
+            : `Perubahan konfigurasi "${aggregate.product.name}" akan langsung disimpan.`
+        }
+        confirmLabel={
+          confirmMode === 'published' ? 'Ya, Publikasikan' : 'Ya, Simpan'
+        }
+        loadingLabel={
+          confirmMode === 'published' ? 'Mempublikasikan...' : 'Menyimpan...'
+        }
+        isLoading={isSaving}
+        onConfirm={() => void handleConfirmSubmit()}
+      />
     </section>
   );
 }

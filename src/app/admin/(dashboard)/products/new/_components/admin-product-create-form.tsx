@@ -1,9 +1,15 @@
 'use client';
 
-import type { Dispatch, FormEvent, SetStateAction } from 'react';
+import {
+  type Dispatch,
+  type FormEvent,
+  type SetStateAction,
+  useState,
+} from 'react';
 
 import { AdminProductDescriptionFields } from '@/app/admin/(dashboard)/products/_components/admin-product-description-fields';
 import { AdminProductFlagsFields } from '@/app/admin/(dashboard)/products/_components/admin-product-flags-fields';
+import { ConfirmDialog } from '@/components/common/feedback/confirm-dialog';
 import { ActionLink } from '@/components/ui/action-link';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -38,9 +44,21 @@ export function AdminProductCreateForm({
   onSlugChange,
   onSubmit,
 }: AdminProductCreateFormProps) {
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
+  function handleFormSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setConfirmOpen(true);
+  }
+
+  function handleConfirmSave() {
+    setConfirmOpen(false);
+    onSubmit({ preventDefault: () => {} } as FormEvent<HTMLFormElement>);
+  }
+
   return (
     <Card tone="surface" className="admin-editor-create-card">
-      <form onSubmit={onSubmit} className="admin-form" noValidate>
+      <form onSubmit={handleFormSubmit} className="admin-form" noValidate>
         {formError ? (
           <Feedback tone="error" title={formError} announce />
         ) : null}
@@ -162,12 +180,27 @@ export function AdminProductCreateForm({
             type="submit"
             variant="primary"
             loading={isPending}
-            loadingLabel="Menyimpan draf..."
+            loadingLabel="Menyimpan..."
           >
-            Buat Draf &amp; Lanjut Konfigurasi SKU
+            Simpan
           </Button>
         </div>
       </form>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen && !isPending) {
+            setConfirmOpen(false);
+          }
+        }}
+        title="Simpan draf produk?"
+        description="Produk akan dibuat sebagai draf lalu dilanjutkan ke konfigurasi SKU."
+        confirmLabel="Ya, Simpan"
+        loadingLabel="Menyimpan..."
+        isLoading={isPending}
+        onConfirm={handleConfirmSave}
+      />
     </Card>
   );
 }

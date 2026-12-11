@@ -1,10 +1,8 @@
 'use client';
 
-import { ArrowLeft, RefreshCw } from 'lucide-react';
-
+import { AdminRefreshButton } from '@/app/admin/(dashboard)/_components/admin-refresh-button';
+import { BackLink } from '@/components/common/layout/back-link';
 import { StatusIndicator } from '@/components/common/status/status-indicator';
-import { ActionLink } from '@/components/ui/action-link';
-import { Button } from '@/components/ui/button';
 import { ADMIN_CATALOG_COPY } from '@/constants/admin-catalog.constant';
 import { ROUTES } from '@/constants/routes.constant';
 import type { AdminCatalogStatus } from '@/types/admin-catalog';
@@ -41,15 +39,11 @@ export function AdminProductEditorHeader({
   return (
     <div className={cn('admin-editor-header', className)}>
       <div className="admin-editor-header-main">
-        <ActionLink
+        <BackLink
           href={ROUTES.ADMIN_PRODUCTS}
-          variant="ghost"
-          size="sm"
+          label={ADMIN_CATALOG_COPY.PRODUCT_EDITOR.BACK_TO_PRODUCTS}
           className="admin-editor-back-link"
-        >
-          <ArrowLeft size={15} aria-hidden="true" />
-          <span>{ADMIN_CATALOG_COPY.PRODUCT_EDITOR.BACK_TO_PRODUCTS}</span>
-        </ActionLink>
+        />
 
         <div className="admin-editor-title-row">
           <h2 className="admin-section-title admin-wrap-text">
@@ -70,19 +64,12 @@ export function AdminProductEditorHeader({
       </div>
 
       <div className="admin-inline-actions">
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          loading={isFetching}
-          loadingLabel="Memuat..."
+        <AdminRefreshButton
           onClick={onReloadLatest}
-        >
-          <RefreshCw size={15} aria-hidden="true" />
-          <span>
-            {ADMIN_CATALOG_COPY.PRODUCT_EDITOR.CONCURRENCY_CONFLICT_ACTION}
-          </span>
-        </Button>
+          label={ADMIN_CATALOG_COPY.PRODUCT_EDITOR.CONCURRENCY_CONFLICT_ACTION}
+          isRefreshing={isFetching}
+          iconSize={15}
+        />
       </div>
     </div>
   );

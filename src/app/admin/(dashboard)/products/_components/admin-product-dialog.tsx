@@ -1,7 +1,13 @@
 'use client';
 
-import type { Dispatch, FormEvent, SetStateAction } from 'react';
+import {
+  type Dispatch,
+  type FormEvent,
+  type SetStateAction,
+  useState,
+} from 'react';
 
+import { ConfirmDialog } from '@/components/common/feedback/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { Feedback } from '@/components/ui/feedback';
@@ -38,6 +44,18 @@ export function AdminProductDialog({
   fieldErrors,
   isSaving,
 }: AdminProductDialogProps) {
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
+  function handleFormSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setConfirmOpen(true);
+  }
+
+  function handleConfirmSave() {
+    setConfirmOpen(false);
+    onSubmit({ preventDefault: () => {} } as FormEvent<HTMLFormElement>);
+  }
+
   return (
     <Dialog
       open={open}
@@ -48,7 +66,7 @@ export function AdminProductDialog({
           : ADMIN_CATALOG_COPY.PRODUCTS.FORM_EDIT_TITLE
       }
     >
-      <form onSubmit={onSubmit} className="admin-modal-form">
+      <form onSubmit={handleFormSubmit} className="admin-modal-form">
         {conflictBanner ? (
           <Feedback tone="error" title={conflictBanner} announce>
             <Button
@@ -108,6 +126,25 @@ export function AdminProductDialog({
           </Button>
         </div>
       </form>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen && !isSaving) {
+            setConfirmOpen(false);
+          }
+        }}
+        title="Simpan produk?"
+        description={
+          formState.mode === 'create'
+            ? 'Produk baru akan disimpan sebagai draf di katalog.'
+            : 'Perubahan data inti produk akan langsung disimpan.'
+        }
+        confirmLabel="Ya, Simpan"
+        loadingLabel="Menyimpan..."
+        isLoading={isSaving}
+        onConfirm={handleConfirmSave}
+      />
     </Dialog>
   );
 }

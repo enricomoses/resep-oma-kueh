@@ -335,6 +335,7 @@ describe('AdminCategoriesView', () => {
         name: ADMIN_CATALOG_COPY.CATEGORIES.SAVE_CREATE,
       }),
     );
+    fireEvent.click(screen.getByRole('button', { name: 'Ya, Simpan' }));
 
     await waitFor(() => {
       expect(createSpy).toHaveBeenCalledTimes(1);
@@ -376,6 +377,7 @@ describe('AdminCategoriesView', () => {
         name: ADMIN_CATALOG_COPY.CATEGORIES.SAVE_EDIT,
       }),
     );
+    fireEvent.click(screen.getByRole('button', { name: 'Ya, Simpan' }));
 
     await waitFor(() => {
       expect(

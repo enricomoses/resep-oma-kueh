@@ -201,9 +201,8 @@ describe('AdminProductEditorView', () => {
     );
     fireEvent.change(verifySelect, { target: { value: 'verified' } });
 
-    fireEvent.click(
-      screen.getByRole('button', { name: /Simpan Konfigurasi Draf/i }),
-    );
+    fireEvent.click(screen.getByRole('button', { name: 'Simpan' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ya, Simpan' }));
 
     await waitFor(() => {
       expect(
@@ -231,9 +230,8 @@ describe('AdminProductEditorView', () => {
       />,
     );
 
-    fireEvent.click(
-      screen.getByRole('button', { name: /Simpan Konfigurasi Draf/i }),
-    );
+    fireEvent.click(screen.getByRole('button', { name: 'Simpan' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ya, Simpan' }));
 
     await waitFor(() => {
       expect(

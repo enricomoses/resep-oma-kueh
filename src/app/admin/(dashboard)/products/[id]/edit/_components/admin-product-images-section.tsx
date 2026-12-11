@@ -1,10 +1,10 @@
 'use client';
 
-import { ImagePlus, Upload } from 'lucide-react';
-import type { ChangeEvent } from 'react';
+import { ImagePlus } from 'lucide-react';
 
 import { EmptyState } from '@/components/common/feedback/empty-state';
 import { Feedback } from '@/components/ui/feedback';
+import { FileUpload } from '@/components/ui/file-upload';
 import {
   ADMIN_CATALOG_COPY,
   ADMIN_MEDIA_LIMITS,
@@ -44,9 +44,7 @@ export function AdminProductImagesSection({
 }: AdminProductImagesSectionProps) {
   const uploadMutation = useUploadAdminProductMedia();
 
-  async function handleFileSelect(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    event.target.value = '';
+  async function handleFileSelect(file: File | undefined) {
     if (!file) return;
 
     if (file.size > ADMIN_MEDIA_LIMITS.MAX_FILE_BYTES) {
@@ -124,25 +122,18 @@ export function AdminProductImagesSection({
             beserta teks alt.
           </p>
         </div>
-
-        <label className="admin-upload-trigger">
-          <Upload size={16} aria-hidden="true" />
-          <span>
-            {uploadMutation.isPending
-              ? ADMIN_CATALOG_COPY.MEDIA.UPLOAD_PENDING
-              : ADMIN_CATALOG_COPY.MEDIA.UPLOAD_LABEL}
-          </span>
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp,image/avif"
-            disabled={uploadMutation.isPending}
-            onChange={(e) => {
-              void handleFileSelect(e);
-            }}
-            className="sr-only"
-          />
-        </label>
       </div>
+
+      <FileUpload
+        id="admin-product-image-upload"
+        accept="image/jpeg,image/png,image/webp,image/avif"
+        isUploading={uploadMutation.isPending}
+        emptyTitle="Pilih foto produk atau seret ke sini"
+        hint="JPG, PNG, WebP, atau AVIF · Maks. 4 MB"
+        onFileSelect={(file) => {
+          void handleFileSelect(file);
+        }}
+      />
 
       {fieldErrors.images?.[0] ? (
         <Feedback tone="error" title={fieldErrors.images[0]} announce />

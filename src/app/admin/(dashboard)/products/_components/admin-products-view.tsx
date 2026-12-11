@@ -1,7 +1,8 @@
 'use client';
 
-import { Plus, RefreshCw, SlidersHorizontal } from 'lucide-react';
+import { Plus, SlidersHorizontal } from 'lucide-react';
 
+import { AdminRefreshButton } from '@/app/admin/(dashboard)/_components/admin-refresh-button';
 import { AdminSectionHeader } from '@/app/admin/(dashboard)/_components/admin-section-header';
 import { ConfirmDialog } from '@/components/common/feedback/confirm-dialog';
 import { ActionLink } from '@/components/ui/action-link';
@@ -48,17 +49,11 @@ export function AdminProductsView({
         description={ADMIN_CATALOG_COPY.PRODUCTS.SUBTITLE}
         actions={
           <div className="admin-inline-actions">
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              loading={mgr.isFetching}
-              loadingLabel={ADMIN_CATALOG_COPY.PRODUCTS.REFRESH}
+            <AdminRefreshButton
               onClick={mgr.handleRefresh}
-            >
-              <RefreshCw size={16} aria-hidden="true" />
-              <span>{ADMIN_CATALOG_COPY.PRODUCTS.REFRESH}</span>
-            </Button>
+              label={ADMIN_CATALOG_COPY.PRODUCTS.REFRESH}
+              isRefreshing={mgr.isFetching}
+            />
             <Button
               type="button"
               variant="primary"

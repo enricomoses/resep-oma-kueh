@@ -1,8 +1,9 @@
 'use client';
 
-import type { FormEvent } from 'react';
+import { type FormEvent, useState } from 'react';
 
 import { AdminDialogActions } from '@/app/admin/(dashboard)/_components/admin-dialog-actions';
+import { ConfirmDialog } from '@/components/common/feedback/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { Feedback } from '@/components/ui/feedback';
@@ -48,6 +49,18 @@ export function AdminCategoryEditorDialog({
   onReloadLatest,
   onSubmit,
 }: AdminCategoryEditorDialogProps) {
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
+  function handleFormSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setConfirmOpen(true);
+  }
+
+  function handleConfirmSave() {
+    setConfirmOpen(false);
+    onSubmit({ preventDefault: () => {} } as FormEvent<HTMLFormElement>);
+  }
+
   return (
     <Dialog
       open={open}
@@ -58,7 +71,7 @@ export function AdminCategoryEditorDialog({
           : ADMIN_CATALOG_COPY.CATEGORIES.FORM_EDIT_TITLE
       }
     >
-      <form onSubmit={onSubmit} className="admin-modal-form">
+      <form onSubmit={handleFormSubmit} className="admin-modal-form">
         {conflictBanner ? (
           <Feedback tone="error" title={conflictBanner} announce>
             <Button
@@ -235,6 +248,25 @@ export function AdminCategoryEditorDialog({
           isSaving={isSaving}
         />
       </form>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen && !isSaving) {
+            setConfirmOpen(false);
+          }
+        }}
+        title="Simpan kategori?"
+        description={
+          formState.mode === 'create'
+            ? 'Kategori menu baru akan ditambahkan ke katalog.'
+            : 'Perubahan pada kategori menu ini akan langsung disimpan.'
+        }
+        confirmLabel="Ya, Simpan"
+        loadingLabel="Menyimpan..."
+        isLoading={isSaving}
+        onConfirm={handleConfirmSave}
+      />
     </Dialog>
   );
 }
