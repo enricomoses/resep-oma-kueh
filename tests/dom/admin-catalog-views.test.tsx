@@ -298,6 +298,25 @@ describe('AdminCategoriesView', () => {
       </QueryClientProvider>,
     );
 
+    const categoryTable = screen.getByRole('table');
+    expect(
+      within(categoryTable)
+        .getAllByRole('columnheader')
+        .map((header) => header.textContent),
+    ).toEqual(['Urutan', 'Kategori', 'Status', 'Referensi', 'Aksi']);
+    expect(within(categoryTable).queryByText('chiffon-cakes')).toBeNull();
+    expect(
+      within(categoryTable).queryByText('Kue chiffon panggang harian'),
+    ).toBeNull();
+    const firstEditBtn = within(categoryTable).getAllByRole('button', {
+      name: ADMIN_CATALOG_COPY.CATEGORIES.EDIT_BTN,
+    })[0];
+    expect(firstEditBtn.textContent).toBe('');
+    expect(firstEditBtn).toHaveAttribute(
+      'title',
+      ADMIN_CATALOG_COPY.CATEGORIES.EDIT_BTN,
+    );
+
     fireEvent.click(
       screen.getByRole('button', {
         name: ADMIN_CATALOG_COPY.CATEGORIES.ADD_BUTTON,
@@ -505,6 +524,22 @@ describe('AdminProductsView', () => {
     expect(
       screen.getByText(/<script>alert\(1\)<\/script>/i),
     ).toBeInTheDocument();
+
+    const productTable = screen.getByRole('table');
+    expect(
+      within(productTable)
+        .getAllByRole('columnheader')
+        .map((header) => header.textContent),
+    ).toEqual(['Urutan', 'Produk', 'Tipe', 'Status', 'Varian', 'Aksi']);
+    expect(within(productTable).queryByText('spikoe-panjang')).toBeNull();
+    const editorLink = within(productTable).getByRole('link', {
+      name: ADMIN_CATALOG_COPY.PRODUCT_EDITOR.OPEN_EDITOR_BTN,
+    });
+    expect(editorLink.textContent).toBe('');
+    expect(editorLink).toHaveAttribute(
+      'title',
+      ADMIN_CATALOG_COPY.PRODUCT_EDITOR.OPEN_EDITOR_BTN,
+    );
 
     // No price field on create product modal
     fireEvent.click(
