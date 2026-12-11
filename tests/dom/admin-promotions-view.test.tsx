@@ -189,7 +189,10 @@ describe('F19 AdminPromotionsView DOM interactions & invalidation', () => {
       screen.getByText('Pratinjau Perhitungan Shared Engine'),
     ).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Simpan Promosi' }));
+    // Shipping banner card renders above the promotion form card
+    const saveButtons = screen.getAllByRole('button', { name: 'Simpan' });
+    fireEvent.click(saveButtons[1]!);
+    fireEvent.click(screen.getByRole('button', { name: 'Ya, Simpan' }));
 
     await waitFor(() => {
       expect(createPromotionMock).toHaveBeenCalledTimes(1);
@@ -204,7 +207,8 @@ describe('F19 AdminPromotionsView DOM interactions & invalidation', () => {
     expect(calledKeys).toContainEqual(['resep-oma-kueh', 'cart-validate']);
 
     // Save shipping banner
-    fireEvent.click(screen.getByRole('button', { name: 'Simpan Banner Info' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Simpan' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ya, Simpan' }));
     await waitFor(() => {
       expect(saveShippingBannerMock).toHaveBeenCalledTimes(1);
     });

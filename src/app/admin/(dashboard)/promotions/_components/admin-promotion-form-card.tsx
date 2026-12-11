@@ -1,7 +1,8 @@
 'use client';
 
-import type { Dispatch, SetStateAction } from 'react';
+import { type Dispatch, type SetStateAction, useState } from 'react';
 
+import { ConfirmDialog } from '@/components/common/feedback/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Feedback } from '@/components/ui/feedback';
@@ -63,6 +64,8 @@ export function AdminPromotionFormCard({
   onClose,
   className,
 }: AdminPromotionFormCardProps) {
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
   return (
     <Card tone="surface" className={cn('admin-promo-card', className)}>
       <div className="admin-promo-card-head">
@@ -244,12 +247,34 @@ export function AdminPromotionFormCard({
           size="sm"
           loading={isSaving}
           loadingLabel="Menyimpan..."
-          onClick={onSave}
+          onClick={() => setConfirmOpen(true)}
           disabled={isSaving || isUploadingBanner}
         >
-          <span>Simpan Promosi</span>
+          <span>Simpan</span>
         </Button>
       </div>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen && !isSaving) {
+            setConfirmOpen(false);
+          }
+        }}
+        title="Simpan promosi?"
+        description={
+          formState.id
+            ? 'Perubahan pada promosi ini akan langsung disimpan.'
+            : 'Promosi baru akan disimpan ke sistem.'
+        }
+        confirmLabel="Ya, Simpan"
+        loadingLabel="Menyimpan..."
+        isLoading={isSaving}
+        onConfirm={() => {
+          setConfirmOpen(false);
+          onSave();
+        }}
+      />
     </Card>
   );
 }

@@ -1,7 +1,8 @@
 'use client';
 
-import type { Dispatch, SetStateAction } from 'react';
+import { type Dispatch, type SetStateAction, useState } from 'react';
 
+import { ConfirmDialog } from '@/components/common/feedback/confirm-dialog';
 import { StatusIndicator } from '@/components/common/status/status-indicator';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -32,6 +33,8 @@ export function AdminShippingBannerCard({
   onSave,
   className,
 }: AdminShippingBannerCardProps) {
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
   return (
     <Card tone="surface" className={cn('admin-promo-card', className)}>
       <div className="admin-promo-card-head">
@@ -118,12 +121,30 @@ export function AdminShippingBannerCard({
           size="sm"
           loading={isSaving}
           loadingLabel="Menyimpan..."
-          onClick={onSave}
+          onClick={() => setConfirmOpen(true)}
           disabled={isSaving}
         >
-          <span>Simpan Banner Info</span>
+          <span>Simpan</span>
         </Button>
       </div>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen && !isSaving) {
+            setConfirmOpen(false);
+          }
+        }}
+        title="Simpan banner pengiriman?"
+        description="Perubahan pada banner informasi pengiriman akan langsung disimpan."
+        confirmLabel="Ya, Simpan"
+        loadingLabel="Menyimpan..."
+        isLoading={isSaving}
+        onConfirm={() => {
+          setConfirmOpen(false);
+          onSave();
+        }}
+      />
     </Card>
   );
 }

@@ -1,9 +1,7 @@
 'use client';
 
-import { Upload } from 'lucide-react';
-import Image from 'next/image';
-
-import { Button } from '@/components/ui/button';
+import { FileUpload } from '@/components/ui/file-upload';
+import { FormField } from '@/components/ui/form-field';
 
 interface AdminPromotionBannerFieldProps {
   bannerPreviewUrl: string | null;
@@ -14,7 +12,7 @@ interface AdminPromotionBannerFieldProps {
   onRemoveBanner: () => void;
 }
 
-/** Upload trigger, clear action, error hint, and live thumbnail for optional promotion banners. */
+/** Upload dropzone, live preview, clear action, and error hint for optional promotion banners. */
 export function AdminPromotionBannerField({
   bannerPreviewUrl,
   bannerImagePath,
@@ -24,49 +22,26 @@ export function AdminPromotionBannerField({
   onRemoveBanner,
 }: AdminPromotionBannerFieldProps) {
   return (
-    <div className="space-y-2">
-      <label htmlFor="promo-banner-upload" className="ui-field-label block">
-        Banner Promosi (Opsional)
-      </label>
-      <div className="flex flex-wrap items-center gap-2">
-        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border-sand)] bg-white px-3 py-1.5 text-xs font-medium">
-          <Upload size={14} aria-hidden="true" />
-          {isUploading ? 'Mengunggah...' : 'Unggah Banner'}
-          <input
-            id="promo-banner-upload"
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            className="sr-only"
-            disabled={isUploading}
-            onChange={(e) => onFileChange(e.target.files?.[0] ?? null)}
-          />
-        </label>
-        {bannerPreviewUrl || bannerImagePath ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={onRemoveBanner}
-          >
-            Hapus Banner
-          </Button>
-        ) : null}
-      </div>
-      {uploadError ? (
-        <p className="text-xs text-danger">{uploadError}</p>
-      ) : null}
-      {bannerPreviewUrl ? (
-        <div className="relative h-24 w-48 overflow-hidden rounded-[var(--radius-sm)] border border-[var(--border-sand)]">
-          <Image
-            src={bannerPreviewUrl}
-            alt="Pratinjau banner promosi"
-            fill
-            sizes="192px"
-            unoptimized
-            className="object-cover"
-          />
-        </div>
-      ) : null}
-    </div>
+    <FormField
+      id="promo-banner-upload"
+      label="Banner Promosi (Opsional)"
+      error={uploadError ?? undefined}
+    >
+      {(fieldProps) => (
+        <FileUpload
+          {...fieldProps}
+          accept="image/png,image/jpeg,image/webp"
+          previewUrl={bannerPreviewUrl}
+          previewAlt="Pratinjau banner promosi"
+          hint="JPG, PNG, atau WebP · Maks. 4 MB"
+          isUploading={isUploading}
+          error={Boolean(uploadError)}
+          onFileSelect={(file) => onFileChange(file ?? null)}
+          onRemove={
+            bannerPreviewUrl || bannerImagePath ? onRemoveBanner : undefined
+          }
+        />
+      )}
+    </FormField>
   );
 }
