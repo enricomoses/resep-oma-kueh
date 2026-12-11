@@ -126,12 +126,11 @@ export function AdminQuickActionsCard({
           <h3 className="admin-directory-title">
             {ADMIN_CATALOG_COPY.OVERVIEW.QUICK_ACTIONS_TITLE}
           </h3>
-        ) : null}
-        <p className="admin-directory-subtitle">
-          {isOwner
-            ? ADMIN_CATALOG_COPY.OVERVIEW.SCOPE_NOTE_OWNER
-            : ADMIN_CATALOG_COPY.OVERVIEW.SCOPE_NOTE_STAFF}
-        </p>
+        ) : (
+          <p className="admin-directory-subtitle">
+            {ADMIN_CATALOG_COPY.OVERVIEW.SCOPE_NOTE_STAFF}
+          </p>
+        )}
       </div>
 
       <div

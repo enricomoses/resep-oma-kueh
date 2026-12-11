@@ -35,7 +35,9 @@ export function AdminSectionHeader({
   return (
     <div className={cn('admin-section-header', className)}>
       <div>
-        {leading ?? null}
+        {leading ? (
+          <div className="admin-section-leading">{leading}</div>
+        ) : null}
         {eyebrow ? <p className="admin-eyebrow">{eyebrow}</p> : null}
         <Heading
           id={titleId}

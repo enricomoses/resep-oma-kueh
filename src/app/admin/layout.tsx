@@ -23,7 +23,7 @@ export default function AdminRootLayout({ children }: AdminRootLayoutProps) {
       <Suspense
         fallback={
           <div className="admin-auth-page">
-            <div className="content-container admin-auth-container">
+            <div className="admin-auth-center">
               <p className="admin-auth-subtitle">Memuat portal admin…</p>
             </div>
           </div>

@@ -1,10 +1,12 @@
 'use client';
 
-import { Plus, RefreshCw } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { cn } from '@/utils';
+
+import { AdminRefreshButton } from './admin-refresh-button';
 
 interface AdminHeaderActionsProps {
   onRefresh?: () => void;
@@ -30,17 +32,11 @@ export function AdminHeaderActions({
   return (
     <div className={cn('admin-inline-actions', className)}>
       {onRefresh ? (
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          loading={isRefreshing}
-          loadingLabel={refreshLabel}
+        <AdminRefreshButton
           onClick={onRefresh}
-        >
-          <RefreshCw size={16} aria-hidden="true" />
-          <span>{refreshLabel}</span>
-        </Button>
+          label={refreshLabel}
+          isRefreshing={isRefreshing}
+        />
       ) : null}
       {onAdd && addLabel ? (
         <Button

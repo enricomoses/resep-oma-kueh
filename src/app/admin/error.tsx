@@ -23,27 +23,33 @@ export default function AdminErrorBoundary({
 
   return (
     <section className="admin-auth-page">
-      <div className="content-container admin-auth-container">
-        <Card className="admin-auth-card" tone="surface">
-          <Feedback
-            tone="error"
-            title="Layanan autentikasi admin sedang bermasalah"
-            announce
-          >
-            <p>
-              Terjadi gangguan sementara saat memverifikasi sesi atau profil
-              admin. Silakan coba lagi beberapa saat.
-            </p>
-          </Feedback>
-          <div className="admin-auth-actions">
-            <Button type="button" onClick={reset}>
-              Coba Lagi
-            </Button>
-            <ActionLink href={ROUTES.ADMIN_LOGIN} variant="secondary">
-              Ke Halaman Masuk
-            </ActionLink>
-          </div>
-        </Card>
+      <div className="admin-auth-center">
+        <div className="admin-auth-container">
+          <Card className="admin-auth-card" tone="surface">
+            <Feedback
+              tone="error"
+              title="Layanan autentikasi admin sedang bermasalah"
+              announce
+            >
+              <p>
+                Terjadi gangguan sementara saat memverifikasi sesi atau profil
+                admin. Silakan coba lagi beberapa saat.
+              </p>
+            </Feedback>
+            <div className="admin-auth-actions">
+              <Button
+                type="button"
+                onClick={reset}
+                className="admin-auth-submit"
+              >
+                Coba Lagi
+              </Button>
+              <ActionLink href={ROUTES.ADMIN_LOGIN} variant="text">
+                Ke Halaman Masuk
+              </ActionLink>
+            </div>
+          </Card>
+        </div>
       </div>
     </section>
   );
