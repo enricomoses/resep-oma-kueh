@@ -1,16 +1,12 @@
 'use client';
 
-import Link from 'next/link';
-
-import { Button } from '@/components/ui/button';
-import { Feedback } from '@/components/ui/feedback';
 import { CHAT_COPY } from '@/constants/chat.constant';
-import { ROUTES } from '@/constants/routes.constant';
 import type { ChatErrorState, ChatUiMessage } from '@/hooks/use-chat';
 import type { PublicBranch } from '@/types/branch';
 import { cn } from '@/utils';
 
 import { AskOmaAssistantBubble } from './ask-oma-assistant-bubble';
+import { AskOmaErrorBubble } from './ask-oma-error-bubble';
 import { AskOmaQuickPrompts } from './ask-oma-quick-prompts';
 import { AskOmaRecommendations } from './ask-oma-recommendations';
 
@@ -37,14 +33,6 @@ export function AskOmaMessages({
   onRetry,
   className,
 }: AskOmaMessagesProps) {
-  const waContacts = branches
-    .map((b) => ({
-      id: b.id,
-      label: `WhatsApp ${b.name}`,
-      digits: b.whatsappNumber.replace(/\D/g, ''),
-    }))
-    .filter((entry) => entry.digits.length >= 8);
-
   return (
     <div
       className={cn('chat-messages', className)}
@@ -108,38 +96,12 @@ export function AskOmaMessages({
       ) : null}
 
       {errorState ? (
-        <div className="chat-error-block" role="alert">
-          <Feedback tone="error" title="Ask Oma tidak dapat menjawab">
-            {errorState.message}
-          </Feedback>
-          <div className="chat-error-actions">
-            <Button
-              size="md"
-              variant="secondary"
-              disabled={isSending}
-              onClick={onRetry}
-            >
-              {CHAT_COPY.RETRY_CTA}
-            </Button>
-            {waContacts.length > 0 ? (
-              waContacts.map((wa) => (
-                <a
-                  key={wa.id}
-                  href={`https://wa.me/${wa.digits}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="chat-fallback-link"
-                >
-                  {wa.label}
-                </a>
-              ))
-            ) : (
-              <Link href={ROUTES.CONTACT} className="chat-fallback-link">
-                Hubungi Admin Cabang
-              </Link>
-            )}
-          </div>
-        </div>
+        <AskOmaErrorBubble
+          errorState={errorState}
+          branches={branches}
+          isSending={isSending}
+          onRetry={onRetry}
+        />
       ) : null}
     </div>
   );
