@@ -1,23 +1,27 @@
 'use client';
 
 import { MessageSquareQuote } from 'lucide-react';
+import { useState } from 'react';
 
 import { AdminHeaderActions } from '@/app/admin/(dashboard)/_components/admin-header-actions';
 import { AdminSectionHeader } from '@/app/admin/(dashboard)/_components/admin-section-header';
 import { ConfirmDialog } from '@/components/common/feedback/confirm-dialog';
 import { EmptyState } from '@/components/common/feedback/empty-state';
-import { Card } from '@/components/ui/card';
 import { Feedback } from '@/components/ui/feedback';
 import { ADMIN_CATALOG_COPY } from '@/constants/admin-catalog.constant';
 import { useAdminTestimonialsManager } from '@/hooks/use-admin-testimonials-manager';
-import type { AdminTestimonialListResponse } from '@/types/admin-cms';
+import type {
+  AdminTestimonialItem,
+  AdminTestimonialListResponse,
+} from '@/types/admin-cms';
 import '@/styles/features/admin-testimonials.css';
 import type { AdminSessionProfile } from '@/types/auth';
 import { cn } from '@/utils';
 
-import { AdminTestimonialCard } from './admin-testimonial-card';
+import { AdminTestimonialDetailDialog } from './admin-testimonial-detail-dialog';
 import { AdminTestimonialEditorDialog } from './admin-testimonial-editor-dialog';
 import { AdminTestimonialPreviewCard } from './admin-testimonial-preview-card';
+import { AdminTestimonialTable } from './admin-testimonial-table';
 
 interface AdminTestimonialsViewProps {
   profile: AdminSessionProfile;
@@ -55,6 +59,10 @@ export function AdminTestimonialsView({
     profile,
     initialData,
   });
+
+  const [detailTarget, setDetailTarget] = useState<AdminTestimonialItem | null>(
+    null,
+  );
 
   return (
     <section
@@ -100,20 +108,22 @@ export function AdminTestimonialsView({
           title={ADMIN_CATALOG_COPY.TESTIMONIALS.EMPTY}
         />
       ) : (
-        <Card tone="surface" className="admin-testi-panel">
-          <ul className="admin-testi-list">
-            {items.map((item) => (
-              <AdminTestimonialCard
-                key={item.id}
-                item={item}
-                onEdit={openEdit}
-                onPublish={(target) => void handlePublish(target)}
-                onArchive={setArchiveTarget}
-              />
-            ))}
-          </ul>
-        </Card>
+        <AdminTestimonialTable
+          items={items}
+          onViewDetail={setDetailTarget}
+          onEdit={openEdit}
+          onPublish={(target) => void handlePublish(target)}
+          onArchive={setArchiveTarget}
+        />
       )}
+
+      <AdminTestimonialDetailDialog
+        item={detailTarget}
+        onOpenChange={(open) => {
+          if (!open) setDetailTarget(null);
+        }}
+        onEdit={openEdit}
+      />
 
       <AdminTestimonialEditorDialog
         open={editorOpen}

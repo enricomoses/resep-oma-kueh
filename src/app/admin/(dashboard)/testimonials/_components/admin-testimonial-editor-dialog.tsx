@@ -1,8 +1,9 @@
 'use client';
 
-import type { FormEvent } from 'react';
+import { type FormEvent, useState } from 'react';
 
 import { AdminDialogActions } from '@/app/admin/(dashboard)/_components/admin-dialog-actions';
+import { ConfirmDialog } from '@/components/common/feedback/confirm-dialog';
 import { DatePicker } from '@/components/ui/date-picker';
 import { Dialog } from '@/components/ui/dialog';
 import { FormField } from '@/components/ui/form-field';
@@ -33,8 +34,20 @@ export function AdminTestimonialEditorDialog({
   isSaving,
   onSubmit,
 }: AdminTestimonialEditorDialogProps) {
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
   function getError(field: string) {
     return fieldErrors[field]?.[0];
+  }
+
+  function handleFormSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setConfirmOpen(true);
+  }
+
+  function handleConfirmSave() {
+    setConfirmOpen(false);
+    onSubmit({ preventDefault: () => {} } as FormEvent<HTMLFormElement>);
   }
 
   return (
@@ -44,7 +57,7 @@ export function AdminTestimonialEditorDialog({
       title={form.id ? 'Ubah Testimoni & Bukti Izin' : 'Tambah Draf Testimoni'}
       description="Simpan catatan izin tanpa mengunggah screenshot WhatsApp atau data pribadi pelanggan."
     >
-      <form onSubmit={onSubmit} className="admin-form-grid">
+      <form onSubmit={handleFormSubmit} className="admin-form-grid">
         <div className="admin-testi-dialog-group">
           <h4 className="admin-testi-dialog-label">Konten Testimoni</h4>
           <FormField
@@ -211,10 +224,29 @@ export function AdminTestimonialEditorDialog({
           className="admin-testi-dialog-footer"
           size="sm"
           onCancel={() => onOpenChange(false)}
-          submitLabel="Simpan Testimoni"
+          submitLabel="Simpan"
           isSaving={isSaving}
         />
       </form>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen && !isSaving) {
+            setConfirmOpen(false);
+          }
+        }}
+        title="Simpan testimoni?"
+        description={
+          form.id
+            ? 'Perubahan pada testimoni ini akan langsung disimpan.'
+            : 'Draf testimoni baru akan ditambahkan ke daftar.'
+        }
+        confirmLabel="Ya, Simpan"
+        loadingLabel="Menyimpan..."
+        isLoading={isSaving}
+        onConfirm={handleConfirmSave}
+      />
     </Dialog>
   );
 }

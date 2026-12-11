@@ -39,28 +39,85 @@ export function AdminTestimonialsSkeleton({
         </div>
       </Card>
 
-      <Card tone="surface" className="admin-testi-panel">
-        <ul className="admin-testi-list">
-          {Array.from({ length: 3 }, (_, idx) => (
-            <li key={idx} className="admin-testi-row">
-              <div className="admin-testi-main">
-                <div className="admin-testi-meta">
-                  <Skeleton width="9.5rem" height="1rem" />
-                  <Skeleton width="5rem" height="0.8125rem" />
-                  <Skeleton width="6.5rem" height="0.8125rem" />
-                  <Skeleton width="5.5rem" height="1.25rem" radius="pill" />
-                </div>
-                <Skeleton width="min(32rem, 95%)" height="0.9375rem" />
-                <Skeleton width="min(20rem, 80%)" height="0.8125rem" />
-              </div>
-
-              <div className="admin-testi-actions">
-                <Skeleton width="8.5rem" height="2rem" radius="pill" />
-                <Skeleton width="5.25rem" height="2rem" radius="pill" />
-              </div>
-            </li>
-          ))}
-        </ul>
+      <Card tone="surface" className="admin-table-panel">
+        <div className="admin-table-scroll">
+          <table className="admin-table admin-testi-table" aria-hidden="true">
+            <thead>
+              <tr>
+                <th className="admin-table-col-order">
+                  <Skeleton width="3.25rem" height="0.75rem" />
+                </th>
+                <th>
+                  <Skeleton width="5rem" height="0.75rem" />
+                </th>
+                <th>
+                  <Skeleton width="4.75rem" height="0.75rem" />
+                </th>
+                <th>
+                  <Skeleton width="3.5rem" height="0.75rem" />
+                </th>
+                <th>
+                  <Skeleton width="2.5rem" height="0.75rem" />
+                </th>
+                <th>
+                  <Skeleton width="3.5rem" height="0.75rem" />
+                </th>
+                <th className="admin-table-th-actions">
+                  <Skeleton
+                    width="2.5rem"
+                    height="0.75rem"
+                    className="ml-auto"
+                  />
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {Array.from({ length: 4 }, (_, idx) => (
+                <tr key={idx}>
+                  <td className="admin-table-cell-order">
+                    <Skeleton width="1.75rem" height="0.875rem" />
+                  </td>
+                  <td className="admin-table-cell-name">
+                    <Skeleton width="9rem" height="1rem" />
+                  </td>
+                  <td>
+                    <Skeleton width="min(18rem, 90%)" height="0.875rem" />
+                  </td>
+                  <td className="admin-table-cell-nowrap">
+                    <Skeleton width="5.5rem" height="1.375rem" radius="pill" />
+                  </td>
+                  <td className="admin-table-cell-nowrap">
+                    <div className="admin-skel-inline-row">
+                      <Skeleton
+                        width="0.5rem"
+                        height="0.5rem"
+                        radius="circle"
+                      />
+                      <Skeleton width="5.5rem" height="0.8125rem" />
+                    </div>
+                  </td>
+                  <td className="admin-table-cell-nowrap">
+                    <div className="admin-skel-inline-row">
+                      <Skeleton
+                        width="0.5rem"
+                        height="0.5rem"
+                        radius="circle"
+                      />
+                      <Skeleton width="3.5rem" height="0.8125rem" />
+                    </div>
+                  </td>
+                  <td className="admin-table-cell-actions">
+                    <div className="admin-table-actions">
+                      <Skeleton width="2.25rem" height="2.25rem" radius="sm" />
+                      <Skeleton width="2.25rem" height="2.25rem" radius="sm" />
+                      <Skeleton width="2.25rem" height="2.25rem" radius="sm" />
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </Card>
     </AdminSkeletonFrame>
   );
