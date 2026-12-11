@@ -15,7 +15,6 @@ import { cn } from '@/utils';
 import { isNoIndexDeployment } from '@/utils/seo';
 
 import './globals.css';
-import { DemoBanner } from '@/app/_components/demo-banner';
 
 const jakarta = Plus_Jakarta_Sans({
   variable: '--font-jakarta',
@@ -40,7 +39,6 @@ const barlow = Barlow_Condensed({
 const publicEnv = getPublicEnvironment();
 const isNoIndex = isNoIndexDeployment({
   siteUrl: publicEnv.NEXT_PUBLIC_SITE_URL,
-  demoMode: publicEnv.NEXT_PUBLIC_DEMO_MODE,
 });
 
 export const metadata: Metadata = {
@@ -101,7 +99,6 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       )}
     >
       <body className="flex min-h-full flex-col" suppressHydrationWarning>
-        {getPublicEnvironment().NEXT_PUBLIC_DEMO_MODE ? <DemoBanner /> : null}
         <ReactQueryProvider>
           <ToastProvider>{children}</ToastProvider>
         </ReactQueryProvider>

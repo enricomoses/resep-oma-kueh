@@ -50,10 +50,7 @@ for (const width of [375, 768, 1280, 1440])
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       'A little taste of home, in every bite.',
     );
-    await expect(page.getByLabel('Mode demo lokal')).toBeVisible();
-    await expect(
-      page.getByText('DEMO · logo resmi belum tersedia'),
-    ).toBeVisible();
+    await expect(page.getByLabel('Mode demo lokal')).toHaveCount(0);
     expect(
       await page.evaluate(
         () =>

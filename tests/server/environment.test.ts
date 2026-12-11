@@ -14,11 +14,8 @@ import {
 afterEach(() => vi.unstubAllEnvs());
 
 describe('server configuration', () => {
-  it('requires production to explicitly disable demo mode', () => {
+  it('accepts production APP_ENV cleanly without demo mode flags', () => {
     vi.stubEnv('APP_ENV', 'production');
-    vi.stubEnv('NEXT_PUBLIC_DEMO_MODE', 'true');
-    expect(() => getServerEnvironment()).toThrow('NEXT_PUBLIC_DEMO_MODE');
-    vi.stubEnv('NEXT_PUBLIC_DEMO_MODE', 'false');
     expect(getServerEnvironment().APP_ENV).toBe('production');
   });
   it('defaults Google GenAI chat model to latest Gemini Flash when omitted', () => {

@@ -29,7 +29,6 @@ it('builds metadata with canonical URL, OG tags, consistent | titles, and noinde
     description: 'Beranda resmi',
     path: ROUTES.HOME,
     siteUrl: 'https://resepomakueh.com',
-    demoMode: false,
   });
   expect(homeMeta.title).toEqual({ absolute: 'Resep Oma Kueh' });
   expect(homeMeta.openGraph?.title).toBe('Resep Oma Kueh');
@@ -45,7 +44,6 @@ it('builds metadata with canonical URL, OG tags, consistent | titles, and noinde
     description: 'Katalog produk resmi',
     path: ROUTES.MENU,
     siteUrl: 'https://resepomakueh.com',
-    demoMode: false,
   });
 
   expect(indexableMeta.title).toBe('Menu');
@@ -63,56 +61,37 @@ it('builds metadata with canonical URL, OG tags, consistent | titles, and noinde
     path: ROUTES.CART,
     noIndex: true,
     siteUrl: 'https://resepomakueh.com',
-    demoMode: false,
   });
   expect(cartMeta.robots).toEqual({ index: false, follow: false });
 
   expect(
     isNoIndexDeployment({
       siteUrl: 'https://resepomakueh.vercel.app',
-      demoMode: false,
-    }),
-  ).toBe(false);
-  expect(
-    isNoIndexDeployment({
-      siteUrl: 'https://resepomakueh.vercel.app',
-      demoMode: false,
     }),
   ).toBe(false);
   expect(
     isNoIndexDeployment({
       siteUrl: 'https://resep-oma-kueh-preview.vercel.app',
-      demoMode: false,
     }),
   ).toBe(true);
   expect(
     isNoIndexDeployment({
       siteUrl: 'https://resepomakueh-git-feat-seo.vercel.app',
-      demoMode: false,
     }),
   ).toBe(true);
   expect(
     isNoIndexDeployment({
       siteUrl: 'https://deploy-preview-12--resep-oma-kueh.netlify.app',
-      demoMode: false,
     }),
   ).toBe(true);
   expect(
     isNoIndexDeployment({
       siteUrl: 'https://staging-resep-oma-kueh.netlify.app',
-      demoMode: false,
     }),
   ).toBe(true);
   expect(
     isNoIndexDeployment({
       siteUrl: 'https://resepomakueh.com',
-      demoMode: true,
-    }),
-  ).toBe(true);
-  expect(
-    isNoIndexDeployment({
-      siteUrl: 'https://resepomakueh.com',
-      demoMode: false,
     }),
   ).toBe(false);
 

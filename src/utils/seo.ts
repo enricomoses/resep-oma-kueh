@@ -6,18 +6,12 @@ import { APP } from '@/constants/app.constant';
 
 interface NoIndexCheckOptions {
   siteUrl: string;
-  demoMode: boolean;
 }
 
 export function isNoIndexDeployment(options?: NoIndexCheckOptions): boolean {
   const resolved = options ?? {
     siteUrl: getPublicEnvironment().NEXT_PUBLIC_SITE_URL,
-    demoMode: getPublicEnvironment().NEXT_PUBLIC_DEMO_MODE,
   };
-
-  if (resolved.demoMode) {
-    return true;
-  }
 
   if (process.env.VERCEL_ENV === 'preview') {
     return true;
@@ -78,7 +72,6 @@ export interface BuildPageMetadataInput {
   imageUrl?: string | null;
   type?: 'website' | 'article';
   siteUrl?: string;
-  demoMode?: boolean;
 }
 
 function resolveOgImageUrl(
@@ -137,14 +130,12 @@ export function buildPageMetadata({
   imageUrl,
   type = 'website',
   siteUrl,
-  demoMode,
 }: BuildPageMetadataInput): Metadata {
   const env =
-    siteUrl !== undefined && demoMode !== undefined
-      ? { siteUrl, demoMode }
+    siteUrl !== undefined
+      ? { siteUrl }
       : {
           siteUrl: getPublicEnvironment().NEXT_PUBLIC_SITE_URL,
-          demoMode: getPublicEnvironment().NEXT_PUBLIC_DEMO_MODE,
         };
   const canonicalUrl = resolveCanonicalUrl(env.siteUrl, path);
   const effectiveNoIndex = noIndex || isNoIndexDeployment(env);

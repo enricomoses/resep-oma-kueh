@@ -2,11 +2,7 @@ import 'server-only';
 
 import { z } from 'zod';
 
-import { getPublicEnvironment } from '@/config/environment.client';
-import {
-  EnvironmentConfigurationError,
-  parseEnvironment,
-} from '@/config/parse-environment';
+import { parseEnvironment } from '@/config/parse-environment';
 import { CHAT_DEFAULTS } from '@/constants/chat.constant';
 
 const emptyToUndefined = (value: unknown) =>
@@ -118,12 +114,5 @@ export function getServerEnvironment() {
     CHAT_LIMITER_STORE_TOKEN: process.env.CHAT_LIMITER_STORE_TOKEN,
     CHAT_LIMITER_HASH_SALT: process.env.CHAT_LIMITER_HASH_SALT,
   });
-  // Production must explicitly leave demo mode; release data audit is separate.
-  if (
-    environment.APP_ENV === 'production' &&
-    getPublicEnvironment().NEXT_PUBLIC_DEMO_MODE
-  ) {
-    throw new EnvironmentConfigurationError(['NEXT_PUBLIC_DEMO_MODE']);
-  }
   return environment;
 }

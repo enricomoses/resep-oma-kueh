@@ -126,20 +126,20 @@ export const HOME_COPY = {
   COMMUNITY_CTA: 'Kunjungi @resepoma.kueh di Instagram',
   COMMUNITY_CARDS: [
     {
-      id: 'community-demo-1',
+      id: 'community-1',
       imageUrl: '/images/community-1.webp',
       label: 'Chiffon & Kue Klasik',
       caption:
-        'Ruang kurasi foto komunitas resmi. Tidak mengambil feed otomatis tanpa izin.',
+        'Kreasi chiffon lembut dan kue klasik dari dapur Resep Oma Kueh.',
     },
     {
-      id: 'community-demo-2',
+      id: 'community-2',
       imageUrl: '/images/community-2.webp',
       label: 'Roti Hangat & Seri Baru',
-      caption: 'Dokumentasi produk asli diunggah melalui media terverifikasi.',
+      caption: 'Pilihan roti lembut egg-free & dairy-free serta seri terbaru.',
     },
     {
-      id: 'community-demo-3',
+      id: 'community-3',
       imageUrl: '/images/community-3.webp',
       label: 'Momen Baking Class',
       caption:

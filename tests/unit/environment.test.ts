@@ -11,15 +11,15 @@ import {
 } from '@/validations/env.schema';
 
 describe('public environment boundary', () => {
-  it('defaults to a visible demo and parses explicit false', () => {
-    expect(
-      parseEnvironment(publicEnvironmentSchema, {}).NEXT_PUBLIC_DEMO_MODE,
-    ).toBe(true);
-    expect(
+  it('defaults site URL and chat widget flag and rejects removed demo flag', () => {
+    const defaults = parseEnvironment(publicEnvironmentSchema, {});
+    expect(defaults.NEXT_PUBLIC_SITE_URL).toBe('http://localhost:3000');
+    expect(defaults.NEXT_PUBLIC_CHAT_WIDGET_ENABLED).toBe(true);
+    expect(() =>
       parseEnvironment(publicEnvironmentSchema, {
-        NEXT_PUBLIC_DEMO_MODE: 'false',
-      }).NEXT_PUBLIC_DEMO_MODE,
-    ).toBe(false);
+        NEXT_PUBLIC_DEMO_MODE: 'true',
+      }),
+    ).toThrow(EnvironmentConfigurationError);
   });
   it('redacts unexpected exceptions thrown by custom validation', () => {
     const schema = z.string().transform(() => {

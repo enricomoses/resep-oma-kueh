@@ -60,16 +60,7 @@
     max-width: 60ch;
   }
 
-  /* Demo Banner & Media Placeholder */
-  .demo-banner {
-    padding: 0.625rem var(--gutter);
-    text-align: center;
-    color: var(--surface-white);
-    background: var(--brand-deep);
-    font-size: 0.8125rem;
-    line-height: 1.5;
-  }
-
+  /* Media Placeholder */
   .media-placeholder {
     display: flex;
     flex-direction: column;

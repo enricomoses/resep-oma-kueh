@@ -9,7 +9,6 @@ afterEach(() => {
 
 it('returns 200 ok with no-store headers and never leaks secrets or version numbers', async () => {
   vi.stubEnv('APP_ENV', 'test');
-  vi.stubEnv('NEXT_PUBLIC_DEMO_MODE', 'false');
   vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://example-project.supabase.co');
   vi.stubEnv(
     'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY',
@@ -45,21 +44,21 @@ it('returns 200 ok with no-store headers and never leaks secrets or version numb
   expect(bodyText.toLowerCase()).not.toContain('version');
 });
 
-it('returns 503 degraded without leaking env keys or upstream errors when DB fails or production stays in demo mode', async () => {
-  vi.stubEnv('APP_ENV', 'production');
-  vi.stubEnv('NEXT_PUBLIC_DEMO_MODE', 'true');
+it('returns 503 degraded without leaking env keys or upstream errors when config or DB fails', async () => {
+  vi.stubEnv('APP_ENV', 'invalid-env');
   vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://example-project.supabase.co');
   vi.stubEnv(
     'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY',
     'sb_publishable_synthetic_health_key_002',
   );
 
-  const prodDemoResponse = await GET(
+  const invalidEnvResponse = await GET(
     new Request('https://resepomakueh.com/api/health'),
   );
-  expect(prodDemoResponse.status).toBe(503);
-  const prodDemoText = await prodDemoResponse.text();
-  expect(prodDemoText).not.toContain('NEXT_PUBLIC_DEMO_MODE');
+  expect(invalidEnvResponse.status).toBe(503);
+  const invalidEnvText = await invalidEnvResponse.text();
+  expect(invalidEnvText).not.toContain('APP_ENV');
+  expect(invalidEnvText).not.toContain('invalid-env');
 
   vi.stubEnv('APP_ENV', 'staging');
   vi.stubGlobal(

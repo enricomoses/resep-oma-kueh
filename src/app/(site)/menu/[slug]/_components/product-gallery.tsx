@@ -83,7 +83,7 @@ export function ProductGallery({
           <MediaPlaceholder
             caption={
               currentImage?.altText ||
-              `DEMO — ${productName} (foto resmi dalam kurasi)`
+              `${productName} — foto produk segera hadir`
             }
             className="product-gallery-placeholder"
           />
