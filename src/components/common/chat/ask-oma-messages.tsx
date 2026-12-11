@@ -7,6 +7,7 @@ import { cn } from '@/utils';
 
 import { AskOmaAssistantBubble } from './ask-oma-assistant-bubble';
 import { AskOmaErrorBubble } from './ask-oma-error-bubble';
+import { AskOmaMarkdown } from './ask-oma-markdown';
 import { AskOmaQuickPrompts } from './ask-oma-quick-prompts';
 import { AskOmaRecommendations } from './ask-oma-recommendations';
 import { AskOmaTypingBubble } from './ask-oma-typing-bubble';
@@ -67,7 +68,7 @@ export function AskOmaMessages({
           </div>
         ) : (
           <AskOmaAssistantBubble key={msg.id}>
-            <p className="chat-bubble-text">{msg.text}</p>
+            <AskOmaMarkdown content={msg.text} />
 
             {msg.items && msg.items.length > 0 ? (
               <AskOmaRecommendations items={msg.items} />
@@ -81,10 +82,6 @@ export function AskOmaMessages({
                 disabled={isSending}
                 onSelect={onSelectQuickPrompt}
               />
-            ) : null}
-
-            {msg.notice ? (
-              <p className="chat-bubble-notice">{msg.notice}</p>
             ) : null}
           </AskOmaAssistantBubble>
         ),

@@ -200,12 +200,27 @@ describe('F22 AskOmaWidget DOM, keyboard/IME, abort/generation lock, branch chan
     expect(mockSendChat).toHaveBeenCalledTimes(1);
 
     await act(async () => {
-      resolvePending(makeChatReply());
+      resolvePending(
+        makeChatReply({
+          answer:
+            'Ada **Coffee Chiffon** (*best seller*) seharga Rp 18.000 di cabang Surabaya.\n\n- Lembut dan harum\n- Tersedia ukuran slice',
+        }),
+      );
     });
 
     expect(
-      await screen.findByText(/Coffee Chiffon seharga Rp 18.000/i),
+      await screen.findByText(/seharga Rp 18\.000 di cabang Surabaya/i),
     ).toBeInTheDocument();
+    expect(
+      screen.getByText('Coffee Chiffon', { selector: 'strong.chat-md-strong' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('best seller', { selector: 'em' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Lembut dan harum')).toBeInTheDocument();
+    expect(
+      screen.queryByText(CHAT_COPY.DEFAULT_CATALOG_NOTICE),
+    ).not.toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: /Coffee Chiffon/i }),
