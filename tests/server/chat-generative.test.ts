@@ -18,6 +18,7 @@ import {
 } from '@/features/ai/generative-limiter.server';
 import {
   createGeminiChatAgent,
+  resetThinkingConfigCacheForTests,
   type GenerativeChatAgent,
 } from '@/features/ai/generative-provider.server';
 import { resetChatRateLimiterForTests } from '@/features/ai/rate-limit.server';
@@ -137,13 +138,14 @@ describe('Google GenAI Native Function Calling Agent & Orchestration', () => {
   beforeEach(() => {
     mockGenerateContent.mockReset();
     resetChatRateLimiterForTests();
+    resetThinkingConfigCacheForTests();
   });
 
   afterEach(() => {
     vi.unstubAllEnvs();
   });
 
-  it('runs multi-tool parallel function calling loop with ThinkingLevel.MINIMAL and returns grounded answer', async () => {
+  it('runs multi-tool parallel function calling loop with thinking disabled (thinkingBudget: 0) and returns grounded answer', async () => {
     mockGenerateContent
       .mockResolvedValueOnce({
         functionCalls: [
@@ -201,14 +203,17 @@ describe('Google GenAI Native Function Calling Agent & Orchestration', () => {
     ).toBe(true);
     expect(result.data.items.some((i) => i.href === '/about')).toBe(true);
 
-    // Verify ThinkingLevel.MINIMAL was passed for token efficiency on gemini-3.5-flash
+    // Verify thinking is disabled (thinkingBudget: 0, includeThoughts: false) for lowest latency
     expect(mockGenerateContent).toHaveBeenCalledTimes(2);
     const firstCallConfig = mockGenerateContent.mock.calls[0]?.[0]?.config;
-    expect(firstCallConfig?.thinkingConfig?.thinkingLevel).toBe('MINIMAL');
+    expect(firstCallConfig?.thinkingConfig).toEqual({
+      thinkingBudget: 0,
+      includeThoughts: false,
+    });
   });
 
-  it('uses ThinkingLevel.LOW for gemini-3.8-flash and falls back on unsupported thinkingLevel or 503 overload', async () => {
-    // 1. gemini-3.8-flash selects LOW directly (avoiding 400 MINIMAL rejection)
+  it('disables thinking by default, negotiates & caches fallback thinkingConfig on 400, and falls back on 503 overload', async () => {
+    // 1. Default disables thinking (thinkingBudget: 0) and sanitizes history turns
     mockGenerateContent.mockResolvedValueOnce({
       functionCalls: [],
       text: 'Halo! Saya Ask Oma, ada yang bisa dibantu?',
@@ -236,7 +241,10 @@ describe('Google GenAI Native Function Calling Agent & Orchestration', () => {
     expect(res38.answer).toContain('Ask Oma');
     expect(res38.modelUsed).toBe('gemini-3.8-flash');
     const call38 = mockGenerateContent.mock.calls[0]?.[0];
-    expect(call38?.config?.thinkingConfig?.thinkingLevel).toBe('LOW');
+    expect(call38?.config?.thinkingConfig).toEqual({
+      thinkingBudget: 0,
+      includeThoughts: false,
+    });
     // Leading model turn stripped and consecutive user turns merged into 1 user turn
     expect(call38?.contents).toHaveLength(1);
     expect(call38?.contents?.[0]?.role).toBe('user');
@@ -244,17 +252,26 @@ describe('Google GenAI Native Function Calling Agent & Orchestration', () => {
       'Pesan gagal sebelumnya\nhaii??',
     );
 
-    // 2. If a future model rejects MINIMAL with 400, automatically retries with LOW
+    // 2. If a model rejects thinkingBudget: 0 and MINIMAL with 400, retries down to LOW and caches it
     mockGenerateContent.mockReset();
-    const invalidThinkingErr = Object.assign(
+    const invalidBudgetErr = Object.assign(
+      new Error('thinking_budget 0 is not supported for this model.'),
+      { status: 400 },
+    );
+    const invalidMinimalErr = Object.assign(
       new Error('Thinking level MINIMAL is not supported for this model.'),
       { status: 400 },
     );
     mockGenerateContent
-      .mockRejectedValueOnce(invalidThinkingErr)
+      .mockRejectedValueOnce(invalidBudgetErr)
+      .mockRejectedValueOnce(invalidMinimalErr)
       .mockResolvedValueOnce({
         functionCalls: [],
         text: 'Halo dari retry LOW!',
+      })
+      .mockResolvedValueOnce({
+        functionCalls: [],
+        text: 'Halo langsung dari cache LOW!',
       });
 
     const agentRetry = createGeminiChatAgent({
@@ -268,15 +285,29 @@ describe('Google GenAI Native Function Calling Agent & Orchestration', () => {
       executeTool: vi.fn(),
     });
     expect(retryRes.answer).toBe('Halo dari retry LOW!');
-    expect(mockGenerateContent).toHaveBeenCalledTimes(2);
+    expect(mockGenerateContent).toHaveBeenCalledTimes(3);
     expect(
-      mockGenerateContent.mock.calls[0]?.[0]?.config?.thinkingConfig
-        ?.thinkingLevel,
-    ).toBe('MINIMAL');
+      mockGenerateContent.mock.calls[0]?.[0]?.config?.thinkingConfig,
+    ).toEqual({ thinkingBudget: 0, includeThoughts: false });
     expect(
-      mockGenerateContent.mock.calls[1]?.[0]?.config?.thinkingConfig
-        ?.thinkingLevel,
-    ).toBe('LOW');
+      mockGenerateContent.mock.calls[1]?.[0]?.config?.thinkingConfig,
+    ).toEqual({ thinkingLevel: 'MINIMAL', includeThoughts: false });
+    expect(
+      mockGenerateContent.mock.calls[2]?.[0]?.config?.thinkingConfig,
+    ).toEqual({ thinkingLevel: 'LOW', includeThoughts: false });
+
+    // Second request to the same model uses the cached LOW config directly (only 1 call)
+    const cachedRes = await agentRetry.run({
+      message: 'halo lagi',
+      history: [],
+      branchContext: { hasBranch: false, branchName: null, branchCode: null },
+      executeTool: vi.fn(),
+    });
+    expect(cachedRes.answer).toBe('Halo langsung dari cache LOW!');
+    expect(mockGenerateContent).toHaveBeenCalledTimes(4);
+    expect(
+      mockGenerateContent.mock.calls[3]?.[0]?.config?.thinkingConfig,
+    ).toEqual({ thinkingLevel: 'LOW', includeThoughts: false });
 
     // 3. On transient 503 UNAVAILABLE, seamlessly degrades to fallback model
     mockGenerateContent.mockReset();

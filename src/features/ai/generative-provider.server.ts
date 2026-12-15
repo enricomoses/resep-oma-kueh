@@ -118,19 +118,68 @@ function withTurnTimeout(signal?: AbortSignal): AbortSignal {
   return signal ? AbortSignal.any([signal, timeout]) : timeout;
 }
 
-function buildThinkingConfigForModel(
+const THINKING_DISABLED_CONFIG: ThinkingConfig = {
+  thinkingBudget: 0,
+  includeThoughts: false,
+};
+
+const THINKING_MINIMAL_CONFIG: ThinkingConfig = {
+  thinkingLevel: ThinkingLevel.MINIMAL,
+  includeThoughts: false,
+};
+
+const THINKING_LOW_CONFIG: ThinkingConfig = {
+  thinkingLevel: ThinkingLevel.LOW,
+  includeThoughts: false,
+};
+
+const MAX_THINKING_CACHE_ENTRIES = 64;
+
+/**
+ * Caches the fastest supported thinkingConfig per model after capability
+ * negotiation so subsequent requests never pay an extra 400 round-trip.
+ */
+const resolvedThinkingConfigCache = new Map<string, ThinkingConfig | null>();
+
+export function resetThinkingConfigCacheForTests(): void {
+  resolvedThinkingConfigCache.clear();
+}
+
+function cacheResolvedThinkingConfig(
   model: string,
-): ThinkingConfig | undefined {
-  if (/^gemini-2\.5/i.test(model)) {
-    return { thinkingBudget: 0 };
+  config: ThinkingConfig | undefined,
+): void {
+  if (
+    !resolvedThinkingConfigCache.has(model) &&
+    resolvedThinkingConfigCache.size >= MAX_THINKING_CACHE_ENTRIES
+  ) {
+    const oldestKey = resolvedThinkingConfigCache.keys().next().value;
+    if (oldestKey !== undefined) {
+      resolvedThinkingConfigCache.delete(oldestKey);
+    }
   }
-  if (/^gemini-(?:3\.[789]|4)/i.test(model) || /-pro(?:$|[-.])/i.test(model)) {
-    return { thinkingLevel: ThinkingLevel.LOW };
+  resolvedThinkingConfigCache.set(model, config ?? null);
+}
+
+function buildThinkingAttemptsForModel(
+  model: string,
+): Array<ThinkingConfig | undefined> {
+  if (resolvedThinkingConfigCache.has(model)) {
+    return [resolvedThinkingConfigCache.get(model) ?? undefined];
   }
-  if (/^gemini-3/i.test(model)) {
-    return { thinkingLevel: ThinkingLevel.MINIMAL };
+
+  // Always try disabling thinking completely first (0 thought tokens) for
+  // lowest latency on direct Q&A and tool-calling chat turns.
+  if (/^gemini-[34]/i.test(model) || /-pro(?:$|[-.])/i.test(model)) {
+    return [
+      THINKING_DISABLED_CONFIG,
+      THINKING_MINIMAL_CONFIG,
+      THINKING_LOW_CONFIG,
+      undefined,
+    ];
   }
-  return undefined;
+
+  return [THINKING_DISABLED_CONFIG, undefined];
 }
 
 function readErrorStatus(err: unknown): number | null {
@@ -145,11 +194,13 @@ function readErrorStatus(err: unknown): number | null {
   return null;
 }
 
-function isThinkingLevelUnsupportedError(err: unknown): boolean {
+function isThinkingConfigUnsupportedError(err: unknown): boolean {
   const status = readErrorStatus(err);
   if (status !== 400) return false;
   const message = err instanceof Error ? err.message : String(err ?? '');
-  return /thinking\s*level|thinking_level|thinkingConfig/i.test(message);
+  return /thinking\s*(?:level|budget|config)|thinking_(?:level|budget|config)|include_?thoughts|budget\s*0/i.test(
+    message,
+  );
 }
 
 function isFallbackEligibleError(
@@ -192,15 +243,7 @@ async function generateContentWithResilience(params: {
     const model = params.models[index];
     if (!model) continue;
 
-    const thinkingAttempts: Array<ThinkingConfig | undefined> = [];
-    const primaryThinking = buildThinkingConfigForModel(model);
-    thinkingAttempts.push(primaryThinking);
-    if (primaryThinking?.thinkingLevel === ThinkingLevel.MINIMAL) {
-      thinkingAttempts.push({ thinkingLevel: ThinkingLevel.LOW });
-      thinkingAttempts.push(undefined);
-    } else if (primaryThinking !== undefined) {
-      thinkingAttempts.push(undefined);
-    }
+    const thinkingAttempts = buildThinkingAttemptsForModel(model);
 
     let modelError: unknown = null;
     for (let t = 0; t < thinkingAttempts.length; t += 1) {
@@ -222,11 +265,12 @@ async function generateContentWithResilience(params: {
             abortSignal: withTurnTimeout(params.signal),
           },
         });
+        cacheResolvedThinkingConfig(model, thinkingConfig);
         return { response, modelUsed: model };
       } catch (err) {
         modelError = err;
         if (
-          isThinkingLevelUnsupportedError(err) &&
+          isThinkingConfigUnsupportedError(err) &&
           t + 1 < thinkingAttempts.length
         ) {
           continue;
