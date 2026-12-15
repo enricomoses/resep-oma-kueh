@@ -44,7 +44,9 @@
   .checkout-form-card,
   .checkout-review-card {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
+    min-width: 0;
     padding: clamp(1.25rem, 2.5vw, 1.5rem);
   }
 
@@ -112,7 +114,9 @@
 
   .checkout-form {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.125rem;
+    min-width: 0;
   }
 
   .checkout-form-row-2 {
@@ -194,12 +198,14 @@
   }
 
   .checkout-review-dialog {
-    width: min(44rem, calc(100% - 2rem));
+    width: min(44rem, calc(100% - 1rem));
   }
 
   .checkout-review-modal-body {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.125rem;
+    min-width: 0;
   }
 
   .checkout-review-meta-row {
@@ -265,6 +271,8 @@
 
   .checkout-quote-lines {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
   }
 
   .checkout-quote-line {
@@ -404,6 +412,11 @@
   @media (max-width: 30rem) {
     .checkout-review-dialog .ui-modal-footer {
       padding: 0.875rem 1rem 1rem;
+    }
+
+    .checkout-review-secondary-actions,
+    .checkout-review-utility-group {
+      flex-wrap: wrap;
     }
   }
 

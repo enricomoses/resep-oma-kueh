@@ -5,11 +5,13 @@
 @layer components {
   .menu-page-main {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
 
   .menu-header-section {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
     padding-block: var(--space-page-top) 1.5rem;
   }
@@ -33,6 +35,7 @@
 
   .menu-catalog-section {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
     padding-block: 1.5rem var(--space-section);
     border-top: 1px solid var(--border-sand);
@@ -48,6 +51,7 @@
 
   .menu-layout-grid {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
     align-items: start;
   }
@@ -123,6 +127,7 @@
 
   .menu-results-column {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
     min-width: 0;
   }

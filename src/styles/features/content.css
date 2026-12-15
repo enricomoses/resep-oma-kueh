@@ -37,7 +37,9 @@
 
   .content-team-card {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
+    min-width: 0;
   }
 
   .content-team-card .home-story-body {
@@ -61,7 +63,9 @@
 
   .content-legal-card {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
+    min-width: 0;
     padding: clamp(1.5rem, 3vw, 2rem);
   }
 
@@ -77,8 +81,10 @@
 
   .content-branch-card {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr auto;
     gap: 1.25rem;
+    min-width: 0;
     padding: clamp(1.25rem, 2.5vw, 1.75rem);
   }
 
@@ -281,6 +287,8 @@
 
   .content-faq-accordion {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
   }
 
   .content-faq-item + .content-faq-item {
@@ -390,7 +398,9 @@
 
   .content-legal-body {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
+    min-width: 0;
     max-width: 68ch;
   }
 

@@ -5,7 +5,9 @@
 @layer components {
   .classes-main {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
+    min-width: 0;
     padding-block: var(--space-page-top) var(--space-section);
   }
 
@@ -93,7 +95,9 @@
   .classes-sessions-card,
   .classes-register-card {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
+    min-width: 0;
   }
 
   .classes-description {
@@ -146,7 +150,9 @@
   .classes-register-form,
   .classes-wa-result-box {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.875rem;
+    min-width: 0;
   }
 
   .classes-consent-row {
