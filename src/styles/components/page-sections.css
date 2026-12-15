@@ -5,11 +5,13 @@
 @layer components {
   .content-page-main {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
 
   .content-section {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.75rem;
     padding-block: var(--space-section);
     border-top: 1px solid var(--border-sand);
@@ -22,6 +24,7 @@
 
   .content-header-block {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: start;
     gap: 1.25rem;
     max-width: 66ch;
@@ -48,6 +51,7 @@
 
   .home-section {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
     padding-block: var(--space-section);
     border-top: 1px solid var(--border-sand);

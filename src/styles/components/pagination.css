@@ -57,7 +57,7 @@
     color: var(--text-cocoa);
     font-weight: 500;
     font-variant-numeric: tabular-nums;
-    white-space: nowrap;
+    white-space: normal;
   }
 
   .ui-pagination-size {
@@ -247,6 +247,25 @@
     outline-offset: 2px;
   }
 
+  @container (max-width: 24rem) {
+    .ui-pagination-mobile {
+      gap: 0.375rem;
+    }
+
+    .ui-pagination-mobile-group {
+      gap: 0.25rem;
+    }
+
+    .ui-pagination-icon-btn {
+      width: 2rem;
+      height: 2rem;
+    }
+
+    .ui-pagination-mobile-status {
+      font-size: 0.75rem;
+    }
+  }
+
   /* Container Query: Single-row Desktop layout when container >= 46rem (~736px) */
   @container (min-width: 46rem) {
     .ui-pagination-inner {
@@ -261,6 +280,10 @@
       flex-wrap: nowrap;
       justify-content: flex-start;
       gap: 1rem;
+    }
+
+    .ui-pagination-summary {
+      white-space: nowrap;
     }
 
     .ui-pagination-desktop {

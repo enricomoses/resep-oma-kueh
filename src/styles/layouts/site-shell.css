@@ -55,7 +55,7 @@
     align-items: center;
     gap: 0.5rem;
     min-width: 0;
-    flex-shrink: 0;
+    flex-shrink: 1;
   }
 
   @media (min-width: 30rem) {
@@ -65,6 +65,12 @@
 
     .site-header-actions {
       gap: 0.75rem;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .site-header-actions {
+      flex-shrink: 0;
     }
   }
 
@@ -252,13 +258,24 @@
   .branch-selector {
     display: inline-flex;
     align-items: center;
+    flex: 0 1 auto;
     min-width: 0;
     max-width: 100%;
   }
 
   @media (max-width: 24rem) {
+    .site-header-branch .ui-dropdown-trigger {
+      gap: 0.375rem;
+      padding: 0.375rem 0.625rem;
+    }
+
     .site-header-branch .ui-dropdown-value {
-      max-width: 7rem;
+      max-width: 6.5rem;
+    }
+
+    .cart-badge {
+      gap: 0.375rem;
+      padding: 0.375rem 0.625rem;
     }
   }
 
