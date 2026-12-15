@@ -9,11 +9,11 @@
   }
 
   .admin-auth-page {
-    height: 100svh;
-    height: 100dvh;
-    max-height: 100dvh;
-    overflow: hidden;
+    min-height: 100svh;
+    min-height: 100dvh;
+    overflow-y: auto;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr;
     padding: clamp(0.875rem, 2vh, 1.5rem) var(--gutter);
     background:

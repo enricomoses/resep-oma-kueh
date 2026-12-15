@@ -116,10 +116,7 @@ export function AdminCmsKeyDropdown({
   }
 
   return (
-    <div
-      ref={containerRef}
-      className={cn('admin-cms-dropdown', className)}
-    >
+    <div ref={containerRef} className={cn('admin-cms-dropdown', className)}>
       <Card tone="surface" className="admin-cms-dropdown-card">
         <div className="admin-cms-nav-head">
           <span id={labelId} className="admin-cms-nav-title">

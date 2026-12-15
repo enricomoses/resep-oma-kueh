@@ -9,7 +9,7 @@
 
   .admin-faq-toolbar {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.75rem;
     padding: 0.875rem 1rem;
     box-shadow: 0 1px 2px var(--shadow-warm);
@@ -153,7 +153,7 @@
   .admin-faq-detail-meta {
     margin: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
     gap: 0.75rem 1.25rem;
     padding: 0.875rem 1rem;
     border-radius: var(--radius-md);

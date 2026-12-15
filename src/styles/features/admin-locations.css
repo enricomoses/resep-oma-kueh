@@ -54,7 +54,7 @@
 
   .admin-readiness-branches {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.875rem;
     padding-top: 0.875rem;
     border-top: 1px solid var(--sand-divider-subtle);
