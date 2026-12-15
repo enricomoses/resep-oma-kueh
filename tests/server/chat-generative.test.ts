@@ -129,7 +129,7 @@ function makeEnv(
   return parseEnvironment(serverEnvironmentSchema, {
     APP_ENV: 'test',
     GOOGLE_GEN_AI_API_KEY: 'synthetic-gemini-api-key',
-    GOOGLE_GEN_AI_CHAT_MODEL: 'gemini-3.5-flash',
+    GOOGLE_GEN_AI_CHAT_MODEL: 'gemini-3.6-flash',
     ...overrides,
   });
 }
@@ -176,7 +176,7 @@ describe('Google GenAI Native Function Calling Agent & Orchestration', () => {
 
     const agent = createGeminiChatAgent({
       apiKey: 'synthetic-gemini-api-key',
-      model: 'gemini-3.5-flash',
+      model: 'gemini-3.6-flash',
     });
 
     const { answerAskOmaChatWithMeta } =
@@ -194,7 +194,7 @@ describe('Google GenAI Native Function Calling Agent & Orchestration', () => {
     );
 
     expect(result.meta.mode).toBe('google_genai');
-    expect(result.meta.modelName).toBe('gemini-3.5-flash');
+    expect(result.meta.modelName).toBe('gemini-3.6-flash');
     expect(result.meta.toolCallsCount).toBe(2);
     expect(result.data.operation).toBe('multi_tool');
     expect(result.data.answer).toContain('Chiffon Series');
@@ -212,19 +212,19 @@ describe('Google GenAI Native Function Calling Agent & Orchestration', () => {
     });
   });
 
-  it('disables thinking by default, negotiates & caches fallback thinkingConfig on 400, and falls back on 503 overload', async () => {
-    // 1. Default disables thinking (thinkingBudget: 0) and sanitizes history turns
+  it('selects optimal thinkingConfig per model family, retries generic 400 INVALID_ARGUMENT, and falls back on 503/429', async () => {
+    // 1. Gemini 3.8+ / Gemini 4 defaults to LOW thinking and sanitizes history turns
     mockGenerateContent.mockResolvedValueOnce({
       functionCalls: [],
       text: 'Halo! Saya Ask Oma, ada yang bisa dibantu?',
     });
 
-    const agent38 = createGeminiChatAgent({
+    const agent4 = createGeminiChatAgent({
       apiKey: 'synthetic-gemini-api-key',
-      model: 'gemini-3.8-flash',
+      model: 'gemini-4-hydrogen',
       fallbackModels: ['gemini-3.5-flash-lite'],
     });
-    const res38 = await agent38.run({
+    const res4 = await agent4.run({
       message: 'haii??',
       history: [
         { role: 'assistant', text: 'Ignored leading model turn' },
@@ -238,24 +238,24 @@ describe('Google GenAI Native Function Calling Agent & Orchestration', () => {
       executeTool: vi.fn(),
     });
 
-    expect(res38.answer).toContain('Ask Oma');
-    expect(res38.modelUsed).toBe('gemini-3.8-flash');
-    const call38 = mockGenerateContent.mock.calls[0]?.[0];
-    expect(call38?.config?.thinkingConfig).toEqual({
-      thinkingBudget: 0,
+    expect(res4.answer).toContain('Ask Oma');
+    expect(res4.modelUsed).toBe('gemini-4-hydrogen');
+    const call4 = mockGenerateContent.mock.calls[0]?.[0];
+    expect(call4?.config?.thinkingConfig).toEqual({
+      thinkingLevel: 'LOW',
       includeThoughts: false,
     });
     // Leading model turn stripped and consecutive user turns merged into 1 user turn
-    expect(call38?.contents).toHaveLength(1);
-    expect(call38?.contents?.[0]?.role).toBe('user');
-    expect(call38?.contents?.[0]?.parts?.[0]?.text).toContain(
+    expect(call4?.contents).toHaveLength(1);
+    expect(call4?.contents?.[0]?.role).toBe('user');
+    expect(call4?.contents?.[0]?.parts?.[0]?.text).toContain(
       'Pesan gagal sebelumnya\nhaii??',
     );
 
-    // 2. If a model rejects thinkingBudget: 0 and MINIMAL with 400, retries down to LOW and caches it
+    // 2. Generic 400 INVALID_ARGUMENT (without naming thinking) still steps down thinkingConfig and caches it
     mockGenerateContent.mockReset();
-    const invalidBudgetErr = Object.assign(
-      new Error('thinking_budget 0 is not supported for this model.'),
+    const genericInvalidArgErr = Object.assign(
+      new Error('Request contains an invalid argument.'),
       { status: 400 },
     );
     const invalidMinimalErr = Object.assign(
@@ -263,7 +263,7 @@ describe('Google GenAI Native Function Calling Agent & Orchestration', () => {
       { status: 400 },
     );
     mockGenerateContent
-      .mockRejectedValueOnce(invalidBudgetErr)
+      .mockRejectedValueOnce(genericInvalidArgErr)
       .mockRejectedValueOnce(invalidMinimalErr)
       .mockResolvedValueOnce({
         functionCalls: [],
@@ -309,7 +309,7 @@ describe('Google GenAI Native Function Calling Agent & Orchestration', () => {
       mockGenerateContent.mock.calls[3]?.[0]?.config?.thinkingConfig,
     ).toEqual({ thinkingLevel: 'LOW', includeThoughts: false });
 
-    // 3. On transient 503 UNAVAILABLE, seamlessly degrades to fallback model
+    // 3. On transient 503 UNAVAILABLE or 429 quota limit, seamlessly degrades to flash-lite (using MINIMAL)
     mockGenerateContent.mockReset();
     const unavailableErr = Object.assign(
       new Error('This model is currently experiencing high demand.'),
@@ -324,8 +324,8 @@ describe('Google GenAI Native Function Calling Agent & Orchestration', () => {
 
     const agentFallback = createGeminiChatAgent({
       apiKey: 'synthetic-gemini-api-key',
-      model: 'gemini-3.5-flash',
-      fallbackModels: ['gemini-3.5-flash-lite'],
+      model: 'gemini-3.6-flash',
+      fallbackModels: ['gemini-3.5-flash-lite', 'gemini-4-hydrogen'],
     });
     const fallbackRes = await agentFallback.run({
       message: 'halo',
@@ -336,11 +336,36 @@ describe('Google GenAI Native Function Calling Agent & Orchestration', () => {
     expect(fallbackRes.answer).toBe('Halo dari model cadangan!');
     expect(fallbackRes.modelUsed).toBe('gemini-3.5-flash-lite');
     expect(mockGenerateContent.mock.calls[0]?.[0]?.model).toBe(
-      'gemini-3.5-flash',
+      'gemini-3.6-flash',
     );
     expect(mockGenerateContent.mock.calls[1]?.[0]?.model).toBe(
       'gemini-3.5-flash-lite',
     );
+    expect(
+      mockGenerateContent.mock.calls[1]?.[0]?.config?.thinkingConfig,
+    ).toEqual({ thinkingLevel: 'MINIMAL', includeThoughts: false });
+
+    // 4. On 429 from primary & first fallback, degrades to gemini-4-hydrogen
+    mockGenerateContent.mockReset();
+    const rateLimitedErr = Object.assign(new Error('Resource exhausted.'), {
+      status: 429,
+    });
+    mockGenerateContent
+      .mockRejectedValueOnce(rateLimitedErr)
+      .mockRejectedValueOnce(rateLimitedErr)
+      .mockResolvedValueOnce({
+        functionCalls: [],
+        text: 'Halo dari Gemini 4 Hydrogen!',
+      });
+
+    const hydrogenFallbackRes = await agentFallback.run({
+      message: 'halo lagi',
+      history: [],
+      branchContext: { hasBranch: false, branchName: null, branchCode: null },
+      executeTool: vi.fn(),
+    });
+    expect(hydrogenFallbackRes.answer).toBe('Halo dari Gemini 4 Hydrogen!');
+    expect(hydrogenFallbackRes.modelUsed).toBe('gemini-4-hydrogen');
   });
 
   it('answers general site questions directly in 1 LLM call with 0 DB tool calls', async () => {

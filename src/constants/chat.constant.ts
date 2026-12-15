@@ -1,6 +1,6 @@
 export const CHAT_DEFAULTS = {
-  MODEL: 'gemini-3.5-flash',
-  FALLBACK_MODELS: ['gemini-3.5-flash-lite', 'gemini-3.6-flash'] as const,
+  MODEL: 'gemini-3.6-flash',
+  FALLBACK_MODELS: ['gemini-3.5-flash-lite', 'gemini-4-hydrogen'] as const,
   DAILY_QUOTA_DEFAULT: 500,
 } as const;
 
@@ -12,8 +12,8 @@ export const CHAT_LIMITS = {
   MAX_ITEMS: 10,
   MAX_SEARCH_CHARS: 100,
   QUERY_DEADLINE_MS: 5_000,
-  TOTAL_CHAT_DEADLINE_MS: 20_000,
-  GENERATIVE_TURN_TIMEOUT_MS: 12_000,
+  TOTAL_CHAT_DEADLINE_MS: 25_000,
+  GENERATIVE_TURN_TIMEOUT_MS: 10_000,
   GENERATIVE_MAX_OUTPUT_TOKENS: 2048,
   MAX_TOOL_ROUNDS: 3,
   MAX_TOOL_CALLS_PER_ROUND: 4,

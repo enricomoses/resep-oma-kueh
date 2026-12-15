@@ -168,9 +168,29 @@ function buildThinkingAttemptsForModel(
     return [resolvedThinkingConfigCache.get(model) ?? undefined];
   }
 
-  // Always try disabling thinking completely first (0 thought tokens) for
-  // lowest latency on direct Q&A and tool-calling chat turns.
-  if (/^gemini-[34]/i.test(model) || /-pro(?:$|[-.])/i.test(model)) {
+  // Gemini 4 family (e.g. gemini-4-hydrogen) supports low/medium/high/xhigh,
+  // not thinkingBudget: 0 or MINIMAL.
+  if (/^gemini-4(?:$|[-.])/i.test(model)) {
+    return [THINKING_LOW_CONFIG, undefined];
+  }
+
+  // Flash-Lite models reject thinkingBudget: 0 with a generic 400 INVALID_ARGUMENT
+  // but work reliably and fast with thinkingLevel: MINIMAL.
+  if (/-flash-lite(?:$|[-.])/i.test(model)) {
+    return [THINKING_MINIMAL_CONFIG, undefined];
+  }
+
+  // Gemini 3.8+ and Pro models reject MINIMAL or stall with thinkingBudget: 0.
+  if (
+    /^gemini-3\.[89](?:$|[-.])/i.test(model) ||
+    /-pro(?:$|[-.])/i.test(model)
+  ) {
+    return [THINKING_LOW_CONFIG, undefined];
+  }
+
+  // Gemini 3.x Flash models (e.g. gemini-3.6-flash, gemini-3.7-flash) achieve
+  // lowest latency with thinkingBudget: 0 and degrade cleanly if unsupported.
+  if (/^gemini-3/i.test(model)) {
     return [
       THINKING_DISABLED_CONFIG,
       THINKING_MINIMAL_CONFIG,
@@ -194,13 +214,18 @@ function readErrorStatus(err: unknown): number | null {
   return null;
 }
 
-function isThinkingConfigUnsupportedError(err: unknown): boolean {
+function isThinkingConfigRetryableError(
+  err: unknown,
+  thinkingConfig: ThinkingConfig | undefined,
+): boolean {
+  if (!thinkingConfig) return false;
   const status = readErrorStatus(err);
   if (status !== 400) return false;
-  const message = err instanceof Error ? err.message : String(err ?? '');
-  return /thinking\s*(?:level|budget|config)|thinking_(?:level|budget|config)|include_?thoughts|budget\s*0/i.test(
-    message,
-  );
+  // Some Gemini endpoints (e.g. flash-lite) return a generic 400
+  // "Request contains an invalid argument." without naming thinkingConfig.
+  // Whenever a thinkingConfig was sent, step down to the next candidate
+  // (ending with undefined / no thinkingConfig) before giving up on the model.
+  return true;
 }
 
 function isFallbackEligibleError(
@@ -213,6 +238,8 @@ function isFallbackEligibleError(
   const status = readErrorStatus(err);
   if (
     status === 404 ||
+    status === 408 ||
+    status === 429 ||
     status === 500 ||
     status === 502 ||
     status === 503 ||
@@ -222,7 +249,9 @@ function isFallbackEligibleError(
   }
   if (
     err instanceof Error &&
-    (err.name === 'TimeoutError' || err.name === 'AbortError')
+    (err.name === 'TimeoutError' ||
+      err.name === 'AbortError' ||
+      err.name === 'TypeError')
   ) {
     return true;
   }
@@ -270,7 +299,7 @@ async function generateContentWithResilience(params: {
       } catch (err) {
         modelError = err;
         if (
-          isThinkingConfigUnsupportedError(err) &&
+          isThinkingConfigRetryableError(err, thinkingConfig) &&
           t + 1 < thinkingAttempts.length
         ) {
           continue;

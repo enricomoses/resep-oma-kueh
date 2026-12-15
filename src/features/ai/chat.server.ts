@@ -282,7 +282,7 @@ export async function answerAskOmaChatWithMeta(
       createGeminiChatAgent({
         apiKey: env.GOOGLE_GEN_AI_API_KEY ?? '',
         model: activeModel,
-        fallbackModels: CHAT_DEFAULTS.FALLBACK_MODELS,
+        fallbackModels: [CHAT_DEFAULTS.MODEL, ...CHAT_DEFAULTS.FALLBACK_MODELS],
       });
 
     const agentResult = await agent.run({
